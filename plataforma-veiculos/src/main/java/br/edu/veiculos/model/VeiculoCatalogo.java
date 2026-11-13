@@ -1,6 +1,19 @@
 package br.edu.veiculos.model;
 
 import br.edu.veiculos.enums.StatusVeiculoCatalogo;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -8,45 +21,95 @@ import java.time.LocalDateTime;
 /**
  * Carro à venda na plataforma, cadastrado pelo gestor.
  *
- * <p>Regras aplicadas aqui (RN06): preço maior que zero, quilometragem maior ou igual a zero,
- * ano do modelo não anterior ao de fabricação e no máximo igual ao ano atual + 1.</p>
- *
- * <p>Dinheiro usa {@link BigDecimal} (nunca {@code double}) para evitar erros de arredondamento.</p>
- *
- * <p><b>Fica para depois:</b> a unicidade da placa (RN08), que exige consultar os demais veículos,
- * e as transições de status DISPONIVEL, RESERVADO e VENDIDO com o prazo de reserva (RN29 a RN31).
- * Hoje o veículo nasce DISPONIVEL e sem data de reserva.</p>
+ * <p>
+ * Relacionamento N:1 com {@link Modelo}: vários veículos do catálogo podem ser
+ * de um mesmo modelo.
+ * </p>
+ * <p>
+ * Regras aplicadas (RN06): preço maior que zero, quilometragem maior ou igual a
+ * zero,
+ * ano do modelo não anterior ao de fabricação e no máximo igual ao ano atual +
+ * 1.
+ * </p>
+ * <p>
+ * RN08: a placa é normalizada em maiúsculas e sua unicidade global é verificada
+ * pelo {@code VeiculoCatalogoService}.
+ * </p>
  */
+@Entity
+@Table(name = "veiculos_catalogo")
 public class VeiculoCatalogo {
 
-    private final Modelo modelo;
-    private final int anoFabricacao;
-    private final int anoModelo;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "modelo_id", nullable = false)
+    private Modelo modelo;
+
+    @Column(name = "ano_fabricacao", nullable = false)
+    private int anoFabricacao;
+
+    @Column(name = "ano_modelo", nullable = false)
+    private int anoModelo;
+
+    @Column(nullable = false)
     private String cor;
+
+    @Column(name = "km", nullable = false)
     private int quilometragem;
+
+    @Column(nullable = false)
     private String combustivel;
+
+    @Column(nullable = false)
     private String cambio;
+
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal preco;
+
+    @Column(columnDefinition = "TEXT")
     private String descricao;
+
+    @Column(name = "foto_url")
     private String fotoUrl;
-    private final String placa;
+
+    @Column(nullable = false, unique = true)
+    private String placa;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private StatusVeiculoCatalogo status;
+
+    @Column(name = "reservado_ate")
     private LocalDateTime reservadoAte;
 
+    @Column(name = "criado_em", nullable = false, updatable = false)
+    private LocalDateTime criadoEm;
+
+    @Column(name = "atualizado_em", nullable = false)
+    private LocalDateTime atualizadoEm;
+
+    /** Construtor padrão exigido pelo JPA. */
+    protected VeiculoCatalogo() {
+    }
+
     /**
-     * Descrição e URL da foto são opcionais (podem ser {@code null}); os demais dados são obrigatórios.
+     * Descrição e URL da foto são opcionais (podem ser {@code null}); os demais
+     * dados são obrigatórios.
      */
     public VeiculoCatalogo(Modelo modelo,
-                           int anoFabricacao,
-                           int anoModelo,
-                           String cor,
-                           int quilometragem,
-                           String combustivel,
-                           String cambio,
-                           BigDecimal preco,
-                           String descricao,
-                           String fotoUrl,
-                           String placa) {
+            int anoFabricacao,
+            int anoModelo,
+            String cor,
+            int quilometragem,
+            String combustivel,
+            String cambio,
+            BigDecimal preco,
+            String descricao,
+            String fotoUrl,
+            String placa) {
         this.modelo = Validacao.objetoObrigatorio(modelo, "modelo");
         Validacao.anoModeloNaoAnteriorAoDeFabricacao(anoFabricacao, anoModelo);
         this.anoFabricacao = anoFabricacao;
@@ -61,6 +124,27 @@ public class VeiculoCatalogo {
         this.placa = Validacao.placa(placa);
         this.status = StatusVeiculoCatalogo.DISPONIVEL;
         this.reservadoAte = null;
+        LocalDateTime agora = LocalDateTime.now();
+        this.criadoEm = agora;
+        this.atualizadoEm = agora;
+    }
+
+    @PrePersist
+    protected void aoPersistir() {
+        LocalDateTime agora = LocalDateTime.now();
+        if (this.criadoEm == null) {
+            this.criadoEm = agora;
+        }
+        this.atualizadoEm = agora;
+    }
+
+    @PreUpdate
+    protected void aoAtualizar() {
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public Modelo getModelo() {
@@ -118,11 +202,87 @@ public class VeiculoCatalogo {
         return reservadoAte;
     }
 
+    public LocalDateTime getCriadoEm() {
+        return criadoEm;
+    }
+
+    public LocalDateTime getAtualizadoEm() {
+        return atualizadoEm;
+    }
+
+    public void alterarModelo(Modelo novoModelo) {
+        this.modelo = Validacao.objetoObrigatorio(novoModelo, "modelo");
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void alterarAnos(int novoAnoFabricacao, int novoAnoModelo) {
+        Validacao.anoModeloNaoAnteriorAoDeFabricacao(novoAnoFabricacao, novoAnoModelo);
+        int anoModeloValidado = Validacao.anoModelo(novoAnoModelo);
+        this.anoFabricacao = novoAnoFabricacao;
+        this.anoModelo = anoModeloValidado;
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void alterarCor(String novaCor) {
+        this.cor = Validacao.textoObrigatorio(novaCor, "cor");
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void alterarQuilometragem(int novaQuilometragem) {
+        this.quilometragem = Validacao.quilometragem(novaQuilometragem);
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void alterarCombustivel(String novoCombustivel) {
+        this.combustivel = Validacao.textoObrigatorio(novoCombustivel, "combustível");
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void alterarCambio(String novoCambio) {
+        this.cambio = Validacao.textoObrigatorio(novoCambio, "câmbio");
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
     /**
-     * Único caminho para mudar o preço, e ele passa pela mesma validação do construtor:
+     * Único caminho para mudar o preço, e ele passa pela mesma validação do
+     * construtor:
      * assim é impossível deixar o objeto num estado inválido depois de criado.
      */
     public void alterarPreco(BigDecimal novoPreco) {
         this.preco = Validacao.preco(novoPreco);
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void alterarDescricao(String novaDescricao) {
+        this.descricao = Validacao.textoOpcional(novaDescricao);
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void alterarFotoUrl(String novaFotoUrl) {
+        this.fotoUrl = Validacao.textoOpcional(novaFotoUrl);
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void alterarPlaca(String novaPlaca) {
+        this.placa = Validacao.placa(novaPlaca);
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void alterarStatus(StatusVeiculoCatalogo novoStatus) {
+        this.status = Validacao.objetoObrigatorio(novoStatus, "status");
+        if (novoStatus != StatusVeiculoCatalogo.RESERVADO) {
+            this.reservadoAte = null;
+        }
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public void reservarAte(LocalDateTime dataLimite) {
+        this.status = StatusVeiculoCatalogo.RESERVADO;
+        this.reservadoAte = Validacao.objetoObrigatorio(dataLimite, "data limite da reserva");
+        this.atualizadoEm = LocalDateTime.now();
+    }
+
+    public static String normalizarPlaca(String placa) {
+        return Validacao.placa(placa);
     }
 }
