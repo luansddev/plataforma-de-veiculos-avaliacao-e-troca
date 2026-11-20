@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Problemas e peças recomendadas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="usuario" data-ativo="problemas">
+  <main>
+    <div class="cabecalho-pagina">
+      <div><h1>Problemas e peças recomendadas</h1><p class="sub">Registre o que está errado no carro e veja as 3 peças com melhor custo-benefício.</p></div>
+      <div class="cabecalho-acoes"><div class="seletor-veiculo"><span>Veículo</span><select id="seletor-veiculo" aria-label="Veículo"></select></div><button class="btn btn-primario" type="button" id="novo">Registrar problema</button></div>
+    </div>
+    <div class="dois">
+      <div class="lista-problemas"><div class="abas" id="abas" role="tablist">
+        <button class="aba" role="tab" data-filtro="todos" aria-selected="true">Todos</button>
+        <button class="aba" role="tab" data-filtro="PENDENTE" aria-selected="false">Pendentes</button>
+        <button class="aba" role="tab" data-filtro="RESOLVIDO" aria-selected="false">Resolvidos</button></div>
+        <div id="lista" style="display:flex;flex-direction:column;gap:12px"></div></div>
+      <section class="card detalhe-problema" id="detalhe" aria-live="polite"></section>
+    </div>
+    <dialog id="dialogo" class="dialogo">
+      <form method="dialog" id="form-problema" novalidate>
+        <h2 id="dialogo-titulo">Registrar problema</h2>
+        <div class="campo" data-campo="nome"><label for="p-nome">O que está errado?</label><div class="controle"><input id="p-nome" type="text" placeholder="Ex.: Ruído na suspensão dianteira"></div><span class="msg-erro"></span></div>
+        <div class="campo"><label for="p-gravidade">Gravidade</label><div class="controle"><select id="p-gravidade"><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option></select></div></div>
+        <div class="dialogo-botoes"><button class="btn btn-contorno" type="button" id="cancelar">Cancelar</button><button class="btn btn-primario" type="submit">Salvar</button></div>
+      </form>
+    </dialog>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/problemas.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+Fotografias dos cards (Início, Catálogo e Detalhe) (proporção 16:10, enquadramento 3/4 frontal, fundo neutro).
+Salve aqui, em JPG, com estes nomes (o site usa a ilustração enquanto o arquivo não existir):
+
+  chevrolet-onix.jpg   Chevrolet Onix LT 1.0, 2022
+  hyundai-hb20.jpg     Hyundai HB20 Comfort 1.0, 2021
+  fiat-argo.jpg        Fiat Argo Drive 1.0, 2019
+  renault-kwid.jpg     Renault Kwid Zen 1.0, 2020
+  toyota-corolla.jpg   Toyota Corolla XEi 2.0, 2020
+  jeep-renegade.jpg    Jeep Renegade Sport 1.8, 2019
+
+Sugestão: 1280 x 800 px, até 250 KB cada. Use fotos próprias (da revenda) ou com licença livre
+(ex.: Wikimedia Commons, CC BY / CC BY-SA, citando o autor). Evite imagens de sites de anúncio.
+Os cards exibem o selo "Foto ilustrativa" porque a foto mostra o modelo, não a unidade à venda.

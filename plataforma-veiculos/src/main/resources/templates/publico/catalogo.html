@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Catálogo de veículos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="publico" data-ativo="catalogo">
+  <main>
+    <section class="cat-topo">
+      <div>
+        <h1>Catálogo de veículos</h1>
+        <p>Carros disponíveis e reservados. Veículos vendidos não aparecem aqui.</p>
+      </div>
+      <div class="cat-ferramentas">
+        <div class="busca"><span id="icone-busca"></span><input type="search" id="busca" placeholder="Buscar por marca, modelo ou descrição" aria-label="Buscar veículos"></div>
+        <div class="ordem"><select id="ordem" aria-label="Ordenar por">
+          <option value="recentes">Mais recentes</option>
+          <option value="menor-preco">Menor preço</option>
+          <option value="maior-preco">Maior preço</option>
+          <option value="menor-km">Menor quilometragem</option>
+        </select></div>
+      </div>
+    </section>
+
+    <div class="cat-corpo">
+      <form class="card filtros" id="filtros" aria-label="Filtros do catálogo">
+        <div class="filtros-topo"><strong class="card-titulo">Filtros</strong><button type="reset" class="link-acao" id="limpar">Limpar</button></div>
+        <div class="campo"><label for="f-marca">Marca</label><select id="f-marca"><option value="">Todas as marcas</option></select></div>
+        <div class="campo"><label for="f-modelo">Modelo</label><select id="f-modelo"><option value="">Todos os modelos</option></select></div>
+        <div class="campo"><span class="rotulo">Preço (R$)</span><div class="par"><input id="f-preco-min" type="number" min="0" placeholder="Mínimo" aria-label="Preço mínimo"><input id="f-preco-max" type="number" min="0" placeholder="Máximo" aria-label="Preço máximo"></div></div>
+        <div class="campo"><span class="rotulo">Ano</span><div class="par"><input id="f-ano-min" type="number" placeholder="De" aria-label="Ano inicial"><input id="f-ano-max" type="number" placeholder="Até" aria-label="Ano final"></div></div>
+        <div class="campo"><label for="f-km">Quilometragem máxima</label><input id="f-km" type="number" min="0" placeholder="Ex.: 80000 km"></div>
+        <button class="btn btn-primario" type="submit" style="height:44px;margin-top:4px">Aplicar filtros</button>
+      </form>
+
+      <section class="resultado" aria-live="polite">
+        <div class="resultado-topo" id="contagem"></div>
+        <div class="grade-carros" id="grade"></div>
+      </section>
+    </div>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/catalogo.js"></script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+/* AutoVibe | Identidade visual v2: materiais e instrumentos do universo automotivo
+   Carregado depois de style.css. Referências, uma por contexto:
+   - costura (couro dos bancos): divisórias e molduras em superfícies escuras
+   - perfuração (couro perfurado): textura discreta só nas superfícies escuras
+   - assinatura luminosa (DRL): barras douradas na base do cabeçalho
+   - hodômetro e escala (painel): valor da avaliação e medidor FIPE
+   - desenho técnico (projeto de carroceria): silhueta do hero
+   - pintura champagne: botão principal */
+
+:root {
+  --fonte-dados: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --costura: rgba(201, 162, 75, .38);
+  --perfuracao: rgba(243, 245, 247, .07);
+  --linha-escura: #2A2E35;
+}
+
+/* ---------- Superfícies ---------- */
+.perfurado {
+  background-image:
+    radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px),
+    radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px);
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
+}
+.costura-h {
+  display: block; height: 1.5px; border: 0;
+  background: repeating-linear-gradient(90deg, var(--costura) 0 6px, transparent 6px 11px);
+}
+.rotulo-tec {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--fonte-dados); font-weight: 500; font-size: 12px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--dourado-700);
+}
+.rotulo-tec::before {
+  content: ""; width: 22px; height: 8px;
+  background: repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 5px);
+  -webkit-mask: linear-gradient(0deg, #000 50%, transparent 50%); mask: linear-gradient(0deg, #000 50%, transparent 50%);
+}
+
+/* ---------- Botões ---------- */
+.btn { border-radius: 8px; letter-spacing: .005em; }
+.btn-primario {
+  background: linear-gradient(180deg, #D8B65E 0%, #C9A24B 55%, #BD9640 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 1px 0 rgba(0,0,0,.25);
+}
+.btn-primario:hover { background: linear-gradient(180deg, #E2C374 0%, #D3AE57 55%, #C7A04B 100%); }
+.btn-primario:active { box-shadow: inset 0 2px 3px rgba(0,0,0,.25); transform: translateY(1px); }
+.btn-escuro {
+  background: transparent; color: var(--gelo);
+  border: 1px solid rgba(243,245,247,.38);
+}
+.btn-escuro:hover { border-color: var(--dourado-300); color: var(--dourado-300); }
+
+/* ---------- Cabeçalho: assinatura luminosa ---------- */
+.topo { position: relative; background: var(--grafite-900); }
+.topo::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background:
+    linear-gradient(90deg, var(--dourado-500), var(--dourado-300) 70%, transparent) left var(--recuo, var(--lateral)) bottom 0 / 168px 2px no-repeat,
+    linear-gradient(270deg, var(--dourado-500), var(--dourado-300) 70%, transparent) right var(--recuo, var(--lateral)) bottom 0 / 168px 2px no-repeat,
+    linear-gradient(90deg, transparent, var(--linha-escura) 12%, var(--linha-escura) 88%, transparent);
+  filter: drop-shadow(0 0 5px rgba(217,184,99,.45));
+}
+.menu a[aria-current="page"] { border-bottom-color: transparent; position: relative; }
+.menu a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--dourado-500);
+}
+
+/* ---------- Hero: peça de campanha ---------- */
+.hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 500px; padding: 56px var(--lateral) 64px; gap: 48px;
+  background: var(--grafite-900); color: var(--gelo);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background-image:
+    radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px),
+    radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px);
+  background-size: 12px 12px; background-position: 0 0, 6px 6px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 28%, #000 70%);
+          mask-image: linear-gradient(100deg, transparent 28%, #000 70%);
+}
+.hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px;
+  background: repeating-linear-gradient(90deg, var(--costura) 0 6px, transparent 6px 11px);
+}
+.projeto { position: absolute; left: 600px; bottom: -14px; width: 1000px; z-index: -1; opacity: .55; pointer-events: none; }
+.hero .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--fonte-dados); font-weight: 500; font-size: 12px; color: var(--dourado-300); }
+.hero .eyebrow::before { content: ""; width: 22px; height: 8px; background: repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 5px); -webkit-mask: linear-gradient(0deg,#000 50%,transparent 50%); mask: linear-gradient(0deg,#000 50%,transparent 50%); }
+.hero h1 { color: var(--gelo); font-size: 52px; max-width: 700px; }
+.hero h1 em { font-style: normal; color: var(--dourado-300); }
+.hero-texto > p { color: var(--cinza-300); }
+
+.exemplo {
+  position: relative; flex: 0 0 540px; padding: 28px 32px 26px; gap: 18px;
+  background: rgba(28,31,36,.94); border: 1px solid var(--linha-escura); border-radius: 14px;
+  box-shadow: 0 24px 48px -24px rgba(0,0,0,.7);
+}
+.exemplo::before {
+  content: ""; position: absolute; inset: 7px; border: 1.5px dashed var(--costura); border-radius: 9px; pointer-events: none;
+}
+.exemplo-topo { font-family: var(--fonte-dados); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.selo-ilustrativo { font-family: var(--fonte-dados); letter-spacing: .06em; }
+.odo { display: inline-flex; align-items: center; gap: 4px; margin: 6px 0 4px; }
+.odo small { margin-right: 8px; font-family: var(--fonte-dados); font-size: 15px; color: var(--cinza-400); letter-spacing: .06em; }
+.odo i {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 58px; border-radius: 6px;
+  font-style: normal; font-family: var(--fonte-titulo); font-weight: 700; font-size: 38px; color: var(--dourado-300);
+  background: linear-gradient(180deg, #0E1013 0%, #1B1E23 46%, #0E1013 50%, #181B20 100%);
+  border: 1px solid #343941; box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.odo b { align-self: flex-end; margin: 0 1px 8px; font-family: var(--fonte-titulo); font-size: 30px; line-height: 1; color: var(--dourado-500); }
+.exemplo-detalhe { font-family: var(--fonte-dados); font-size: 12px; letter-spacing: .02em; }
+.medidor { display: flex; flex-direction: column; gap: 6px; }
+.medidor svg { display: block; width: 100%; height: auto; }
+.medidor-legenda { display: flex; justify-content: space-between; font-family: var(--fonte-dados); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza-400); }
+.medidor-legenda b { font-weight: 500; color: var(--dourado-300); }
+.exemplo hr { height: 0; background: none; border-top: 1.5px dashed var(--costura); }
+
+/* ---------- Seções ---------- */
+.secao { padding-top: 44px; gap: 18px; }
+.secao h2 { font-size: 26px; letter-spacing: -.005em; }
+.secao-cab { display: flex; flex-direction: column; gap: 8px; }
+.passo { position: relative; padding: 20px 22px 22px; }
+.passo-num {
+  flex: 0 0 auto; width: 52px; height: 40px; border-radius: 6px;
+  font-family: var(--fonte-titulo); font-size: 18px; letter-spacing: .02em; color: var(--dourado-300);
+  background: linear-gradient(180deg, #14161A 0%, #22262C 46%, #14161A 50%, #1B1E23 100%);
+  border: 1px solid #343941; box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.passos .passo + .passo::before {
+  content: ""; position: absolute; left: -20px; top: 40px; width: 20px; border-top: 1.5px dashed var(--dourado-500); opacity: .7;
+}
+
+/* Cards de veículo: ficha técnica */
+.veiculo { border-radius: 12px; }
+.veiculo:hover { transform: translateY(-2px); }
+.veiculo-foto { position: relative; height: 112px; background-color: var(--grafite-800); }
+.veiculo-foto::before {
+  content: ""; position: absolute; inset: 0; opacity: .9;
+  background-image: radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px), radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px);
+  background-size: 12px 12px; background-position: 0 0, 6px 6px;
+}
+.veiculo-foto::after { content: ""; position: absolute; inset: 6px; border: 1.5px dashed rgba(201,162,75,.26); border-radius: 8px; }
+.veiculo-foto svg { position: relative; z-index: 1; }
+.veiculo-corpo { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 16px 14px; }
+.veiculo-nome { font-size: 15.5px; }
+.veiculo-ficha { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.veiculo-ficha span {
+  padding: 3px 8px; border-radius: 4px; background: var(--gelo); border: 1px solid var(--cinza-200);
+  font-family: var(--fonte-dados); font-size: 11.5px; letter-spacing: .02em; color: var(--cinza-500);
+}
+.veiculo-linha { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 1px solid var(--cinza-200); }
+.veiculo-linha small { font-family: var(--fonte-dados); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza-600); }
+.veiculo-preco { font-size: 19px; }
+
+/* ---------- Rodapé padrão: couro perfurado com costura ---------- */
+.rodape {
+  position: relative; border-top: 0;
+  background-color: var(--grafite-900);
+  background-image: radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px), radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px);
+  background-size: 12px 12px; background-position: 0 0, 6px 6px;
+}
+.rodape::before {
+  content: ""; position: absolute; left: var(--lateral); right: var(--lateral); top: 0; height: 1.5px;
+  background: repeating-linear-gradient(90deg, var(--costura) 0 6px, transparent 6px 11px);
+}
+
+/* =====================================================================
+   Refinamento v3
+   ===================================================================== */
+
+/* ---------- Hero: desenho técnico em destaque, sobreposto ao painel ---------- */
+.projeto {
+  left: 548px; bottom: 6px; width: 1080px; opacity: 1; z-index: -1;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+}
+.projeto * { vector-effect: non-scaling-stroke; }
+.projeto .corpo { stroke: #D9B863; stroke-width: 1.5px; opacity: .9; stroke-linejoin: round; stroke-linecap: round; }
+.projeto .fino  { stroke: #C9A24B; stroke-width: 1px; opacity: .7; stroke-linejoin: round; stroke-linecap: round; }
+.projeto .guias { stroke: #C9A24B; stroke-width: 1px; stroke-dasharray: 3 5; opacity: .38; }
+.projeto .cotas { stroke: #C9A24B; stroke-width: 1px; opacity: .6; }
+.exemplo { background: rgba(22, 25, 29, .74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.hero { min-height: 520px; }
+
+/* ---------- Como funciona: trilha de etapas ---------- */
+.etapas { display: flex; gap: 0; padding-top: 6px; }
+.etapa { position: relative; flex: 1 1 0; min-width: 0; padding-right: 36px; display: flex; flex-direction: column; align-items: flex-start; }
+.etapa:last-child { padding-right: 0; }
+.etapa-topo { display: flex; align-items: center; align-self: stretch; margin-bottom: 18px; }
+.etapa-no {
+  flex: 0 0 auto; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #2A2E35, #14161A 72%);
+  border: 1.5px solid var(--dourado-500); box-shadow: 0 0 0 5px var(--gelo), 0 0 0 6px var(--cinza-200);
+}
+.etapa-linha { position: relative; flex: 1 1 auto; height: 0; margin: 0 14px 0 20px; border-top: 1.5px dashed var(--dourado-500); }
+.etapa-linha::after { content: ""; position: absolute; right: -2px; top: -5px; width: 8px; height: 8px; border-top: 1.5px solid var(--dourado-500); border-right: 1.5px solid var(--dourado-500); transform: rotate(45deg); }
+.etapa-num { font-family: var(--fonte-dados); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dourado-700); }
+.etapa h3 { margin-top: 6px; font-family: var(--fonte-titulo); font-weight: 600; font-size: 19px; }
+.etapa p { margin-top: 6px; max-width: 420px; font-size: 14.5px; line-height: 1.55; color: var(--cinza-600); }
+.etapa-chip {
+  margin-top: 14px; padding: 4px 10px; border-radius: 4px; background: var(--branco); border: 1px solid var(--cinza-200);
+  font-family: var(--fonte-dados); font-size: 11.5px; color: var(--cinza-500);
+}
+
+/* ---------- Seção: avaliação e troca ---------- */
+.calculo {
+  margin-top: 56px; padding: 64px var(--lateral) 60px; color: var(--gelo); position: relative;
+  background-color: var(--grafite-900);
+  background-image:
+    linear-gradient(rgba(243,245,247,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243,245,247,.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border-top: 1px solid var(--linha-escura); border-bottom: 1px solid var(--linha-escura);
+}
+.calculo::before { content: ""; position: absolute; left: var(--lateral); top: 0; width: 120px; height: 2px; background: linear-gradient(90deg, var(--dourado-500), transparent); }
+.calculo-cab { max-width: 760px; display: flex; flex-direction: column; gap: 12px; }
+.rotulo-tec-claro { color: var(--dourado-300); }
+.calculo h2 { font-family: var(--fonte-titulo); font-weight: 700; font-size: 34px; line-height: 1.15; }
+.calculo-cab p { font-size: 16.5px; line-height: 1.6; color: var(--cinza-300); }
+.calculo-grade { display: grid; grid-template-columns: 1.08fr 1fr; gap: 24px; margin-top: 36px; }
+.cal-bloco { display: flex; flex-direction: column; gap: 22px; padding: 26px 30px 24px; border-radius: 14px; background: rgba(28,31,36,.92); border: 1px solid var(--linha-escura); }
+.cal-bloco header { display: flex; flex-direction: column; gap: 4px; }
+.cal-bloco h3 { font-family: var(--fonte-titulo); font-weight: 600; font-size: 18px; color: var(--dourado-300); }
+.cal-bloco header span { font-size: 13.5px; color: var(--cinza-400); }
+.cal-lista { display: flex; flex-direction: column; gap: 16px; }
+.cal-linha { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "rot val" "tri delta"; column-gap: 16px; row-gap: 7px; align-items: center; }
+.cal-rot { grid-area: rot; display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--cinza-300); }
+.cal-rot em { font-style: normal; padding: 1px 8px; border-radius: 4px; background: var(--grafite-700); font-family: var(--fonte-dados); font-size: 11.5px; color: var(--dourado-300); white-space: nowrap; }
+.cal-linha b { grid-area: val; text-align: right; font-family: var(--fonte-titulo); font-weight: 600; font-size: 17px; }
+.cal-trilho { grid-area: tri; height: 8px; border-radius: 4px; background: var(--grafite-700); overflow: hidden; }
+.cal-trilho i { display: block; height: 100%; border-radius: 4px; background: #6B717C; }
+.cal-delta { grid-area: delta; text-align: right; font-family: var(--fonte-dados); font-size: 11.5px; color: #E3A39B; min-width: 74px; }
+.cal-linha:first-child .cal-trilho i { background: #8A909B; }
+.cal-linha.final .cal-trilho i { background: linear-gradient(90deg, #C9A24B, #D9B863); }
+.cal-linha.final b { color: var(--dourado-300); font-size: 20px; }
+.cal-bloco footer { margin-top: auto; padding-top: 18px; border-top: 1.5px dashed var(--costura); }
+.classes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.classes span { margin-right: 6px; font-family: var(--fonte-dados); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza-400); }
+.classes b { padding: 3px 9px; border-radius: 4px; border: 1px solid #343941; font-weight: 500; font-size: 12.5px; color: var(--cinza-300); }
+.classes b:nth-of-type(2) { border-color: var(--dourado-500); color: var(--dourado-300); }
+
+.faixa { padding: 78px 6px 4px; }
+.faixa-eixo { position: relative; height: 26px; }
+.faixa-eixo svg { position: absolute; inset: 0; width: 100%; height: 26px; }
+.faixa-pontas { display: flex; justify-content: space-between; margin-top: 8px; font-family: var(--fonte-dados); font-size: 11px; letter-spacing: .05em; color: var(--cinza-400); }
+.marca-a { position: absolute; bottom: 34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; font-family: var(--fonte-titulo); font-weight: 700; font-size: 15px; color: var(--dourado-300); white-space: nowrap; }
+.marca-a b { font-family: var(--fonte-dados); font-weight: 500; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--cinza-400); }
+.pino { position: absolute; top: 40px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 13px; color: var(--cinza-300); white-space: nowrap; }
+.pino i { width: 1.5px; height: 16px; margin-bottom: 6px; background: currentColor; opacity: .6; margin-top: -18px; }
+.pino b { font-weight: 600; color: var(--gelo); }
+.pino em { margin-top: 4px; font-style: normal; font-weight: 600; }
+.pino.pago em { color: #F0C28A; }
+.pino.recebe em { color: var(--verde-claro); }
+.faixa { padding-bottom: 76px; }
+.cal-nota { margin-top: auto; font-size: 13px; line-height: 1.5; color: var(--cinza-400); }
+.calculo-rodape { display: flex; justify-content: space-between; align-items: center; gap: 32px; margin-top: 28px; }
+.calculo-rodape span { max-width: 760px; font-size: 13px; line-height: 1.5; color: var(--cinza-400); }
+
+/* ---------- Cards de veículo: fotografia e hover ---------- */
+.veiculo { position: relative; display: flex; flex-direction: column; border-radius: 12px; transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.veiculo:hover, .veiculo:focus-visible { border-color: var(--dourado-500); transform: translateY(-3px); box-shadow: 0 18px 30px -22px rgba(20,22,26,.55); }
+.veiculo-foto { height: auto; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 11px 11px 0 0; background-color: var(--grafite-800); }
+.veiculo-foto img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; transition: transform .5s ease; }
+.veiculo:hover .veiculo-foto img { transform: scale(1.045); }
+.veiculo-foto.sem-foto img { opacity: 0; }
+.veiculo-foto:not(.sem-foto)::before, .veiculo-foto:not(.sem-foto)::after { display: none; }
+.veiculo-foto:not(.sem-foto) svg { display: none; }
+.veiculo-foto:not(.sem-foto) { background: var(--grafite-900); }
+.veiculo-foto .foto-aviso {
+  position: absolute; left: 10px; bottom: 9px; z-index: 2; padding: 2px 8px; border-radius: 3px;
+  background: rgba(20,22,26,.78); font-family: var(--fonte-dados); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--cinza-300);
+}
+.veiculo-foto.sem-foto .foto-aviso { display: none; }
+.veiculo-foto { border-bottom: 2px solid var(--dourado-500); }
+.veiculo-ver {
+  display: flex; align-items: center; gap: 6px; height: 0; overflow: hidden; opacity: 0; font-size: 13px; font-weight: 600; color: var(--dourado-700);
+  transition: height .2s ease, opacity .2s ease;
+}
+.veiculo-ver::after { content: "→"; }
+.veiculo:hover .veiculo-ver, .veiculo:focus-visible .veiculo-ver { height: 18px; opacity: 1; }
+.veiculo:hover .veiculo-ficha span { border-color: var(--dourado-500); }
+.veiculos { gap: 22px; }
+
+/* ---------- Rodapé: alumínio escovado (textura própria, distinta do hero) ---------- */
+.rodape {
+  background-color: #17191D;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 60%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 1px, transparent 1px 7px);
+  background-size: auto; background-position: 0 0;
+  border-top: 1px solid #3A3F49;
+}
+.rodape::before { left: 0; right: 0; height: 1px; top: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.14) 20%, rgba(255,255,255,.14) 80%, transparent); }
+
+/* ajuste de composição do desenho técnico */
+.projeto {
+  left: 590px; bottom: 0; width: 880px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 14%);
+}
+
+/* =====================================================================
+   Aplicação nas demais telas (intensidade menor nas telas funcionais)
+   ===================================================================== */
+:root { --perf-img: radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px), radial-gradient(circle, var(--perfuracao) 1.1px, transparent 1.5px); }
+.topo-app { --recuo: 40px; }
+
+/* Foco dos campos: aro dourado discreto */
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--dourado-500) !important; box-shadow: 0 0 0 3px rgba(201,162,75,.22); }
+.controle:focus-within { border-color: var(--dourado-500); }
+
+/* Hodômetro em outros tamanhos */
+.odo-md { margin: 2px 0 0; gap: 3px; }
+.odo-md small { margin-right: 6px; font-size: 14px; color: var(--cinza-600); }
+.odo-md i { width: 34px; height: 50px; font-size: 32px; }
+.odo-md b { font-size: 26px; margin-bottom: 6px; }
+.odo-lg { margin: 4px 0 0; gap: 4px; }
+.odo-lg i { width: 38px; height: 56px; font-size: 36px; }
+
+/* Placa (padrão Mercosul, só para dados reais de placa) */
+.placa { display: inline-flex; flex-direction: column; align-items: stretch; width: 104px; border: 1.5px solid #2B3340; border-radius: 4px; overflow: hidden; background: #F5F6F7; vertical-align: middle; }
+.placa small { height: 9px; line-height: 9px; text-align: center; background: #1F4AA8; color: #fff; font-family: var(--fonte-dados); font-size: 6.5px; letter-spacing: .22em; }
+.placa b { padding: 3px 0 2px; text-align: center; font-family: var(--fonte-dados); font-weight: 500; font-size: 15px; letter-spacing: .1em; color: #14161A; }
+.g-placa { margin-top: 8px; }
+
+/* ---------- Fotos e cards (catálogo e detalhe) ---------- */
+.carro-card { position: relative; border-radius: 12px; transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.carro-card:hover, .carro-card:focus-visible { border-color: var(--dourado-500); transform: translateY(-3px); box-shadow: 0 18px 30px -22px rgba(20,22,26,.55); }
+.carro-foto, .foto { overflow: hidden; background-color: var(--grafite-800); }
+.carro-foto { height: auto; aspect-ratio: 16 / 10; border-radius: 11px 11px 0 0; border-bottom: 2px solid var(--dourado-500); }
+.carro-foto::before, .foto::before { content: ""; position: absolute; inset: 0; background-image: var(--perf-img); background-size: 12px 12px; background-position: 0 0, 6px 6px; }
+.carro-foto::after, .foto::after { content: ""; position: absolute; inset: 6px; border: 1.5px dashed rgba(201,162,75,.26); border-radius: 8px; pointer-events: none; }
+.foto::after { inset: 10px; border-radius: 10px; }
+.carro-foto svg, .foto svg { position: relative; z-index: 1; }
+.carro-foto img, .foto img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; transition: transform .5s ease; }
+.carro-card:hover .carro-foto img { transform: scale(1.045); }
+.sem-foto img { opacity: 0; }
+.carro-foto:not(.sem-foto)::before, .carro-foto:not(.sem-foto)::after, .foto:not(.sem-foto)::before, .foto:not(.sem-foto)::after,
+.carro-foto:not(.sem-foto) svg, .foto:not(.sem-foto) svg { display: none; }
+.carro-foto .badge, .foto .selo { z-index: 2; }
+.foto-aviso, .foto-legenda { z-index: 2; padding: 2px 8px; border-radius: 3px; background: rgba(20,22,26,.78); font-family: var(--fonte-dados); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--cinza-300); }
+.carro-foto .foto-aviso { position: absolute; left: 12px; bottom: 9px; }
+.carro-foto.sem-foto .foto-aviso { display: none; }
+.foto-legenda { right: 18px; bottom: 14px; }
+.carro-ficha { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.carro-ficha span { padding: 3px 8px; border-radius: 4px; background: var(--gelo); border: 1px solid var(--cinza-200); font-family: var(--fonte-dados); font-size: 11.5px; color: var(--cinza-500); transition: border-color .2s ease; }
+.carro-card:hover .carro-ficha span { border-color: var(--dourado-500); }
+.carro-rodape { padding-top: 12px; border-top: 1px solid var(--cinza-200); }
+.carro-ver::after { content: " →"; display: inline-block; transition: transform .2s ease; }
+.carro-card:hover .carro-ver::after { transform: translateX(3px); }
+.resumo-marca, .resumo-rotulo { font-family: var(--fonte-dados); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; }
+.como-funciona { position: relative; background-image: var(--perf-img); background-size: 12px 12px; background-position: 0 0, 6px 6px; }
+.como-funciona::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed var(--costura); border-radius: 8px; pointer-events: none; }
+
+/* ---------- Login e cadastro ---------- */
+.auth-lateral { position: relative; background-image: var(--perf-img); background-size: 12px 12px; background-position: 0 0, 6px 6px; }
+.auth-lateral::after { content: ""; position: absolute; top: 28px; bottom: 28px; right: 12px; border-right: 1.5px dashed var(--costura); }
+.auth-lateral > * { position: relative; z-index: 1; }
+
+/* ---------- Áreas logada e do gestor ---------- */
+.lateral .item-menu.ativo { box-shadow: inset 3px 0 0 var(--dourado-500); }
+.lateral-escura .item-menu.ativo { box-shadow: inset 3px 0 0 var(--dourado-500); }
+.rodape-app {
+  position: relative; border-top: 1px solid #3A3F49; color: var(--cinza-400);
+  background-color: #17191D;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 70%), repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 1px, transparent 1px 7px);
+}
+.rodape-app::before { content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.14) 20%, rgba(255,255,255,.14) 80%, transparent); }
+.barra-gestor { position: relative; }
+.barra-gestor::after { content: ""; position: absolute; left: 40px; bottom: -1px; width: 96px; height: 2px; background: linear-gradient(90deg, var(--dourado-500), transparent); }
+.g-foto, .valor-card, .painel-kpi.destaque, .kpi.escuro, .pressao { position: relative; background-image: var(--perf-img); background-size: 12px 12px; background-position: 0 0, 6px 6px; }
+.g-foto::after { content: ""; position: absolute; inset: 6px; border: 1.5px dashed rgba(201,162,75,.24); border-radius: 8px; pointer-events: none; }
+.g-foto svg, .g-foto .badge { position: relative; z-index: 1; }
+.g-foto .badge { position: absolute; }
+.g-card { transition: border-color .2s ease, transform .2s ease; }
+.g-card:hover { border-color: var(--dourado-500); transform: translateY(-2px); }
+.valor-card::after, .pressao::after { content: ""; position: absolute; inset: 7px; border: 1.5px dashed var(--costura); border-radius: 10px; pointer-events: none; }
+.valor-card > *, .pressao > * { position: relative; z-index: 1; }
+.valor-card strong.odo { margin: 6px 0 2px; font-size: 0; }
+.valor-card strong.odo small { font-size: 15px; }
+.painel-kpi.destaque strong, .kpi.escuro .val { position: relative; }
+.painel-kpi strong, .kpi .val { font-variant-numeric: tabular-nums; }
+.tabela-card th { font-family: var(--fonte-dados); font-weight: 500; letter-spacing: .1em; }
+.abas .aba[aria-selected="true"] { box-shadow: 0 2px 0 0 var(--dourado-500); }

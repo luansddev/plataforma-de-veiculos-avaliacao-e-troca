@@ -1,0 +1,85 @@
+/* AutoVibe | Detalhes do veículo do catálogo (desktop) */
+
+.btn-bloco { width: 100%; }
+.btn[aria-disabled="true"] { background: #E4E7EB; color: var(--cinza-400); border-color: transparent; pointer-events: none; }
+
+/* Migalhas */
+.migalhas { display: flex; align-items: center; gap: 8px; padding: 22px var(--lateral) 0; font-size: 14px; color: var(--cinza-600); }
+.migalhas a:hover { color: var(--dourado-700); text-decoration: underline; }
+.migalhas .migalha-atual { color: var(--grafite-900); font-weight: 500; }
+
+/* Layout */
+.detalhe { display: flex; align-items: flex-start; gap: 48px; padding: 18px var(--lateral) 64px; }
+.detalhe[hidden] { display: none; }
+.detalhe-principal { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.detalhe-lateral { flex: 0 0 520px; display: flex; flex-direction: column; gap: 20px; }
+
+/* Foto */
+.foto {
+  position: relative;
+  height: 392px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--grafite-700);
+  border-radius: 16px;
+  background: var(--grafite-800);
+}
+.foto-carro { max-width: 70%; height: auto; }
+.foto .selo { position: absolute; left: 20px; top: 20px; }
+.foto-legenda { position: absolute; right: 20px; bottom: 16px; font-size: 12px; color: var(--cinza-400); }
+
+/* Selo de situação */
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--sucesso-bg);
+  color: var(--sucesso-fg);
+}
+.selo b { font-weight: 600; }
+.selo i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.selo.reservado { background: #E1EAF3; color: #1F4467; }
+
+/* Ficha */
+.ficha { padding: 6px 28px 8px; }
+.ficha h2 { padding: 16px 0 6px; font-family: var(--fonte-titulo); font-weight: 600; font-size: 18px; }
+.ficha-grid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; margin: 0; }
+.ficha-item { display: flex; flex-direction: column; gap: 3px; padding: 14px 0; border-bottom: 1px solid var(--cinza-200); }
+.ficha-item:nth-last-child(-n+3) { border-bottom: 0; }
+.ficha-item dt { font-size: 12.5px; color: var(--cinza-600); }
+.ficha-item dd { margin: 0; font-size: 16px; font-weight: 600; }
+.ficha-item dd.situacao-disponivel { color: var(--sucesso-fg); }
+.ficha-item dd.situacao-reservado { color: #1F4467; }
+
+/* Resumo e preço */
+.resumo { padding: 28px 30px; display: flex; flex-direction: column; gap: 6px; }
+.resumo-marca { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dourado-700); }
+.resumo h1 { font-family: var(--fonte-titulo); font-weight: 700; font-size: 34px; line-height: 1.12; }
+.resumo-meta { font-size: 15px; color: var(--cinza-600); }
+.resumo hr { width: 100%; height: 1px; margin: 16px 0; border: 0; background: var(--cinza-200); }
+.resumo-rotulo { font-size: 13px; color: var(--cinza-600); }
+.resumo-preco { font-family: var(--fonte-titulo); font-weight: 700; font-size: 44px; line-height: 1.1; }
+.resumo-acoes { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.resumo-nota { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--cinza-600); }
+
+/* Como funciona a troca */
+.como-funciona { padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; border-radius: 12px; background: var(--grafite-900); color: var(--gelo); }
+.como-funciona h2 { font-family: var(--fonte-titulo); font-weight: 600; font-size: 16px; color: var(--dourado-300); }
+.como-funciona ol { display: flex; flex-direction: column; gap: 14px; }
+.como-funciona li { display: flex; align-items: flex-start; gap: 14px; }
+.como-funciona li span {
+  flex: 0 0 26px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--grafite-700); color: var(--dourado-300); font-size: 13px; font-weight: 700;
+}
+.como-funciona li p { font-size: 14.5px; line-height: 1.5; color: var(--cinza-300); }
+
+/* Veículo não encontrado */
+.nao-encontrado { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 72px var(--lateral); }
+.nao-encontrado[hidden] { display: none; }
+.nao-encontrado h1 { font-family: var(--fonte-titulo); font-weight: 700; font-size: 34px; }
+.nao-encontrado p { font-size: 16px; color: var(--cinza-600); }

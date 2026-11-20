@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Painel do gestor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="gestor" data-ativo="painel" data-titulo="Painel">
+  <main>
+    <div class="painel-topo"><p>Visão geral da plataforma</p><span class="badge neutro">Dados de exemplo</span></div>
+    <div class="painel-kpis"><div class="painel-kpi"><span>Veículos disponíveis</span><strong>46</strong><small>no catálogo</small></div><div class="painel-kpi"><span>Veículos reservados</span><strong>2</strong><small>reservas de 72 h</small></div><div class="painel-kpi destaque"><span>Propostas pendentes</span><strong>12</strong><small>aguardando análise</small></div><div class="painel-kpi"><span>Avaliações válidas</span><strong>19</strong><small>dentro de 7 dias</small></div><div class="painel-kpi"><span>Usuários</span><strong>134</strong><small>contas cadastradas</small></div></div>
+    <div class="painel-grade">
+      <section class="card tabela-card"><div class="tabela-titulo"><h2 class="card-titulo">Propostas aguardando análise</h2><a class="link-acao" href="#">Ver as 12 propostas</a></div>
+        <table><thead><tr><th>Usuário</th><th>Veículo avaliado</th><th>Veículo desejado</th><th>Diferença</th><th>Enviada</th><th></th></tr></thead><tbody>
+          <tr><td><b style="font-weight:500">Ana Souza</b></td><td>Polo 1.0 TSI · R$ 51.070</td><td>Onix LT 1.0 · R$ 64.900</td><td><span class="sub-linha">Paga</span> <b class="" style="font-weight:600">R$ 13.830</b></td><td class="sub-linha">há 2 h</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr><tr><td><b style="font-weight:500">Carlos Lima</b></td><td>Argo Drive · R$ 38.400</td><td>HB20 Comfort · R$ 52.000</td><td><span class="sub-linha">Paga</span> <b class="" style="font-weight:600">R$ 13.600</b></td><td class="sub-linha">há 5 h</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr><tr><td><b style="font-weight:500">Marina Reis</b></td><td>Kwid Zen · R$ 33.000</td><td>Argo Drive · R$ 45.000</td><td><span class="sub-linha">Paga</span> <b class="" style="font-weight:600">R$ 12.000</b></td><td class="sub-linha">ontem</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr><tr><td><b style="font-weight:500">Renata Alves</b></td><td>Onix LT · R$ 70.000</td><td>Argo Drive · R$ 45.000</td><td><span class="sub-linha">Recebe</span> <b class="recebe" style="font-weight:600">R$ 25.000</b></td><td class="sub-linha">ontem</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr>
+        </tbody></table></section>
+      <div class="painel-lateral">
+        <section class="card card-pad"><h2 class="card-titulo">Reservas vigentes</h2><div class="lista-simples" style="margin-top:4px">
+          <div class="item"><div><b>Jeep Renegade Sport 1.8</b><small>Beatriz Moura</small></div><span class="badge aviso"><i></i>expira em 9 h</span></div>
+          <div class="item"><div><b>Toyota Corolla XEi 2.0</b><small>Rafael Dias</small></div><span class="badge info"><i></i>expira em 63 h</span></div></div></section>
+        <section class="card card-pad"><h2 class="card-titulo">Avaliações recentes</h2><div class="lista-simples" style="margin-top:4px">
+          <div class="item"><div><b>Ana Souza</b><small>Polo 1.0 TSI · R$ 51.070</small></div><span class="badge ok"><i></i>Válida</span></div>
+          <div class="item"><div><b>Carlos Lima</b><small>Argo Drive · R$ 38.400</small></div><span class="badge ok"><i></i>Válida</span></div></div></section>
+      </div>
+    </div>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+</body>
+</html>

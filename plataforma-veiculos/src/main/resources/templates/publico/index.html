@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Avalie seu carro e troque com valor justo</title>
+  <meta name="description" content="Plataforma de veículos com avaliação baseada na tabela FIPE e sugestões de troca.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body>
+
+  <header class="topo">
+    <a class="marca" href="index.html" aria-label="AutoVibe, página inicial">
+      <svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true">
+        <rect width="30" height="30" rx="8" fill="#C9A24B"/>
+        <path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 13 V15.5 M15 18.5 V21" fill="none" stroke="#14161A" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      AutoVibe
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="index.html" aria-current="page">Início</a>
+      <a href="catalogo.html">Catálogo</a>
+    </nav>
+    <div class="acoes">
+      <a class="link-entrar" href="login.html">Entrar</a>
+      <a class="btn btn-primario btn-sm" href="cadastro.html">Criar conta</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <svg class="projeto" viewBox="0 0 420 176" fill="none" stroke="#C9A24B" aria-hidden="true">
+      <g class="guias"><path d="M10 138 H412"/><path d="M124 30 V160"/><path d="M334 30 V160"/><path d="M61 52 V168"/><path d="M382 52 V168"/></g>
+      <g class="carro" transform="translate(40 18) scale(1.5)">
+        <path class="corpo" d="M14 64 L18 50 Q22 42 34 40 L70 36 Q84 18 106 16 L146 16 Q168 18 182 36 L210 42 Q226 46 228 60 L228 64 L210 64 M182 64 L70 64 M42 64 L14 64"/>
+        <path class="corpo" d="M84 36 L96 22 L142 22 L158 36 Z"/>
+        <circle class="corpo" cx="56" cy="66" r="14"/><circle class="corpo" cx="196" cy="66" r="14"/>
+        <g class="fino"><path d="M119 36 V62 M158 38 V62 M96 36 L92 62"/><path d="M104 45 H113 M141 45 H150"/><path d="M150 36 L159 33 L161 38"/><path d="M212 43 L226 47 L224 52 L211 48 Z"/><path d="M16 52 L21 46 L24 47"/><path d="M106 16 Q126 12 146 16"/>
+          <circle cx="56" cy="66" r="9"/><circle cx="56" cy="66" r="3.5"/><circle cx="196" cy="66" r="9"/><circle cx="196" cy="66" r="3.5"/><path d="M56.0 62.5 L56.0 57.0 M59.3 64.9 L64.6 63.2 M58.1 68.8 L61.3 73.3 M53.9 68.8 L50.7 73.3 M52.7 64.9 L47.4 63.2 M196.0 62.5 L196.0 57.0 M199.3 64.9 L204.6 63.2 M198.1 68.8 L201.3 73.3 M193.9 68.8 L190.7 73.3 M192.7 64.9 L187.4 63.2 "/></g>
+      </g>
+      <g class="cotas">
+        <path d="M124 150 H334 M124 146 V154 M334 146 V154"/><path d="M61 164 H382 M61 160 V168 M382 160 V168"/><path d="M402 42 V138 M398 42 H406 M398 138 H406"/>
+        <path d="M117 122 H131 M124 115 V129 M327 122 H341 M334 115 V129"/>
+      </g>
+    </svg>
+    <div class="hero-texto">
+        <span class="eyebrow">Veículos com avaliação e troca</span>
+        <h1>Avalie seu carro e troque por outro com <em>valor justo</em>.</h1>
+        <p>Cadastre seu veículo, receba uma avaliação baseada na tabela FIPE e veja quais carros do catálogo cabem na sua troca, com a diferença já calculada.</p>
+        <div class="hero-botoes">
+          <a class="btn btn-primario" href="catalogo.html">Ver catálogo</a>
+          <a class="btn btn-escuro" href="cadastro.html">Criar conta</a>
+        </div>
+      </div>
+
+      <aside class="exemplo" aria-label="Exemplo ilustrativo de avaliação">
+        <div class="exemplo-topo">
+          <span>Exemplo de avaliação</span>
+          <span class="selo-ilustrativo">Ilustrativo</span>
+        </div>
+        <div class="exemplo-valor">
+          <span class="exemplo-veiculo">Volkswagen Polo 1.0 TSI · 2020 · 90.000 km</span>
+          <strong class="odo" role="text" aria-label="R$ 51.070"><small aria-hidden="true">R$</small><i aria-hidden="true">5</i><i aria-hidden="true">1</i><b aria-hidden="true">.</b><i aria-hidden="true">0</i><i aria-hidden="true">7</i><i aria-hidden="true">0</i></strong>
+          <span class="exemplo-detalhe">Valor avaliado · FIPE R$ 60.000 · estado Bom</span>
+        </div>
+        <div class="medidor" aria-label="Valor avaliado em relação à tabela FIPE: 85%">
+          <svg viewBox="0 0 501 30" aria-hidden="true"><path d="M0.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M13.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M25.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M38.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M50.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M63.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M75.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M88.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M100.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M113.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M125.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M138.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M150.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M163.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M175.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M188.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M200.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M213.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M225.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M238.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M250.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M263.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M275.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M288.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M300.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M313.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M325.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M338.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M350.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M363.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M375.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M388.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M400.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M413.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M425.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M438.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M450.5 14 V26" stroke="#7A808B" stroke-width="1"/><path d="M463.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M475.5 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M488.0 20 V26" stroke="#3F444D" stroke-width="1"/><path d="M500.5 14 V26" stroke="#7A808B" stroke-width="1"/><rect x="0" y="26" width="425.5" height="3" rx="1.5" fill="#C9A24B"/><rect x="425.5" y="26" width="74.5" height="3" rx="1.5" fill="#2A2E35"/><path d="M425.5 4 V26" stroke="#D9B863" stroke-width="1.6"/><path d="M421.5 0 H429.5 L425.5 6 Z" fill="#D9B863"/></svg>
+          <div class="medidor-legenda"><span>0</span><b>85% da FIPE</b><span>FIPE R$ 60.000</span></div>
+        </div>
+        <hr>
+        <ul class="exemplo-trocas">
+          <li><span>Chevrolet Onix LT 1.0 · R$ 64.900</span><b>Você paga R$ 13.830</b></li>
+          <li><span>Fiat Argo Drive 1.0 · R$ 45.000</span><b class="recebe">Você recebe R$ 6.070</b></li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="secao">
+      <div class="secao-cab"><span class="rotulo-tec">Processo</span><h2>Como funciona</h2></div>
+      <ol class="etapas">
+        <li class="etapa"><div class="etapa-topo"><span class="etapa-no"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9B863" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l2-4.6A2 2 0 0 1 6.9 5h10.2a2 2 0 0 1 1.9 1.4L21 11"/><rect x="2.5" y="11" width="19" height="6" rx="2"/><path d="M5.5 17v2.5M18.5 17v2.5"/><circle cx="7" cy="14" r=".7"/><circle cx="17" cy="14" r=".7"/></svg></span><span class="etapa-linha" aria-hidden="true"></span></div><span class="etapa-num">Etapa 01</span><h3>Cadastre seu veículo</h3><p>Informe marca, modelo, ano e quilometragem na sua garagem.</p><span class="etapa-chip">Até 10 veículos</span></li>
+        <li class="etapa"><div class="etapa-topo"><span class="etapa-no"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9B863" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v2.6H9z"/><path d="M8.6 13.2l2.3 2.3 4.5-4.7"/></svg></span><span class="etapa-linha" aria-hidden="true"></span></div><span class="etapa-num">Etapa 02</span><h3>Avalie o estado do carro</h3><p>Responda um checklist rápido e receba o valor, válido por 7 dias.</p><span class="etapa-chip">Valor válido por 7 dias</span></li>
+        <li class="etapa"><div class="etapa-topo"><span class="etapa-no"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9B863" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-3.2-3.2M20 16H5l3.2 3.2"/></svg></span></div><span class="etapa-num">Etapa 03</span><h3>Proponha a troca</h3><p>Escolha um carro sugerido e envie a proposta para análise do gestor.</p><span class="etapa-chip">Até 3 propostas pendentes</span></li>
+        </ol>
+    </section>
+
+    <section class="calculo" id="avaliacao-e-troca">
+      <div class="calculo-int">
+        <div class="calculo-cab">
+          <span class="rotulo-tec rotulo-claro">Avaliação e troca</span>
+          <h2>Do valor FIPE ao valor da sua troca</h2>
+          <p>O valor do seu carro parte da tabela FIPE e ajusta o estado, a quilometragem e os reparos pendentes. Com o valor em mãos, o sistema sugere carros do catálogo e já calcula a diferença.</p>
+        </div>
+        <div class="calculo-grade">
+          <article class="cal-bloco">
+            <header><h3>1. Como o valor é calculado</h3><span>Exemplo: Volkswagen Polo 1.0 TSI · 2020 · 90.000 km</span></header>
+            <ul class="cal-lista">
+              <li class="cal-linha"><div class="cal-rot"><span>Valor FIPE</span></div><div class="cal-trilho"><i style="width:100%"></i></div><b>R$ 60.000</b><span class="cal-delta"></span></li>
+              <li class="cal-linha"><div class="cal-rot"><span>Estado do carro: Bom</span><em>× 0,95</em></div><div class="cal-trilho"><i style="width:95%"></i></div><b>R$ 57.000</b><span class="cal-delta">− R$ 3.000</span></li>
+              <li class="cal-linha"><div class="cal-rot"><span>Quilometragem: 18.000 km acima do esperado</span><em>× 0,91</em></div><div class="cal-trilho"><i style="width:86.45%"></i></div><b>R$ 51.870</b><span class="cal-delta">− R$ 5.130</span></li>
+              <li class="cal-linha final"><div class="cal-rot"><span>Reparos pendentes</span><em>− R$ 800</em></div><div class="cal-trilho"><i style="width:85.12%"></i></div><b>R$ 51.070</b><span class="cal-delta">− R$ 800</span></li>
+            </ul>
+            <footer>
+              <div class="classes" aria-label="Fator por classe de estado"><span>Fator por estado</span><b>Excelente 1,00</b><b>Bom 0,95</b><b>Regular 0,88</b><b>Ruim 0,78</b></div>
+            </footer>
+          </article>
+          <article class="cal-bloco">
+            <header><h3>2. Quanto você paga ou recebe</h3><span>Sugestões entre 60% e 150% do valor avaliado</span></header>
+            <div class="faixa">
+          <div class="faixa-eixo">
+            <span class="marca-a" style="left:44.4%"><b>Seu carro</b>R$ 51.070</span>
+            <svg viewBox="0 0 601 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 8 V22" stroke="#8A909B"/><path d="M15.5 15 V22" stroke="#4A4F58"/><path d="M30.5 15 V22" stroke="#4A4F58"/><path d="M45.5 15 V22" stroke="#4A4F58"/><path d="M60.5 8 V22" stroke="#8A909B"/><path d="M75.5 15 V22" stroke="#4A4F58"/><path d="M90.5 15 V22" stroke="#4A4F58"/><path d="M105.5 15 V22" stroke="#4A4F58"/><path d="M120.5 8 V22" stroke="#8A909B"/><path d="M135.5 15 V22" stroke="#4A4F58"/><path d="M150.5 15 V22" stroke="#4A4F58"/><path d="M165.5 15 V22" stroke="#4A4F58"/><path d="M180.5 8 V22" stroke="#8A909B"/><path d="M195.5 15 V22" stroke="#4A4F58"/><path d="M210.5 15 V22" stroke="#4A4F58"/><path d="M225.5 15 V22" stroke="#4A4F58"/><path d="M240.5 8 V22" stroke="#8A909B"/><path d="M255.5 15 V22" stroke="#4A4F58"/><path d="M270.5 15 V22" stroke="#4A4F58"/><path d="M285.5 15 V22" stroke="#4A4F58"/><path d="M300.5 8 V22" stroke="#8A909B"/><path d="M315.5 15 V22" stroke="#4A4F58"/><path d="M330.5 15 V22" stroke="#4A4F58"/><path d="M345.5 15 V22" stroke="#4A4F58"/><path d="M360.5 8 V22" stroke="#8A909B"/><path d="M375.5 15 V22" stroke="#4A4F58"/><path d="M390.5 15 V22" stroke="#4A4F58"/><path d="M405.5 15 V22" stroke="#4A4F58"/><path d="M420.5 8 V22" stroke="#8A909B"/><path d="M435.5 15 V22" stroke="#4A4F58"/><path d="M450.5 15 V22" stroke="#4A4F58"/><path d="M465.5 15 V22" stroke="#4A4F58"/><path d="M480.5 8 V22" stroke="#8A909B"/><path d="M495.5 15 V22" stroke="#4A4F58"/><path d="M510.5 15 V22" stroke="#4A4F58"/><path d="M525.5 15 V22" stroke="#4A4F58"/><path d="M540.5 8 V22" stroke="#8A909B"/><path d="M555.5 15 V22" stroke="#4A4F58"/><path d="M570.5 15 V22" stroke="#4A4F58"/><path d="M585.5 15 V22" stroke="#4A4F58"/><path d="M600.5 8 V22" stroke="#8A909B"/><path d="M0 23 H600" stroke="#4A4F58"/><path d="M266.7 0 V23" stroke="#D9B863" stroke-width="1.8"/></svg>
+            <span class="pino pago" style="left:74.5%"><i></i><b>Onix LT 1.0</b>R$ 64.900<em>Você paga R$ 13.830</em></span>
+            <span class="pino recebe" style="left:31.2%"><i></i><b>Argo Drive 1.0</b>R$ 45.000<em>Você recebe R$ 6.070</em></span>
+          </div>
+          <div class="faixa-pontas"><span>60% · R$ 30.642</span><span>150% · R$ 76.605</span></div>
+        </div>
+            <p class="cal-nota">Diferença = preço do carro desejado − valor avaliado. Se o resultado for negativo, você recebe a diferença.</p>
+          </article>
+        </div>
+        <div class="calculo-rodape">
+          <span>Estimativa para consulta. Não representa uma oferta de compra. O gestor pode ajustar o valor em até 10%, com justificativa registrada.</span>
+          <a class="btn btn-primario" href="cadastro.html">Criar conta e avaliar meu carro</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="secao-topo">
+        <div class="secao-cab"><span class="rotulo-tec">Catálogo</span><h2>Disponíveis agora</h2></div>
+        <a class="link-secao" href="catalogo.html">Ver catálogo completo</a>
+      </div>
+      <div class="veiculos" id="veiculos" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape-marca">
+      <a class="rodape-logo" href="index.html" aria-label="AutoVibe, página inicial">
+        <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true">
+          <rect width="30" height="30" rx="8" fill="#C9A24B"/>
+          <path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15 13 V15.5 M15 18.5 V21" fill="none" stroke="#14161A" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        AutoVibe
+      </a>
+      <span class="rodape-divisor" aria-hidden="true"></span>
+      <span class="rodape-tagline">Plataforma de veículos com avaliação e troca</span>
+    </div>
+    <nav class="rodape-menu" aria-label="Rodapé">
+      <a href="index.html">Início</a>
+      <a href="catalogo.html">Catálogo</a>
+      <a href="login.html">Entrar</a>
+      <a href="cadastro.html">Criar conta</a>
+    </nav>
+    <small class="rodape-direitos">© <span id="ano">2026</span> AutoVibe · Projeto acadêmico</small>
+  </footer>
+
+  <script src="../../static/js/script.js"></script>
+</body>
+</html>

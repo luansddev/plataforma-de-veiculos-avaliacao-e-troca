@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Detalhes do veículo</title>
+  <meta name="description" content="Ficha completa do veículo do catálogo AutoVibe.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/detalhe.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body>
+
+  <header class="topo">
+    <a class="marca" href="index.html" aria-label="AutoVibe, página inicial">
+      <svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true">
+        <rect width="30" height="30" rx="8" fill="#C9A24B"/>
+        <path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 13 V15.5 M15 18.5 V21" fill="none" stroke="#14161A" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      AutoVibe
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="index.html">Início</a>
+      <a href="catalogo.html" aria-current="page">Catálogo</a>
+    </nav>
+    <div class="acoes">
+      <a class="link-entrar" href="login.html">Entrar</a>
+      <a class="btn btn-primario btn-sm" href="cadastro.html">Criar conta</a>
+    </div>
+  </header>
+
+  <main>
+    <nav class="migalhas" aria-label="Você está em">
+      <a href="catalogo.html">Catálogo</a>
+      <span aria-hidden="true">/</span>
+      <span id="migalha-marca">Marca</span>
+      <span aria-hidden="true">/</span>
+      <span class="migalha-atual" id="migalha-modelo" aria-current="page">Modelo</span>
+    </nav>
+
+    <div class="detalhe" id="detalhe">
+
+      <section class="detalhe-principal">
+        <div class="foto">
+          <svg class="foto-carro" width="520" height="195" viewBox="0 0 240 90" fill="none" stroke="#C9A24B"
+               stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M14 64 L18 50 Q22 42 34 40 L70 36 Q84 18 106 16 L146 16 Q168 18 182 36 L210 42 Q226 46 228 60 L228 64 L210 64 M182 64 L70 64 M42 64 L14 64"/>
+            <circle cx="56" cy="66" r="14"/>
+            <circle cx="196" cy="66" r="14"/>
+            <path d="M84 36 L96 22 L142 22 L158 36 Z"/>
+          </svg>
+          <span class="selo" id="selo-foto"><i></i><b id="selo-foto-texto">Disponível</b></span>
+          <span class="foto-legenda">Foto ilustrativa</span>
+        </div>
+
+        <section class="card ficha" aria-labelledby="ficha-titulo">
+          <h2 id="ficha-titulo">Ficha do veículo</h2>
+          <dl class="ficha-grid">
+            <div class="ficha-item"><dt>Marca</dt><dd id="f-marca"></dd></div>
+            <div class="ficha-item"><dt>Modelo</dt><dd id="f-modelo"></dd></div>
+            <div class="ficha-item"><dt>Cor</dt><dd id="f-cor"></dd></div>
+            <div class="ficha-item"><dt>Ano de fabricação</dt><dd id="f-fabricacao"></dd></div>
+            <div class="ficha-item"><dt>Ano do modelo</dt><dd id="f-anomodelo"></dd></div>
+            <div class="ficha-item"><dt>Quilometragem</dt><dd id="f-km"></dd></div>
+            <div class="ficha-item"><dt>Combustível</dt><dd id="f-combustivel"></dd></div>
+            <div class="ficha-item"><dt>Câmbio</dt><dd id="f-cambio"></dd></div>
+            <div class="ficha-item"><dt>Situação</dt><dd id="f-situacao"></dd></div>
+          </dl>
+        </section>
+      </section>
+
+      <aside class="detalhe-lateral">
+        <section class="card resumo">
+          <span class="resumo-marca" id="r-marca"></span>
+          <h1 id="r-modelo"></h1>
+          <span class="resumo-meta" id="r-meta"></span>
+          <hr>
+          <span class="resumo-rotulo">Preço</span>
+          <strong class="resumo-preco" id="r-preco"></strong>
+          <div class="resumo-acoes">
+            <a class="btn btn-primario btn-bloco" id="btn-avaliar" href="login.html">Avaliar meu veículo para trocar</a>
+            <a class="btn btn-contorno btn-bloco" href="catalogo.html">Voltar ao catálogo</a>
+          </div>
+          <p class="resumo-nota" id="r-nota">Para avaliar e propor troca, entre na sua conta. Se ainda não tem uma, o cadastro leva um minuto.</p>
+        </section>
+
+        <section class="como-funciona" aria-labelledby="como-titulo">
+          <h2 id="como-titulo">Como funciona a troca</h2>
+          <ol>
+            <li><span>1</span><p>Avalie o seu carro. O valor fica válido por 7 dias.</p></li>
+            <li><span>2</span><p>Envie uma proposta. Cada avaliação aceita até 3 pendentes.</p></li>
+            <li><span>3</span><p>Se o gestor aceitar, o carro fica reservado por 72 horas.</p></li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <section class="nao-encontrado" id="nao-encontrado" hidden>
+      <h1>Veículo não encontrado</h1>
+      <p>Este veículo não existe ou saiu do catálogo.</p>
+      <a class="btn btn-primario" href="catalogo.html">Ver o catálogo</a>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape-marca">
+      <a class="rodape-logo" href="index.html" aria-label="AutoVibe, página inicial">
+        <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true">
+          <rect width="30" height="30" rx="8" fill="#C9A24B"/>
+          <path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15 13 V15.5 M15 18.5 V21" fill="none" stroke="#14161A" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        AutoVibe
+      </a>
+      <span class="rodape-divisor" aria-hidden="true"></span>
+      <span class="rodape-tagline">Plataforma de veículos com avaliação e troca</span>
+    </div>
+    <nav class="rodape-menu" aria-label="Rodapé">
+      <a href="index.html">Início</a>
+      <a href="catalogo.html">Catálogo</a>
+      <a href="login.html">Entrar</a>
+      <a href="cadastro.html">Criar conta</a>
+    </nav>
+    <small class="rodape-direitos">© <span id="ano">2026</span> AutoVibe · Projeto acadêmico</small>
+  </footer>
+
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/detalhe.js"></script>
+</body>
+</html>

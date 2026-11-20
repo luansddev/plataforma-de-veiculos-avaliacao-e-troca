@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Calibragem dos pneus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="usuario" data-ativo="calibragem">
+  <main>
+    <div class="cabecalho-pagina">
+      <div><h1>Calibragem dos pneus</h1><p class="sub">Pressão recomendada e lembrete para calibrar.</p></div>
+      <div class="cabecalho-acoes"><div class="seletor-veiculo"><span>Veículo</span><select id="seletor-veiculo" aria-label="Veículo"></select></div><a class="btn btn-primario" href="#registrar">Registrar calibragem</a></div>
+    </div>
+    <div class="dois">
+      <section class="pressao">
+        <div class="cab-int"><strong>Pressão recomendada</strong><span id="nome-veiculo"></span></div>
+        <svg width="440" height="330" viewBox="0 0 440 330" aria-label="Carro visto de cima com a pressão de cada pneu" role="img">
+          <path d="M150 40 Q220 -4 290 40 L300 90 L300 250 L290 296 Q220 336 150 296 L140 250 L140 90 Z" fill="none" stroke="#C9A24B" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M165 96 Q220 76 275 96 L268 130 L172 130 Z M172 210 L268 210 L275 244 Q220 262 165 244 Z" fill="none" stroke="#C9A24B" stroke-width="1.6" opacity=".7"/>
+          <g fill="#2A2E35" stroke="#C9A24B" stroke-width="2"><rect x="104" y="70" width="26" height="62" rx="8"/><rect x="310" y="70" width="26" height="62" rx="8"/><rect x="104" y="206" width="26" height="62" rx="8"/><rect x="310" y="206" width="26" height="62" rx="8"/></g>
+          <g font-family="Sora, sans-serif" font-weight="700" font-size="13" fill="#F3F5F7" text-anchor="middle">
+            <text transform="translate(117 101) rotate(-90)">32 psi</text><text transform="translate(323 101) rotate(-90)">32 psi</text>
+            <text transform="translate(117 237) rotate(-90)">30 psi</text><text transform="translate(323 237) rotate(-90)">30 psi</text></g>
+        </svg>
+        <div class="eixos"><div class="eixo"><small>Dianteiros</small><b>32 psi</b></div><div class="eixo"><small>Traseiros</small><b>30 psi</b></div></div>
+      </section>
+      <aside class="col-lateral" style="flex-basis:440px">
+        <section class="aviso-calibrar" id="aviso"></section>
+        <section class="card card-pad" id="registrar"><h2 class="card-titulo" style="margin-bottom:14px">Registrar calibragem</h2>
+          <form class="form-compacto" id="form-calibragem" novalidate>
+            <div class="alerta-form" id="alerta" role="alert"></div>
+            <div class="campo" data-campo="data"><label for="c-data">Data da calibragem</label><div class="controle"><input id="c-data" type="date"></div><span class="msg-erro"></span></div>
+            <button class="btn btn-primario" type="submit">Salvar calibragem</button>
+          </form></section>
+        <section class="card card-pad"><h2 class="card-titulo" style="margin-bottom:4px">Histórico</h2><div id="historico"></div></section>
+      </aside>
+    </div>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/calibragem.js"></script>
+</body>
+</html>

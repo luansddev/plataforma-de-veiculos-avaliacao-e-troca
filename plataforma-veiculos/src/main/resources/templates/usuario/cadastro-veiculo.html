@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Cadastrar veículo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-modo="cadastrar" data-area="usuario" data-ativo="garagem">
+  <main>
+    <div><nav class="migalhas" aria-label="Você está em"><a href="garagem.html">Minha garagem</a><span>/</span><span class="migalha-atual">Cadastrar veículo</span></nav>
+      <div class="cabecalho-pagina" style="margin-top:6px"><div><h1>Cadastrar veículo</h1><p class="sub">Informe os dados do carro. Eles alimentam manutenção, avaliação e troca.</p></div></div></div>
+    <form class="form-veiculo" id="form-veiculo" novalidate>
+      <div class="card form-card">
+        <div class="alerta-form" id="alerta" role="alert"></div>
+        <div><h2>Identificação</h2><div class="form-grade"><div class="campo" data-campo="marca"><label for="marca">Marca <span class="obrig">*</span></label><div class="controle"><select id="marca" name="marca"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="modelo"><label for="modelo">Modelo <span class="obrig">*</span></label><div class="controle"><select id="modelo" name="modelo"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="anoModelo"><label for="anoModelo">Ano do modelo <span class="obrig">*</span></label><div class="controle"><input id="anoModelo" name="anoModelo" type="number" inputmode="numeric" placeholder="Ex.: 2020"></div><span class="msg-erro"></span></div><div class="campo" data-campo="placa"><label for="placa">Placa <span class="obrig">*</span></label><div class="controle"><input id="placa" name="placa" type="text" placeholder="ABC1D23" maxlength="8" autocapitalize="characters"></div><span class="ajuda">Formato ABC1D23 ou ABC-1234.</span><span class="msg-erro"></span></div></div></div>
+        <hr>
+        <div><h2>Estado atual</h2><div class="form-grade"><div class="campo" data-campo="cor"><label for="cor">Cor <span class="obrig">*</span></label><div class="controle"><input id="cor" name="cor" type="text" placeholder="Ex.: Prata"></div><span class="msg-erro"></span></div><div class="campo" data-campo="km"><label for="km">Quilometragem <span class="obrig">*</span></label><div class="controle"><input id="km" name="km" type="number" inputmode="numeric" min="0" placeholder="Ex.: 90000"></div><span class="ajuda">Em quilômetros.</span><span class="msg-erro"></span></div><div class="campo" data-campo="combustivel"><label for="combustivel">Combustível <span class="obrig">*</span></label><div class="controle"><select id="combustivel" name="combustivel"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="cambio"><label for="cambio">Câmbio <span class="obrig">*</span></label><div class="controle"><select id="cambio" name="cambio"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="ultimaCalibragem"><label for="ultimaCalibragem">Data da última calibragem</label><div class="controle"><input id="ultimaCalibragem" name="ultimaCalibragem" type="date"></div><span class="ajuda">Opcional. Ativa o lembrete após 15 dias.</span><span class="msg-erro"></span></div></div></div>
+        <div class="form-rodape"><span></span><div class="botoes"><a class="btn btn-contorno" href="garagem.html">Cancelar</a><button class="btn btn-primario" type="submit">Salvar veículo</button></div></div>
+      </div>
+      <div class="form-lateral"><div class="dica escura"><h3>Depois de salvar</h3><ul><li>O veículo entra na sua garagem como Ativo.</li><li>Você poderá registrar problemas, revisões e calibragem.</li><li>A avaliação para troca usa estes dados e a tabela FIPE.</li></ul></div>
+        <div class="dica"><h3>Validações</h3><ul><li>Marca, modelo, ano, cor, quilometragem e placa são obrigatórios.</li><li>A placa é gravada em maiúsculas e não pode ser alterada depois.</li><li>Quilometragem não pode ser negativa.</li></ul></div></div>
+    </form>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/veiculo-form.js"></script>
+</body>
+</html>

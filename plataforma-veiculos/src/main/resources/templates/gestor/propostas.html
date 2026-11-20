@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Propostas e avaliações (Gestor)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="gestor" data-ativo="propostas-gestor" data-titulo="Propostas e avaliações">
+  <main>
+    <div class="painel-topo"><p>Analise propostas de troca e avaliações dos usuários</p><span class="badge neutro">Dados de exemplo</span></div>
+    <div class="painel-kpis"><div class="painel-kpi"><span>Propostas pendentes</span><strong>12</strong><small>aguardando análise</small></div><div class="painel-kpi"><span>Propostas aprovadas</span><strong>8</strong><small>este mês</small></div><div class="painel-kpi"><span>Propostas recusadas</span><strong>2</strong><small>este mês</small></div><div class="painel-kpi"><span>Avaliações válidas</span><strong>19</strong><small>dentro de 7 dias</small></div></div>
+    <div class="painel-grade">
+      <section class="card tabela-card"><div class="tabela-titulo"><h2 class="card-titulo">Propostas aguardando análise</h2><a class="link-acao" href="#">Ver todas as 12</a></div>
+        <table><thead><tr><th>Usuário</th><th>Veículo avaliado</th><th>Veículo desejado</th><th>Diferença</th><th>Enviada</th><th></th></tr></thead><tbody>
+          <tr><td><b>Ana Souza</b></td><td>Polo 1.0 TSI · R$ 51.070</td><td>Onix LT 1.0 · R$ 64.900</td><td><span class="sub-linha">Paga</span> <b>R$ 13.830</b></td><td class="sub-linha">há 2 h</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr>
+          <tr><td><b>Carlos Lima</b></td><td>Argo Drive · R$ 38.400</td><td>HB20 Comfort · R$ 52.000</td><td><span class="sub-linha">Paga</span> <b>R$ 13.600</b></td><td class="sub-linha">há 5 h</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr>
+          <tr><td><b>Marina Reis</b></td><td>Kwid Zen · R$ 33.000</td><td>Argo Drive · R$ 45.000</td><td><span class="sub-linha">Paga</span> <b>R$ 12.000</b></td><td class="sub-linha">ontem</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr>
+          <tr><td><b>Renata Alves</b></td><td>Onix LT · R$ 70.000</td><td>Argo Drive · R$ 45.000</td><td><span class="sub-linha">Recebe</span> <b class="recebe">R$ 25.000</b></td><td class="sub-linha">ontem</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr>
+        </tbody></table></section>
+      <div class="painel-lateral">
+        <section class="card card-pad"><h2 class="card-titulo">Avaliações recentes</h2><div class="lista-simples" style="margin-top:4px">
+          <div class="item"><div><b>Ana Souza</b><small>Polo 1.0 TSI · R$ 51.070</small></div><span class="badge ok"><i></i>Válida</span></div>
+          <div class="item"><div><b>Carlos Lima</b><small>Argo Drive · R$ 38.400</small></div><span class="badge ok"><i></i>Válida</span></div>
+          <div class="item"><div><b>Marina Reis</b><small>Kwid Zen · R$ 33.000</small></div><span class="badge ok"><i></i>Válida</span></div>
+          <div class="item"><div><b>Renata Alves</b><small>Onix LT · R$ 70.000</small></div><span class="badge ok"><i></i>Válida</span></div>
+        </div></section>
+        <section class="card card-pad"><h2 class="card-titulo">Ações recentes</h2><div class="lista-simples" style="margin-top:4px">
+          <div class="item"><div><b>Proposta #1045</b><small>Aprovada com ajuste de 5%</small></div><span class="badge ok"><i></i>há 3 h</span></div>
+          <div class="item"><div><b>Proposta #1042</b><small>Recusada - valor FIPE desatualizado</small></div><span class="badge perigo"><i></i>ontem</span></div>
+        </div></section>
+      </div>
+    </div>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+</body>
+</html>
