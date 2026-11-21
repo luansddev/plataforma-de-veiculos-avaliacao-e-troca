@@ -5,6 +5,7 @@ import br.edu.veiculos.exception.AcessoNegadoException;
 import br.edu.veiculos.exception.ConflitoException;
 import br.edu.veiculos.exception.DadoInvalidoException;
 import br.edu.veiculos.exception.RecursoNaoEncontradoException;
+import br.edu.veiculos.exception.RegraDeNegocioException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -18,6 +19,13 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(RegraDeNegocioException.class)
+    public ResponseEntity<ErroResponse> tratarRegraDeNegocio(RegraDeNegocioException ex) {
+        return ResponseEntity
+                .status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ErroResponse.criar(ex.getCodigoRegra(), ex.getMessage()));
+    }
 
     @ExceptionHandler(DadoInvalidoException.class)
     public ResponseEntity<ErroResponse> tratarDadoInvalido(DadoInvalidoException ex) {
