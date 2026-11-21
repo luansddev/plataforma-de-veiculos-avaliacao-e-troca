@@ -1,0 +1,125 @@
+/* AutoVibe | Componentes das áreas do usuário e do gestor (desktop) */
+
+body { display: flex; flex-direction: column; min-height: 100vh; }
+.conteudo { flex: 1 1 auto; min-width: 0; }
+
+/* ---------- Estrutura ---------- */
+.topo-app { padding: 0 40px; }
+.link-topo { font-size: 14.5px; color: var(--cinza-300); }
+.link-topo:hover { color: var(--dourado-300); }
+.topo-app .acoes { gap: 24px; }
+.usuario { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--cinza-300); }
+.avatar { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--grafite-700); color: var(--dourado-300); font-size: 13px; font-weight: 600; }
+
+.app { flex: 1 1 auto; display: flex; min-height: 0; }
+.lateral { flex: 0 0 248px; padding: 6px 14px; background: var(--branco); border-right: 1px solid var(--cinza-200); }
+.grupo-menu { padding: 18px 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--cinza-600); }
+.item-menu { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 8px; font-size: 14.5px; font-weight: 500; color: var(--cinza-500); transition: background-color .15s ease; }
+.item-menu:hover { background: var(--gelo); }
+.lateral .item-menu.ativo { background: var(--dourado-100); color: #5C4715; font-weight: 600; }
+.lateral .item-menu.ativo svg { stroke: var(--dourado-700); }
+
+.app > .conteudo { padding: 26px 40px 48px; display: flex; flex-direction: column; gap: 20px; }
+
+.rodape-app { flex: 0 0 52px; height: 52px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; background: var(--branco); border-top: 1px solid var(--cinza-200); font-size: 13px; color: var(--cinza-600); }
+
+/* Gestor */
+.gestor { flex: 1 1 auto; display: flex; min-height: 100vh; }
+.lateral-escura { flex: 0 0 248px; padding: 20px 14px; display: flex; flex-direction: column; background: var(--grafite-900); }
+.marca-lateral { padding: 0 8px; font-size: 21px; }
+.rotulo-gestor { padding: 26px 12px 8px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--dourado-300); }
+.lateral-escura .item-menu { color: var(--cinza-400); }
+.lateral-escura .item-menu:hover { background: var(--grafite-800); color: var(--gelo); }
+.lateral-escura .item-menu.ativo { background: var(--grafite-700); color: var(--dourado-300); font-weight: 600; }
+.gestor-coluna { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.barra-gestor { flex: 0 0 68px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; background: var(--branco); border-bottom: 1px solid var(--cinza-200); }
+.barra-titulo { font-family: var(--fonte-titulo); font-weight: 700; font-size: 22px; }
+.avatar-escuro { background: var(--grafite-900); }
+.gestor-coluna > .conteudo { padding: 28px 40px 40px; display: flex; flex-direction: column; gap: 22px; }
+
+/* ---------- Cabeçalho de página ---------- */
+.migalhas { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--cinza-600); }
+.migalhas a:hover { color: var(--dourado-700); text-decoration: underline; }
+.migalhas .migalha-atual { color: var(--grafite-900); font-weight: 500; }
+.cabecalho-pagina { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.cabecalho-pagina h1 { font-family: var(--fonte-titulo); font-weight: 700; font-size: 32px; }
+.cabecalho-pagina .sub { margin-top: 6px; font-size: 15px; color: var(--cinza-600); }
+.cabecalho-pagina .titulo-linha { display: flex; align-items: center; gap: 14px; }
+.cabecalho-acoes { display: flex; align-items: flex-end; gap: 12px; }
+
+/* ---------- Selos de status (sempre texto + ponto) ---------- */
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--cinza-100, #E4E7EB); color: #3A3F49; }
+.badge i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.ok { background: #E3F1EA; color: #1F5E41; }
+.badge.info { background: #E1EAF3; color: #1F4467; }
+.badge.aviso { background: #FCE9D0; color: #7A3F00; }
+.badge.perigo { background: #F6E4E2; color: #8A2F27; }
+.badge.neutro { background: #E4E7EB; color: #3A3F49; }
+.badge.ouro { background: var(--dourado-100); color: #5C4715; }
+
+/* ---------- Botões extras ---------- */
+.btn-pequeno { height: 40px; padding: 0 16px; font-size: 14px; }
+.btn-escuro { background: var(--grafite-900); color: var(--gelo); }
+.btn-escuro:hover { background: var(--grafite-700); }
+.btn[disabled], .btn.desativado { background: #E4E7EB; color: var(--cinza-400); border-color: transparent; pointer-events: none; }
+button.btn { border: 0; cursor: pointer; font-family: var(--fonte-ui); }
+button.btn.btn-contorno { border: 1px solid var(--cinza-400); }
+.link-acao { font-size: 14px; font-weight: 600; color: var(--dourado-700); cursor: pointer; background: none; border: 0; padding: 0; font-family: var(--fonte-ui); }
+.link-acao:hover { text-decoration: underline; }
+.link-perigo { color: #8A2F27; }
+
+/* ---------- Formulários ---------- */
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo > label, .campo > .rotulo { font-size: 13px; font-weight: 600; }
+.campo .obrig { color: #8A2F27; }
+.controle { position: relative; display: flex; align-items: center; }
+.campo input, .campo select {
+  width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--cinza-400); border-radius: 8px;
+  background: var(--branco); font: 400 15px var(--fonte-ui); color: var(--grafite-900);
+}
+.campo select { appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235A606B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+.campo input::placeholder { color: var(--cinza-400); }
+.campo input:focus, .campo select:focus { outline: 0; border: 2px solid var(--dourado-500); padding-left: 13px; }
+.campo.erro input, .campo.erro select { border-color: #8A2F27; }
+.campo input:disabled, .campo input[readonly] { background: var(--gelo); border-color: var(--cinza-200); color: var(--cinza-600); }
+.campo .unidade { position: absolute; right: 14px; font-size: 13px; color: var(--cinza-600); pointer-events: none; }
+.campo .icone-fim { position: absolute; right: 14px; display: flex; color: var(--cinza-600); }
+.campo .ajuda { font-size: 12.5px; color: var(--cinza-600); }
+.campo .msg-erro { display: none; font-size: 12.5px; color: #8A2F27; }
+.campo.erro .msg-erro { display: block; }
+.campo.erro .ajuda { display: none; }
+.alerta-form { display: none; padding: 12px 16px; border-radius: 8px; background: #F6E4E2; color: #8A2F27; font-size: 14px; font-weight: 500; }
+.alerta-form.visivel { display: block; }
+.alerta-sucesso { padding: 12px 16px; border-radius: 8px; background: #E3F1EA; color: #1F5E41; font-size: 14px; font-weight: 500; }
+.alerta-sucesso[hidden] { display: none; }
+
+/* ---------- Tabelas ---------- */
+.tabela-card { overflow: hidden; }
+.tabela-card table { width: 100%; border-collapse: collapse; }
+.tabela-card th { padding: 11px 16px; text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--cinza-600); background: var(--gelo); border-bottom: 1px solid var(--cinza-200); }
+.tabela-card td { padding: 13px 16px; font-size: 14px; border-bottom: 1px solid var(--cinza-200); }
+.tabela-card tbody tr:last-child td { border-bottom: 0; }
+.tabela-card td.acao { text-align: right; }
+.tabela-card .sub-linha { font-size: 12.5px; color: var(--cinza-600); }
+
+/* ---------- Abas e cartões ---------- */
+.abas { display: flex; gap: 28px; border-bottom: 1px solid var(--cinza-200); }
+.aba { padding: 0 0 12px; font: 500 15px var(--fonte-ui); color: var(--cinza-600); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.aba[aria-selected="true"] { color: var(--grafite-900); font-weight: 600; border-bottom-color: var(--dourado-500); }
+.card-pad { padding: 22px 24px; }
+.card-titulo { font-family: var(--fonte-titulo); font-weight: 600; font-size: 17px; }
+.linhas .linha { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--cinza-200); font-size: 14.5px; }
+.linhas .linha:last-child { border-bottom: 0; }
+.linhas .linha span:first-child { color: var(--cinza-600); }
+.linhas .linha b { font-weight: 600; }
+.seletor-veiculo { display: flex; flex-direction: column; gap: 4px; }
+.seletor-veiculo > span { font-size: 12px; font-weight: 600; color: var(--cinza-600); }
+.seletor-veiculo select { width: 330px; height: 44px; padding: 0 36px 0 14px; border: 1px solid var(--cinza-400); border-radius: 8px; background-color: var(--branco); font: 600 14.5px var(--fonte-ui); appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235A606B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+.dica { padding: 20px 24px; border-radius: 12px; background: var(--branco); border: 1px solid var(--cinza-200); display: flex; flex-direction: column; gap: 10px; }
+.dica.escura { background: var(--grafite-900); border-color: var(--grafite-900); color: var(--cinza-300); }
+.dica h3 { font-family: var(--fonte-titulo); font-weight: 600; font-size: 16px; }
+.dica.escura h3 { color: var(--dourado-300); }
+.dica li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.5; }
+.dica li::before { content: ""; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--dourado-500); }
+.dica ul { display: flex; flex-direction: column; gap: 10px; }
+.aba .contagem { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--cinza-100, #E4E7EB); font-size: 12px; }

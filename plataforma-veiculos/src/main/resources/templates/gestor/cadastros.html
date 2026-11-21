@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Cadastros-base (Gestor)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+
+   <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="gestor" data-ativo="cadastros" data-titulo="Cadastros-base">
+  <main>
+    <div class="painel-topo"><p>Gerencie marcas e modelos disponíveis no sistema</p><span class="badge neutro">Dados de exemplo</span></div>
+    <div class="painel-grade">
+      <section class="card tabela-card"><div class="tabela-titulo"><h2 class="card-titulo">Marcas</h2><a class="btn btn-primario btn-pequeno" href="#">Nova marca</a></div>
+        <table><thead><tr><th>Nome</th><th>Ativa</th><th></th></tr></thead><tbody>
+          <tr><td>Toyota</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Chevrolet</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Hyundai</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Fiat</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Jeep</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Renault</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Volkswagen</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Honda</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+        </tbody></table></section>
+      <section class="card tabela-card" style="margin-top:24px"><div class="tabela-titulo"><h2 class="card-titulo">Modelos</h2><a class="btn btn-primario btn-pequeno" href="#">Novo modelo</a></div>
+        <table><thead><tr><th>Marca</th><th>Modelo</th><th>Ativo</th><th></th></tr></thead><tbody>
+          <tr><td>Toyota</td><td>Corolla XEi 2.0</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Chevrolet</td><td>Onix LT 1.0</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Hyundai</td><td>HB20 Comfort 1.0</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Fiat</td><td>Argo Drive 1.0</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Fiat</td><td>Uno Way 1.0</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Jeep</td><td>Renegade Sport 1.8</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Renault</td><td>Kwid Zen 1.0</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Volkswagen</td><td>Polo 1.0 TSI</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Volkswagen</td><td>Gol 1.0</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+          <tr><td>Honda</td><td>Fit EX 1.5</td><td><span class="badge ok">Sim</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
+        </tbody></table></section>
+    </div>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+</body>
+</html>

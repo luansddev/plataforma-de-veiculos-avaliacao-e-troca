@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Minha garagem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="usuario" data-ativo="garagem">
+  <main>
+    <div class="cabecalho-pagina">
+      <div><h1>Minha garagem</h1><p class="sub">Seus veículos, com o que precisa de atenção em cada um.</p></div>
+      <a class="btn btn-primario" href="cadastro-veiculo.html">Cadastrar veículo</a>
+    </div>
+    <div class="abas" role="tablist" id="abas">
+      <button class="aba" role="tab" data-filtro="todos" aria-selected="true">Todos</button>
+      <button class="aba" role="tab" data-filtro="ATIVO" aria-selected="false">Ativos</button>
+      <button class="aba" role="tab" data-filtro="TROCADO" aria-selected="false">Trocados</button>
+    </div>
+    <div class="grade-garagem" id="grade"></div>
+    <p class="nota-pagina">Os selos de atenção vêm das revisões do plano de manutenção e do lembrete de calibragem após 15 dias.</p>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/garagem.js"></script>
+</body>
+</html>

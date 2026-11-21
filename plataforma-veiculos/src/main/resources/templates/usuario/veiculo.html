@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Detalhes do veículo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="usuario" data-ativo="garagem">
+  <main>
+    <div>
+      <nav class="migalhas" aria-label="Você está em"><a href="garagem.html">Minha garagem</a><span>/</span><span class="migalha-atual" id="mig-nome">Veículo</span></nav>
+      <div class="cabecalho-pagina" style="margin-top:6px">
+        <div class="titulo-linha"><h1 id="titulo">Veículo</h1><span id="selo"></span></div>
+        <div class="cabecalho-acoes"><a class="btn btn-contorno" id="btn-editar" href="editar-veiculo.html">Editar veículo</a><a class="btn btn-primario" id="btn-avaliar" href="avaliacao.html">Solicitar avaliação</a></div>
+      </div>
+    </div>
+    <div class="vg">
+      <div class="vg-esq">
+        <div class="vg-foto" id="foto"></div>
+        <section class="card card-pad linhas"><h2 class="card-titulo" style="margin-bottom:4px">Ficha do veículo</h2><div id="ficha"></div></section>
+      </div>
+      <div class="vg-direita" id="resumos"></div>
+    </div>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/veiculo.js"></script>
+</body>
+</html>

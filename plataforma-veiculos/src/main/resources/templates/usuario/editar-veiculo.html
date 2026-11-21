@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Editar veículo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-modo="editar" data-area="usuario" data-ativo="garagem">
+  <main>
+    <div><nav class="migalhas" aria-label="Você está em"><a href="garagem.html">Minha garagem</a><span>/</span><a href="" id="mig-veiculo">Veículo</a><span>/</span><span class="migalha-atual">Editar</span></nav>
+      <div class="cabecalho-pagina" style="margin-top:6px"><div><h1>Editar veículo</h1><p class="sub"><span id="sub-edicao"></span></p></div></div></div>
+    <form class="form-veiculo" id="form-veiculo" novalidate>
+      <div class="card form-card">
+        <div class="alerta-form" id="alerta" role="alert"></div>
+        <div><h2>Identificação (bloqueada)</h2><div class="form-grade"><div class="campo" data-campo="marca"><label for="marca">Marca <span class="obrig">*</span></label><div class="controle"><select id="marca" name="marca" disabled></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="modelo"><label for="modelo">Modelo <span class="obrig">*</span></label><div class="controle"><select id="modelo" name="modelo" disabled></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="anoModelo"><label for="anoModelo">Ano do modelo <span class="obrig">*</span></label><div class="controle"><input id="anoModelo" name="anoModelo" type="number" inputmode="numeric" placeholder="Ex.: 2020" disabled></div><span class="msg-erro"></span></div><div class="campo" data-campo="placa"><label for="placa">Placa <span class="obrig">*</span></label><div class="controle"><input id="placa" name="placa" type="text" placeholder="ABC1D23" maxlength="8" autocapitalize="characters" readonly></div><span class="ajuda">Não pode ser alterada.</span><span class="msg-erro"></span></div></div></div>
+        <hr>
+        <div><h2>Estado atual</h2><div class="form-grade"><div class="campo" data-campo="cor"><label for="cor">Cor <span class="obrig">*</span></label><div class="controle"><input id="cor" name="cor" type="text" placeholder="Ex.: Prata"></div><span class="msg-erro"></span></div><div class="campo" data-campo="km"><label for="km">Quilometragem <span class="obrig">*</span></label><div class="controle"><input id="km" name="km" type="number" inputmode="numeric" min="0" placeholder="Ex.: 90000"></div><span class="ajuda">Em quilômetros.</span><span class="msg-erro"></span></div><div class="campo" data-campo="combustivel"><label for="combustivel">Combustível <span class="obrig">*</span></label><div class="controle"><select id="combustivel" name="combustivel"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="cambio"><label for="cambio">Câmbio <span class="obrig">*</span></label><div class="controle"><select id="cambio" name="cambio"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="ultimaCalibragem"><label for="ultimaCalibragem">Data da última calibragem</label><div class="controle"><input id="ultimaCalibragem" name="ultimaCalibragem" type="date"></div><span class="ajuda">Opcional. Ativa o lembrete após 15 dias.</span><span class="msg-erro"></span></div></div></div>
+        <div class="form-rodape"><button type="button" class="link-acao link-perigo" id="excluir">Excluir veículo</button><div class="botoes"><a class="btn btn-contorno" href="garagem.html">Cancelar</a><button class="btn btn-primario" type="submit">Salvar alterações</button></div></div>
+      </div>
+      <div class="form-lateral"><div class="dica"><h3>O que pode mudar</h3><ul><li>Cor, quilometragem, combustível, câmbio e data da calibragem.</li><li>Marca, modelo, ano e placa ficam bloqueados após o cadastro.</li><li>Se algo estiver errado nos dados bloqueados, exclua o veículo e cadastre de novo.</li></ul></div>
+        <div class="dica escura"><h3>Efeito nas outras telas</h3><ul><li>A quilometragem atualiza as revisões e a próxima avaliação.</li><li>Avaliações já emitidas não mudam.</li></ul></div></div>
+    </form>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/veiculo-form.js"></script>
+</body>
+</html>
