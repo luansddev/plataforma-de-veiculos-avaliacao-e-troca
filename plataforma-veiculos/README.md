@@ -26,30 +26,19 @@ mvn test
 mvn spring-boot:run
 ```
 
-### Configuração de Banco de Dados
-
-Por padrão, a aplicação sobe com banco em memória H2 em modo de compatibilidade PostgreSQL sem exigir infraestrutura externa. Para conectar a uma instância PostgreSQL real, defina as variáveis de ambiente:
-
-```bash
-DB_URL=jdbc:postgresql://localhost:5432/plataforma_veiculos
-DB_DRIVER=org.postgresql.Driver
-DB_USERNAME=postgres
-DB_PASSWORD=sua_senha
-```
-
 ## Estrutura de Pacotes
 
 ```text
 src/main/java/br/edu/veiculos/
 ├── app/          Aplicacao (entrypoint @SpringBootApplication)
 ├── config/       SegurancaConfig (BCryptPasswordEncoder)
-├── controller/   UsuarioController, CatalogoController, CadastrosBaseController, GaragemController, GlobalExceptionHandler
-├── dto/          DTOs de requisição, resposta e paginação (PaginaResponse, ErroResponse, etc.)
-├── enums/        PerfilUsuario, StatusVeiculoCatalogo, StatusVeiculoUsuario
-├── exception/    DadoInvalidoException, ConflitoException, RecursoNaoEncontradoException, AcessoNegadoException
-├── model/        Usuario, Marca, Modelo, VeiculoCatalogo, VeiculoUsuario (mapeadas com JPA), Validacao
-├── repository/   UsuarioRepository, MarcaRepository, ModeloRepository, VeiculoCatalogoRepository, VeiculoUsuarioRepository
-└── service/      UsuarioService, CadastrosBaseService, VeiculoCatalogoService, VeiculoUsuarioService
+├── controller/   UsuarioController, CatalogoController, CadastrosBaseController, GaragemController, ManutencaoBaseController, ProblemaVeiculoController, ParametroController, FipeController, AvaliacaoController, PropostaTrocaController, GlobalExceptionHandler
+├── dto/          DTOs de requisição, resposta e paginação
+├── enums/        PerfilUsuario, StatusVeiculoCatalogo, StatusVeiculoUsuario, GravidadeProblema, StatusProblemaVeiculo, ClasseEstadoAvaliacao, StatusAvaliacao, StatusPropostaTroca
+├── exception/    DadoInvalidoException, RegraDeNegocioException, ConflitoException, RecursoNaoEncontradoException, AcessoNegadoException
+├── model/        Usuario, Marca, Modelo, VeiculoCatalogo, VeiculoUsuario, TipoProblema, Peca, ProblemaVeiculo, Parametro, CacheFipe, Avaliacao, PropostaTroca, Validacao
+├── repository/   UsuarioRepository, MarcaRepository, ModeloRepository, VeiculoCatalogoRepository, VeiculoUsuarioRepository, TipoProblemaRepository, PecaRepository, ProblemaVeiculoRepository, ParametroRepository, CacheFipeRepository, AvaliacaoRepository, PropostaTrocaRepository
+└── service/      UsuarioService, CadastrosBaseService, VeiculoCatalogoService, VeiculoUsuarioService, ManutencaoBaseService, ProblemaVeiculoService, ParametroService, FipeService, CalculadoraAvaliacao, AvaliacaoService, PropostaTrocaService
 ```
 
 ## Endpoints REST Implementados
@@ -57,27 +46,43 @@ src/main/java/br/edu/veiculos/
 ### Usuários e Autenticação
 | Método | Rota | Descrição | Regras Aplicadas |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Cadastro público de usuário | `RF01`, `RN01` (e-mail único + senha com hash BCrypt), `RN02` (perfil `USUARIO`) |
+| `POST` | `/api/auth/register` | Cadastro público de usuário | `RF01`, `RN01`, `RN02` |
 | `GET` | `/api/gestor/usuarios` | Listagem de todos os usuários para o gestor | `RF12` |
-| `PATCH` | `/api/gestor/usuarios/{id}` | Inativar/reativar conta (soft delete) e alterar perfil | `RF12`, `RN02` (promoção a `GESTOR`), `RN04` (exclusão lógica) |
+| `PATCH` | `/api/gestor/usuarios/{id}` | Inativar/reativar conta (soft delete) e alterar perfil | `RF12`, `RN02`, `RN04` |
 
 ### Catálogo de Veículos e Cadastros-Base
 | Método | Rota | Descrição | Regras Aplicadas |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/catalogo` | Listagem pública paginada (`?pagina=1&limite=12`) | `RF05`, `RN05` (apenas `DISPONIVEL` e `RESERVADO`), `RNF06` |
-| `GET` | `/api/catalogo/{id}` | Detalhes de um veículo do catálogo | `RF08` |
-| `GET` | `/api/gestor/catalogo` | Listagem completa do catálogo para o gestor | `RF11` |
-| `POST` | `/api/gestor/catalogo` | Cadastro de veículo no catálogo | `RF11`, `RN06` (preço, km, anos), `RN08` (placa única) |
-| `PATCH` | `/api/gestor/catalogo/{id}` (ou `/api/gestor/catalogo`) | Atualização parcial de veículo do catálogo | `RF11`, `RN06`, `RN08` |
-| `PATCH` | `/api/gestor/catalogo/{id}/status` | Alteração de status (`DISPONIVEL`, `RESERVADO`, `VENDIDO`) | `RF11`, `RN05` |
-| `DELETE` | `/api/gestor/catalogo/{id}` (ou `/api/gestor/catalogo?id=`) | Remoção de veículo do catálogo | `RF11` |
-| `GET/POST/PATCH/DELETE` | `/api/marcas` e `/api/modelos` | CRUD de marcas e modelos (`DELETE` apenas inativa) | `RF10`, `RN07` (inativação sem exclusão física) |
+| `GET` | `/api/catalogo` e `/api/catalogo/{id}` | Listagem pública paginada e detalhes do veículo | `RF05`, `RF08`, `RN05`, `RNF06` |
+| `GET/POST/PATCH/DELETE` | `/api/gestor/catalogo` e `/api/gestor/catalogo/{id}/status` | Gestão completa do catálogo pelo gestor | `RF11`, `RN05`, `RN06`, `RN08` |
+| `GET/POST/PATCH/DELETE` | `/api/marcas` e `/api/modelos` | CRUD de marcas e modelos (`DELETE` apenas inativa) | `RF10`, `RN07` |
 
-### Garagem do Usuário (Veículos Privados)
+### Garagem do Usuário, Problemas e Sugestão de Peças
 | Método | Rota | Descrição | Regras Aplicadas |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/garagem` | Lista os veículos do usuário autenticado (`X-Usuario-Id` ou `?usuarioId=`) | `RF18`, `RN03` (apenas veículos próprios) |
-| `POST` | `/api/garagem` | Cadastra um veículo na garagem do usuário | `RF18`, `RN09` (placa única por usuário) |
-| `GET` | `/api/garagem/{id}` | Visualiza os detalhes do veículo da garagem | `RF18`, `RN03` (verifica posse do veículo) |
-| `PATCH` | `/api/garagem/{id}` | Atualiza dados do veículo da garagem | `RF18`, `RN03`, `RN09`, `RN14` (odômetro nunca regride) |
-| `DELETE` | `/api/garagem/{id}` | Remove um veículo da garagem | `RF18`, `RN03` (verifica posse do veículo) |
+| `GET/POST` | `/api/garagem` | Lista e cadastra veículos na garagem do usuário | `RF18`, `RN03`, `RN09` |
+| `GET/PATCH/DELETE` | `/api/garagem/{id}` | Visualiza, atualiza e remove veículo da garagem | `RF18`, `RN03`, `RN09`, `RN14` |
+| `GET/POST` | `/api/garagem/{id}/problemas` | Lista e registra problemas no veículo | `RF19`, `RN03`, `RN10`, `RN13` |
+| `PATCH/DELETE` | `/api/problemas/{id}` | Resolve (`RESOLVIDO`) ou remove problema do veículo | `RF19`, `RN03` |
+| `GET` | `/api/problemas/{id}/pecas-sugeridas` | Top 3 peças compatíveis pelo menor custo por 1.000 km | `RF20`, `RN03`, `RN11`, `RN12` |
+| `GET/POST/PATCH/DELETE` | `/api/tipos-problema` e `/api/pecas` | CRUD de tipos de problema e peças (soft delete) | `RF13`, `RN03` |
+
+### Avaliação de Veículos, FIPE e Parâmetros Globais
+| Método | Rota | Descrição | Regras Aplicadas |
+| :--- | :--- | :--- | :--- |
+| `GET/PUT` | `/api/parametros` | Consulta e edição dos 15 parâmetros globais pelo Gestor | `RF15`, `RN20`, `RN24` |
+| `GET` | `/api/fipe/consulta` | Consulta o valor FIPE (`?marca=&modelo=&ano=`) via cache | `RF23`, `RN19`, `RNF14` |
+| `POST` | `/api/avaliacoes` | Cria avaliação com checklist e retorna detalhamento completo | `RF24`, `RF25`, `RN18` a `RN22`, `RN24` |
+| `GET` | `/api/avaliacoes` e `/api/avaliacoes/{id}` | Histórico e detalhamento (Usuário vê as suas, Gestor vê todas) | `RF25`, `RF30`, `RN03`, `RN22` |
+| `PATCH` | `/api/avaliacoes/{id}/ajuste` | Ajuste do valor avaliado em até 10% com justificativa (Gestor) | `RN23` |
+
+### Sugestões de Troca e Fluxo de Propostas
+| Método | Rota | Descrição | Regras Aplicadas |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/avaliacoes/{id}/sugestoes` | Até 10 veículos `DISPONIVEL` entre 60% e 150% do valor avaliado | `RF26`, `RN03`, `RN25`, `RN26`, `RN30` |
+| `POST` | `/api/avaliacoes/{id}/propostas` | Envia proposta de troca (máximo 3 `PENDENTE` por avaliação) | `RF27`, `RN03`, `RN26`, `RN27` |
+| `GET` | `/api/propostas` | Lista propostas (Usuário vê as suas, Gestor vê todas) | `RF30`, `RN03`, `RN30` |
+| `PATCH` | `/api/propostas/{id}/cancelar` | Cancela proposta pendente pelo usuário dono | `RF27`, `RN03`, `RN28` |
+| `PATCH` | `/api/propostas/{id}/aceitar` | Aceita proposta e reserva veículo do catálogo por 72h (Gestor) | `RF28`, `RN28`, `RN29` |
+| `PATCH` | `/api/propostas/{id}/recusar` | Recusa proposta pendente (Gestor) | `RF28`, `RN28` |
+| `PATCH` | `/api/propostas/{id}/concluir` | Conclui a troca atomicamente (`VENDIDO`, `TROCADO`, cancela demais) | `RF29`, `RN28`, `RN30`, `RN31` |

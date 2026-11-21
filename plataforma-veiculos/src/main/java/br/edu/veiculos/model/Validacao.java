@@ -8,12 +8,6 @@ import java.time.Year;
 
 /**
  * Validações compartilhadas pelas entidades do domínio.
- *
- * <p>Existe para evitar duplicação: a mesma regra (por exemplo, "texto obrigatório" ou
- * "quilometragem não negativa") é usada por mais de uma classe, e tanto pelo construtor
- * quanto pelos métodos de alteração. Os métodos são {@code static} porque não dependem de
- * estado nenhum: só recebem um valor, validam e devolvem. A classe é visível apenas dentro
- * do pacote {@code model}, pois é um detalhe de implementação do domínio.</p>
  */
 final class Validacao {
 
@@ -53,6 +47,22 @@ final class Validacao {
         return valor;
     }
 
+    /** Exige valor inteiro estritamente maior que zero. */
+    static int inteiroPositivo(int valor, String campo) {
+        if (valor <= 0) {
+            throw new DadoInvalidoException("O campo '" + campo + "' deve ser maior que zero.");
+        }
+        return valor;
+    }
+
+    /** Exige nota de qualidade entre 1 e 5 (inclusive). */
+    static int notaQualidade(int nota) {
+        if (nota < 1 || nota > 5) {
+            throw new DadoInvalidoException("A nota de qualidade deve estar entre 1 e 5.");
+        }
+        return nota;
+    }
+
     /** RN06: quilometragem maior ou igual a zero. */
     static int quilometragem(int valor) {
         if (valor < 0) {
@@ -70,6 +80,18 @@ final class Validacao {
         BigDecimal arredondado = valor.setScale(2, RoundingMode.HALF_UP);
         if (arredondado.signum() <= 0) {
             throw new DadoInvalidoException("O preço deve ser maior que zero.");
+        }
+        return arredondado;
+    }
+
+    /**
+     * Exige valor monetário maior ou igual a zero (ex.: mão de obra estimada), com 2 casas decimais.
+     */
+    static BigDecimal valorMonetarioNaoNegativo(BigDecimal valor, String campo) {
+        objetoObrigatorio(valor, campo);
+        BigDecimal arredondado = valor.setScale(2, RoundingMode.HALF_UP);
+        if (arredondado.signum() < 0) {
+            throw new DadoInvalidoException("O campo '" + campo + "' não pode ser negativo.");
         }
         return arredondado;
     }
