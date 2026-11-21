@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,14 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="..\..\static\css\style.css">
-  <link rel="stylesheet" href="..\..\static\css\app.css">
-  <link rel="stylesheet" href="..\..\static\css\paginas.css">
-  <link rel="stylesheet" href="..\..\static\css\identidade.css">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
 </head>
 <body class="auth">
   <aside class="auth-lateral">
-    <a class="marca" href="index.html"><svg width="36" height="36" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#C9A24B"/><path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 13 V15.5 M15 18.5 V21" fill="none" stroke="#14161A" stroke-width="2.4" stroke-linecap="round"/></svg>AutoVibe</a>
+    <a class="marca" href="../publico/index.html"><svg width="36" height="36" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#C9A24B"/><path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 13 V15.5 M15 18.5 V21" fill="none" stroke="#14161A" stroke-width="2.4" stroke-linecap="round"/></svg>AutoVibe</a>
     <div class="bloco">
       <svg width="300" height="112" viewBox="0 0 240 90" fill="none" stroke="#C9A24B" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" opacity=".9" aria-hidden="true"><path d="M14 64 L18 50 Q22 42 34 40 L70 36 Q84 18 106 16 L146 16 Q168 18 182 36 L210 42 Q226 46 228 60 L228 64 L210 64 M182 64 L70 64 M42 64 L14 64"/><circle cx="56" cy="66" r="14"/><circle cx="196" cy="66" r="14"/><path d="M84 36 L96 22 L142 22 L158 36 Z"/></svg>
       <h2>Sua garagem, a avaliação e a troca em um só lugar.</h2>
@@ -28,7 +28,7 @@
   </aside>
 
   <main class="auth-principal">
-    <span class="auth-troca">Ainda não tem conta? <a href="cadastro.html">Criar conta</a></span>
+    <span class="auth-troca">Ainda não tem conta? <a href="../publico/cadastro.html">Criar conta</a></span>
     <div class="auth-caixa">
       <div>
         <h1>Entrar</h1>

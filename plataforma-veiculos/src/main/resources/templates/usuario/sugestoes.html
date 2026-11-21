@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Sugestões de troca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/telas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="usuario" data-ativo="sugestoes">
+  <main>
+    <div class="cabecalho-pagina"><div><h1>Sugestões de troca</h1><p class="sub">Carros disponíveis no catálogo dentro da faixa da sua avaliação, com a diferença já calculada.</p></div><div class="cabecalho-acoes"><div class="seletor-veiculo"><span>Avaliação</span><select id="seletor-av" aria-label="Avaliação"></select></div></div></div>
+    <div class="strip" id="strip"></div>
+    <div class="sug-barra"><span id="contagem"></span><div class="seletor-veiculo"><span>Ordenar por</span><select id="ordem" aria-label="Ordenar"><option value="dif">Menor diferença</option><option value="preco">Menor preço</option><option value="precoDesc">Maior preço</option></select></div></div>
+    <div class="veiculos sug-grade" id="grade"></div>
+    <p class="nota-pagina">Carros reservados ou vendidos não aparecem nas sugestões. Diferença = preço do carro desejado − valor avaliado.</p>
+    <dialog id="dialogo" class="dialogo"><form method="dialog" id="form-confirma"><h2>Enviar proposta de troca</h2><div class="linhas" id="resumo-prop"></div><p class="nota-pagina" id="aviso-prop"></p><div class="dialogo-botoes"><button class="btn btn-contorno" type="button" id="cancelar">Cancelar</button><button class="btn btn-primario" type="submit">Enviar proposta</button></div></form></dialog>
+    <div class="alerta-sucesso toast" id="toast" hidden></div>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/regras.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/sugestoes.js"></script>
+</body>
+</html>

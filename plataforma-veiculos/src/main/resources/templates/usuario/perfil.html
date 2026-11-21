@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Perfil e senha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/telas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="usuario" data-ativo="perfil">
+  <main>
+    <div class="cabecalho-pagina"><div><h1>Perfil e senha</h1><p class="sub">Atualize seus dados de acesso e altere sua senha.</p></div><div class="cabecalho-acoes"></div></div>
+    <div class="perfil-grade">
+      <aside class="card card-pad perfil-lateral"><span class="avatar avatar-grande" id="avatar"></span><b id="p-nome-lat"></b><span class="sub-linha" id="p-email-lat"></span><span id="p-perfil"></span><p class="nota-pagina">O perfil de gestor só pode ser concedido por outro gestor.</p></aside>
+      <section class="card card-pad"><h2 class="card-titulo" style="margin-bottom:16px">Dados pessoais</h2>
+        <form class="form-compacto" id="form-dados" novalidate><div class="alerta-form" id="alerta-dados" role="alert"></div><div class="alerta-sucesso" id="ok-dados" hidden></div>
+          <div class="campo" data-campo="nome"><label for="nome">Nome completo</label><div class="controle"><input id="nome" type="text" autocomplete="name"></div><span class="msg-erro"></span></div>
+          <div class="campo" data-campo="email"><label for="email">E-mail</label><div class="controle"><input id="email" type="email" autocomplete="email"></div><span class="msg-erro"></span></div>
+          <div><button class="btn btn-primario" type="submit">Salvar dados</button></div></form></section>
+      <section class="card card-pad"><h2 class="card-titulo" style="margin-bottom:16px">Alterar senha</h2>
+        <form class="form-compacto" id="form-senha" novalidate><div class="alerta-form" id="alerta-senha" role="alert"></div><div class="alerta-sucesso" id="ok-senha" hidden></div>
+          <div class="campo" data-campo="atual"><label for="atual">Senha atual</label><div class="controle"><input id="atual" type="password" autocomplete="current-password"></div><span class="msg-erro"></span></div>
+          <div class="campo" data-campo="nova"><label for="nova">Nova senha</label><div class="controle"><input id="nova" type="password" autocomplete="new-password"></div><span class="ajuda">Use ao menos 8 caracteres.</span><span class="msg-erro"></span></div>
+          <div class="campo" data-campo="confirmar"><label for="confirmar">Confirmar nova senha</label><div class="controle"><input id="confirmar" type="password" autocomplete="new-password"></div><span class="msg-erro"></span></div>
+          <div><button class="btn btn-primario" type="submit">Alterar senha</button></div></form>
+        <p class="nota-pagina" style="margin-top:14px">Na demonstração a senha não é guardada. A troca real será validada pelo back-end.</p></section>
+    </div>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/regras.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/perfil.js"></script>
+</body>
+</html>

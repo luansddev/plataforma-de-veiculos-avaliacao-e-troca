@@ -1,5 +1,5 @@
 /* AutoVibe | Detalhes do veículo do catálogo
-   O veículo vem do parâmetro ?id= da URL (ex.: detalhe.html?id=2).
+   O veículo vem do parâmetro ?id= da URL (ex.: ../publico/detalhe.html?id=2).
    Os dados abaixo são de exemplo; quando houver back-end, trocar por uma chamada à API. */
 
 const SITUACAO = {
@@ -10,7 +10,7 @@ const SITUACAO = {
 
 function buscarVeiculo() {
   const id = Number(new URLSearchParams(window.location.search).get("id"));
-  return CATALOGO.find((v) => v.id === id) || null;
+  return CATALOGO.find((v) => v.id === id && v.status !== "VENDIDO") || null;
 }
 
 function preencher(v) {
@@ -49,7 +49,7 @@ function preencher(v) {
     botao.setAttribute("aria-disabled", "true");
     el("r-nota").textContent = "Este veículo está reservado no momento. Volte ao catálogo para ver outras opções.";
   } else {
-    botao.href = `login.html?destino=avaliacao&veiculo=${v.id}`;
+    botao.href = `../publico/login.html?destino=avaliacao&veiculo=${v.id}`;
   }
 }
 

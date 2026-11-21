@@ -138,7 +138,7 @@ function montarSeletorVeiculo(aoTrocar) {
 
 /* ---------- Identidade v2: fotos, hodômetro e placa ---------- */
 const FOTOS = { 1: "toyota-corolla", 2: "chevrolet-onix", 3: "hyundai-hb20", 4: "fiat-argo", 5: "jeep-renegade", 6: "renault-kwid" };
-/* Coloca a fotografia do modelo (img/veiculos/<nome>.jpg) dentro da caixa. Sem o arquivo, a ilustração continua. */
+/* Coloca a fotografia do modelo (../../static/img/veiculos/<nome>.jpg) dentro da caixa. Sem o arquivo, a ilustração continua. */
 function anexarFoto(caixa, v) {
   const nome = FOTOS[v.id];
   caixa.classList.add("sem-foto");
@@ -148,9 +148,54 @@ function anexarFoto(caixa, v) {
   img.loading = "lazy";
   img.addEventListener("load", () => caixa.classList.remove("sem-foto"));
   img.addEventListener("error", () => img.remove());
-  img.src = `img/veiculos/${nome}.jpg`;
+  img.src = `../../static/img/veiculos/${nome}.jpg`;
   caixa.prepend(img);
 }
 const odometro = (n, tamanho = "") =>
   `<span class="odo ${tamanho}" role="text" aria-label="${brl(n)}"><small aria-hidden="true">R$</small>${Math.round(n).toLocaleString("pt-BR").split("").map((c) => (c === "." ? '<b aria-hidden="true">.</b>' : `<i aria-hidden="true">${c}</i>`)).join("")}</span>`;
 const PLACA_HTML = (p) => `<span class="placa" aria-label="Placa ${p}"><small aria-hidden="true">BRASIL</small><b>${p}</b></span>`;
+
+/* ---------- Parâmetros, persistência de demonstração e reservas ---------- */
+const CHAVE_PARAMETROS = "autovibe.parametros", CHAVE_CATALOGO = "autovibe.catalogo", CHAVE_MARCAS = "autovibe.marcas", CHAVE_RESERVAS = "autovibe.reservas";
+const PARAMETROS_PADRAO = {
+  fatores: { EXCELENTE: 1, BOM: 0.95, REGULAR: 0.88, RUIM: 0.78 },
+  limites: { EXCELENTE: 14, BOM: 10, REGULAR: 6 },   /* pontos mínimos de 15 para cada classe */
+  kmAno: 12000, perdaPorMilKm: 0.5, validadeDias: 7, reservaHoras: 72, maxPropostas: 3,
+  faixaMin: 60, faixaMax: 150, ajusteMax: 10, calibragemDias: 15, maxVeiculos: 10,
+  planoIntervalos: { oleo: 10000, ar: 15000, correia: 60000 }
+};
+function parametros() {
+  const s = lerArmazenado(CHAVE_PARAMETROS, {});
+  return { ...PARAMETROS_PADRAO, ...s, fatores: { ...PARAMETROS_PADRAO.fatores, ...(s.fatores || {}) }, limites: { ...PARAMETROS_PADRAO.limites, ...(s.limites || {}) }, planoIntervalos: { ...PARAMETROS_PADRAO.planoIntervalos, ...(s.planoIntervalos || {}) } };
+}
+function somarDias(iso, n) {
+  const [a, m, d] = iso.split("-").map(Number), t = new Date(a, m - 1, d + n);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+}
+const horasAte = (iso) => Math.ceil((new Date(iso).getTime() - Date.now()) / 36e5);
+function haTempo(iso) {
+  const h = Math.floor((Date.now() - new Date(iso).getTime()) / 36e5);
+  return h < 1 ? "agora há pouco" : h < 24 ? `há ${h} h` : h < 48 ? "ontem" : `há ${Math.floor(h / 24)} dias`;
+}
+function gravarCatalogo() { gravarArmazenado(CHAVE_CATALOGO, CATALOGO); }
+(function aplicarEstadoSalvo() {
+  const P = parametros();
+  PLANO_MANUTENCAO.forEach((i) => { i.intervalo = P.planoIntervalos[i.id] || i.intervalo; });
+  const cat = lerArmazenado(CHAVE_CATALOGO, null);
+  if (Array.isArray(cat)) CATALOGO.splice(0, CATALOGO.length, ...cat);
+  const marcas = lerArmazenado(CHAVE_MARCAS, null);
+  if (marcas && typeof marcas === "object") { Object.keys(MODELOS_POR_MARCA).forEach((k) => delete MODELOS_POR_MARCA[k]); Object.assign(MODELOS_POR_MARCA, marcas); }
+  let r = lerArmazenado(CHAVE_RESERVAS, null);
+  if (r === null) {
+    const em = (h) => new Date(Date.now() + h * 36e5).toISOString();
+    r = { 5: { ate: em(9), usuario: "Beatriz Moura" }, 1: { ate: em(63), usuario: "Rafael Dias" } };
+    gravarArmazenado(CHAVE_RESERVAS, r);
+  }
+  let mudou = false;
+  Object.keys(r).forEach((id) => {
+    const v = CATALOGO.find((x) => x.id === Number(id));
+    if (new Date(r[id].ate).getTime() > Date.now()) { if (v) v.status = "RESERVADO"; }
+    else { if (v && v.status === "RESERVADO") v.status = "DISPONIVEL"; delete r[id]; mudou = true; }
+  });
+  if (mudou) { gravarArmazenado(CHAVE_RESERVAS, r); gravarCatalogo(); }
+})();

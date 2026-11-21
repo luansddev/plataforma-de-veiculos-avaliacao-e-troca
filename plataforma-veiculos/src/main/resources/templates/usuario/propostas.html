@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoVibe | Minhas propostas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../static/css/style.css">
+  <link rel="stylesheet" href="../../static/css/app.css">
+  <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/telas.css">
+  <link rel="stylesheet" href="../../static/css/identidade.css">
+</head>
+<body data-area="usuario" data-ativo="propostas">
+  <main>
+    <div class="cabecalho-pagina"><div><h1>Minhas propostas</h1><p class="sub">Acompanhe as trocas que você enviou para análise do gestor.</p></div><div class="cabecalho-acoes"><a class="btn btn-primario" href="../usuario/sugestoes.html">Ver sugestões de troca</a></div></div>
+    <div class="abas" role="tablist" id="abas"><button class="aba" role="tab" data-filtro="todas" aria-selected="true">Todas</button><button class="aba" role="tab" data-filtro="PENDENTE" aria-selected="false">Pendentes</button><button class="aba" role="tab" data-filtro="ACEITA" aria-selected="false">Aceitas</button><button class="aba" role="tab" data-filtro="OUTRAS" aria-selected="false">Recusadas e encerradas</button></div>
+    <section class="card tabela-card"><table><thead><tr><th>Veículo desejado</th><th>Seu veículo avaliado</th><th>Diferença</th><th>Situação</th><th>Enviada</th><th></th></tr></thead><tbody id="tabela"></tbody></table><div class="vazio-tab" id="vazio" hidden></div></section>
+    <p class="nota-pagina">Quando o gestor aceita, o carro fica reservado para você por 72 horas. Cada avaliação aceita até 3 propostas pendentes.</p>
+  </main>
+  <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/regras.js"></script>
+  <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/propostas.js"></script>
+</body>
+</html>

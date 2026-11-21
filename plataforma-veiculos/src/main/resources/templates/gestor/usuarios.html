@@ -3,31 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AutoVibe | Usuários (Gestor)</title>
+  <title>AutoVibe | Usuários</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../static/css/style.css">
   <link rel="stylesheet" href="../../static/css/app.css">
   <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/telas.css">
   <link rel="stylesheet" href="../../static/css/identidade.css">
 </head>
 <body data-area="gestor" data-ativo="usuarios" data-titulo="Usuários">
   <main>
-    <div class="painel-topo"><p>Gerencie usuários do sistema</p><span class="badge neutro">Dados de exemplo</span></div>
-    <div class="painel-kpis"><div class="painel-kpi"><span>Total de usuários</span><strong>134</strong><small>contas cadastradas</small></div><div class="painel-kpi"><span>Usuários ativos</span><strong>128</strong><small>ativos</small></div><div class="painel-kpi"><span>Gestores</span><strong>3</strong><small>perfil gestor</small></div><div class="painel-kpi"><span>Inativos</span><strong>6</strong><small>desativados</small></div></div>
-    <div class="painel-grade">
-      <section class="card tabela-card"><div class="tabela-titulo"><h2 class="card-titulo">Todos os usuários</h2></div>
-        <table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Cadastro</th><th></th></tr></thead><tbody>
-          <tr><td><b>Ana Souza</b></td><td>ana@email.com</td><td><span class="badge ok">Usuário</span></td><td><span class="badge ok">Ativo</span></td><td class="sub-linha">15/01/2024</td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-          <tr><td><b>Carlos Lima</b></td><td>carlos@email.com</td><td><span class="badge ok">Usuário</span></td><td><span class="badge ok">Ativo</span></td><td class="sub-linha">22/02/2024</td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-          <tr><td><b>Marina Reis</b></td><td>marina@email.com</td><td><span class="badge ok">Usuário</span></td><td><span class="badge ok">Ativo</span></td><td class="sub-linha">10/03/2024</td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-          <tr><td><b>Renata Alves</b></td><td>renata@email.com</td><td><span class="badge ok">Usuário</span></td><td><span class="badge ok">Ativo</span></td><td class="sub-linha">05/04/2024</td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-          <tr><td><b>Gestor Principal</b></td><td>gestor@autovibe.com</td><td><span class="badge ouro">Gestor</span></td><td><span class="badge ok">Ativo</span></td><td class="sub-linha">01/01/2024</td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-        </tbody></table></section>
-    </div>
+    <div class="painel-topo"><p>Contas da plataforma. O perfil de gestor só é concedido por outro gestor.</p><span class="badge neutro">Dados de exemplo</span></div>
+    <div class="filtros-linha"><div class="campo"><div class="controle"><input id="busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar"></div></div><div class="campo"><div class="controle"><select id="f-perfil" aria-label="Perfil"><option value="">Todos os perfis</option><option value="USUARIO">Usuário</option><option value="GESTOR">Gestor</option></select></div></div><span class="nota-pagina" id="contagem"></span></div>
+    <section class="card tabela-card"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Cadastro</th><th></th></tr></thead><tbody id="tabela"></tbody></table><div class="vazio-tab" id="vazio" hidden>Nenhuma conta encontrada.</div></section>
+    <div class="alerta-sucesso toast" id="toast" hidden></div>
   </main>
   <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/regras.js"></script>
   <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/gestor-usuarios.js"></script>
 </body>
 </html>

@@ -3,42 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AutoVibe | Propostas e avaliações (Gestor)</title>
+  <title>AutoVibe | Propostas e avaliações</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../static/css/style.css">
   <link rel="stylesheet" href="../../static/css/app.css">
   <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/telas.css">
   <link rel="stylesheet" href="../../static/css/identidade.css">
 </head>
 <body data-area="gestor" data-ativo="propostas-gestor" data-titulo="Propostas e avaliações">
   <main>
-    <div class="painel-topo"><p>Analise propostas de troca e avaliações dos usuários</p><span class="badge neutro">Dados de exemplo</span></div>
-    <div class="painel-kpis"><div class="painel-kpi"><span>Propostas pendentes</span><strong>12</strong><small>aguardando análise</small></div><div class="painel-kpi"><span>Propostas aprovadas</span><strong>8</strong><small>este mês</small></div><div class="painel-kpi"><span>Propostas recusadas</span><strong>2</strong><small>este mês</small></div><div class="painel-kpi"><span>Avaliações válidas</span><strong>19</strong><small>dentro de 7 dias</small></div></div>
-    <div class="painel-grade">
-      <section class="card tabela-card"><div class="tabela-titulo"><h2 class="card-titulo">Propostas aguardando análise</h2><a class="link-acao" href="#">Ver todas as 12</a></div>
-        <table><thead><tr><th>Usuário</th><th>Veículo avaliado</th><th>Veículo desejado</th><th>Diferença</th><th>Enviada</th><th></th></tr></thead><tbody>
-          <tr><td><b>Ana Souza</b></td><td>Polo 1.0 TSI · R$ 51.070</td><td>Onix LT 1.0 · R$ 64.900</td><td><span class="sub-linha">Paga</span> <b>R$ 13.830</b></td><td class="sub-linha">há 2 h</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr>
-          <tr><td><b>Carlos Lima</b></td><td>Argo Drive · R$ 38.400</td><td>HB20 Comfort · R$ 52.000</td><td><span class="sub-linha">Paga</span> <b>R$ 13.600</b></td><td class="sub-linha">há 5 h</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr>
-          <tr><td><b>Marina Reis</b></td><td>Kwid Zen · R$ 33.000</td><td>Argo Drive · R$ 45.000</td><td><span class="sub-linha">Paga</span> <b>R$ 12.000</b></td><td class="sub-linha">ontem</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr>
-          <tr><td><b>Renata Alves</b></td><td>Onix LT · R$ 70.000</td><td>Argo Drive · R$ 45.000</td><td><span class="sub-linha">Recebe</span> <b class="recebe">R$ 25.000</b></td><td class="sub-linha">ontem</td><td class="acao"><a class="link-acao" href="#">Analisar</a></td></tr>
-        </tbody></table></section>
-      <div class="painel-lateral">
-        <section class="card card-pad"><h2 class="card-titulo">Avaliações recentes</h2><div class="lista-simples" style="margin-top:4px">
-          <div class="item"><div><b>Ana Souza</b><small>Polo 1.0 TSI · R$ 51.070</small></div><span class="badge ok"><i></i>Válida</span></div>
-          <div class="item"><div><b>Carlos Lima</b><small>Argo Drive · R$ 38.400</small></div><span class="badge ok"><i></i>Válida</span></div>
-          <div class="item"><div><b>Marina Reis</b><small>Kwid Zen · R$ 33.000</small></div><span class="badge ok"><i></i>Válida</span></div>
-          <div class="item"><div><b>Renata Alves</b><small>Onix LT · R$ 70.000</small></div><span class="badge ok"><i></i>Válida</span></div>
-        </div></section>
-        <section class="card card-pad"><h2 class="card-titulo">Ações recentes</h2><div class="lista-simples" style="margin-top:4px">
-          <div class="item"><div><b>Proposta #1045</b><small>Aprovada com ajuste de 5%</small></div><span class="badge ok"><i></i>há 3 h</span></div>
-          <div class="item"><div><b>Proposta #1042</b><small>Recusada - valor FIPE desatualizado</small></div><span class="badge perigo"><i></i>ontem</span></div>
-        </div></section>
-      </div>
+    <div class="abas" role="tablist" id="abas-principal"><button class="aba" role="tab" data-aba="propostas" aria-selected="true">Propostas</button><button class="aba" role="tab" data-aba="avaliacoes" aria-selected="false">Avaliações</button></div>
+    <div id="painel-propostas">
+      <div class="filtros-linha"><div class="campo"><div class="controle"><select id="f-situacao" aria-label="Situação"><option value="PENDENTE">Pendentes</option><option value="">Todas</option><option value="ACEITA">Aceitas</option><option value="RECUSADA">Recusadas</option><option value="OUTRAS">Canceladas e expiradas</option></select></div></div><span class="nota-pagina" id="contagem"></span></div>
+      <section class="card tabela-card"><table><thead><tr><th>Usuário</th><th>Veículo avaliado</th><th>Veículo desejado</th><th>Diferença</th><th>Situação</th><th>Enviada</th><th></th></tr></thead><tbody id="tabela"></tbody></table><div class="vazio-tab" id="vazio" hidden>Nenhuma proposta nesta lista.</div></section>
     </div>
+    <div id="painel-avaliacoes" hidden>
+      <section class="card tabela-card"><table><thead><tr><th>Usuário</th><th>Veículo</th><th>Estado</th><th>Valor avaliado</th><th>Ajuste</th><th>Validade</th><th></th></tr></thead><tbody id="tabela-av"></tbody></table></section>
+      <p class="nota-pagina">O gestor pode ajustar o valor em até 10%, sempre com justificativa registrada. O ajuste muda a diferença das propostas ligadas à avaliação.</p>
+    </div>
+    <dialog id="dlg-prop" class="dialogo dialogo-largo"><form method="dialog" id="form-dlg-prop" novalidate><h2>Analisar proposta</h2><div class="alerta-form" id="alerta-dlg-prop" role="alert"></div><div class="linhas" id="det-prop"></div><div class="campo" data-campo="motivo" id="area-motivo" hidden><label for="motivo">Motivo da recusa</label><div class="controle"><input id="motivo" type="text" placeholder="Explique o motivo para o usuário"></div><span class="msg-erro"></span></div><div class="dialogo-botoes"><button class="btn btn-contorno" type="button" id="fechar-prop">Fechar</button><button class="btn btn-escuro-claro" type="button" id="recusar">Recusar</button><button class="btn btn-primario" type="submit" id="aceitar">Aceitar e reservar</button></div></form></dialog>
+    <dialog id="dlg-aj" class="dialogo dialogo-largo"><form method="dialog" id="form-dlg-aj" novalidate><h2>Ajustar valor avaliado</h2><div class="alerta-form" id="alerta-dlg-aj" role="alert"></div><div class="linhas" id="det-aj"></div><div class="campo" data-campo="pct"><label for="pct">Ajuste (%)</label><div class="controle"><input id="pct" type="number" step="0.5"><span class="unidade">%</span></div><span class="ajuda">Entre −10% e +10%. Deixe 0 para remover o ajuste.</span><span class="msg-erro"></span></div><div class="campo" data-campo="just"><label for="just">Justificativa</label><div class="controle"><input id="just" type="text" placeholder="Obrigatória quando há ajuste"></div><span class="msg-erro"></span></div><div class="dialogo-botoes"><button class="btn btn-contorno" type="button" id="fechar-aj">Cancelar</button><button class="btn btn-primario" type="submit">Salvar ajuste</button></div></form></dialog>
+    <div class="alerta-sucesso toast" id="toast" hidden></div>
   </main>
   <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/regras.js"></script>
   <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/gestor-propostas.js"></script>
 </body>
 </html>

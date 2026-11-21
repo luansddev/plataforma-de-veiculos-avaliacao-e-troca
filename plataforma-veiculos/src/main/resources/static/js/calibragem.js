@@ -1,5 +1,5 @@
 /* AutoVibe | Calibragem dos pneus (lembrete após 15 dias) */
-const LIMITE = 15;
+const LIMITE = parametros().calibragemDias;
 let id = montarSeletorVeiculo((n) => { id = n; desenhar(); });
 const veic = () => garagem().find((x) => x.id === id);
 function historico() {

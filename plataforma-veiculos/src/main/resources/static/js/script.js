@@ -1,10 +1,10 @@
 /* AutoVibe | Tela Início */
 
 const VEICULOS_DESTAQUE = [
-  { id: 2, nome: "Chevrolet Onix LT 1.0",    ano: 2022, km: 31000, preco: 64900, foto: "img/veiculos/chevrolet-onix.jpg" },
-  { id: 3, nome: "Hyundai HB20 Comfort 1.0", ano: 2021, km: 44000, preco: 52000, foto: "img/veiculos/hyundai-hb20.jpg" },
-  { id: 4, nome: "Fiat Argo Drive 1.0",      ano: 2019, km: 58000, preco: 45000, foto: "img/veiculos/fiat-argo.jpg" },
-  { id: 6, nome: "Renault Kwid Zen 1.0",     ano: 2020, km: 49000, preco: 43500, foto: "img/veiculos/renault-kwid.jpg" }
+  { id: 2, nome: "Chevrolet Onix LT 1.0",    ano: 2022, km: 31000, preco: 64900, foto: "../../static/img/veiculos/chevrolet-onix.jpg" },
+  { id: 3, nome: "Hyundai HB20 Comfort 1.0", ano: 2021, km: 44000, preco: 52000, foto: "../../static/img/veiculos/hyundai-hb20.jpg" },
+  { id: 4, nome: "Fiat Argo Drive 1.0",      ano: 2019, km: 58000, preco: 45000, foto: "../../static/img/veiculos/fiat-argo.jpg" },
+  { id: 6, nome: "Renault Kwid Zen 1.0",     ano: 2020, km: 49000, preco: 43500, foto: "../../static/img/veiculos/renault-kwid.jpg" }
 ];
 
 const ICONE_CARRO = `
@@ -25,7 +25,7 @@ const formatarKm = (km) => `${km.toLocaleString("pt-BR")} km`;
 function criarCartao(v) {
   const link = document.createElement("a");
   link.className = "card veiculo";
-  link.href = `detalhe.html?id=${v.id}`;
+  link.href = `../publico/detalhe.html?id=${v.id}`;
   link.innerHTML = `
     <div class="veiculo-foto sem-foto">${ICONE_CARRO}<img alt="" loading="lazy"><span class="foto-aviso">Foto ilustrativa</span></div>
     <div class="veiculo-corpo">

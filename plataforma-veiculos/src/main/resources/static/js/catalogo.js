@@ -4,7 +4,7 @@ function cartaoCarro(v) {
   const reservado = v.status === "RESERVADO";
   const a = document.createElement("a");
   a.className = "card carro-card";
-  a.href = `detalhe.html?id=${v.id}`;
+  a.href = `../publico/detalhe.html?id=${v.id}`;
   a.innerHTML = `
     <div class="carro-foto">${SVG_CARRO(132, 2.4)}<span class="foto-aviso">Foto ilustrativa</span>${BADGE(reservado ? "info" : "ok", reservado ? "Reservado" : "Disponível")}</div>
     <div class="carro-corpo">
@@ -27,7 +27,7 @@ function filtrar() {
   const pMin = numero("f-preco-min"), pMax = numero("f-preco-max");
   const aMin = numero("f-ano-min"), aMax = numero("f-ano-max"), kmMax = numero("f-km");
 
-  let lista = CATALOGO.filter((v) =>
+  let lista = CATALOGO.filter((v) => v.status !== "VENDIDO" &&
     (!termo || `${v.marca} ${v.modelo} ${v.cor}`.toLowerCase().includes(termo)) &&
     (!marca || v.marca === marca) && (!modelo || v.modelo === modelo) &&
     (pMin === null || v.preco >= pMin) && (pMax === null || v.preco <= pMax) &&
