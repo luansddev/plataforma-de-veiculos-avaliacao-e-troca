@@ -1,48 +1,35 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AutoVibe | Resultado da avaliação</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../static/css/style.css">
   <link rel="stylesheet" href="../../static/css/app.css">
   <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/telas.css">
   <link rel="stylesheet" href="../../static/css/identidade.css">
 </head>
 <body data-area="usuario" data-ativo="avaliacao">
   <main>
     <div class="cabecalho-pagina">
-      <div><nav class="migalhas" aria-label="Você está em"><a href="garagem.html">Minha garagem</a><span>/</span><a href="veiculo.html?id=1">Volkswagen Polo</a><span>/</span><span class="migalha-atual">Avaliação</span></nav>
-        <h1 style="margin-top:6px">Resultado da avaliação</h1><p class="sub">Volkswagen Polo 1.0 TSI · 2020 · 90.000 km · Flex</p></div>
-      <div class="cabecalho-acoes"><a class="btn btn-contorno" href="garagem.html">Voltar à garagem</a><a class="btn btn-primario" href="#">Ver sugestões de troca</a></div>
+      <div><nav class="migalhas" aria-label="Você está em"><a href="../usuario/garagem.html">Minha garagem</a><span>/</span><a href="../usuario/garagem.html" id="mig-veiculo">Veículo</a><span>/</span><span class="migalha-atual">Avaliação</span></nav>
+        <h1 style="margin-top:6px">Resultado da avaliação</h1><p class="sub" id="sub"></p></div>
+      <div class="cabecalho-acoes"><a class="btn btn-contorno" href="../usuario/garagem.html">Voltar à garagem</a><a class="btn btn-primario" id="btn-sug" href="../usuario/sugestoes.html">Ver sugestões de troca</a></div>
     </div>
-    <div class="av-colunas">
-      <div class="av-col" style="flex:0 0 440px">
-        <section class="valor-card"><small>Valor avaliado</small><strong class="odo odo-lg" role="text" aria-label="R$ 51.070"><small aria-hidden="true">R$</small><i>5</i><i>1</i><b>.</b><i>0</i><i>7</i><i>0</i></strong><div class="chips"><span>Estado: Bom · 11 de 15 pontos</span><span>Válida até 19/11/2026</span></div></section>
-        <section class="card card-pad"><h2 class="card-titulo" style="margin-bottom:14px">Como chegamos a esse valor</h2>
-          <div class="passo-valor"><div class="l"><span>Valor FIPE</span><b>R$ 60.000</b></div><div class="trilha"><div class="enche" style="width:100%"></div></div></div><div class="passo-valor"><div class="l"><span>Depois do estado do carro (× 0,95)</span><b>R$ 57.000</b></div><div class="trilha"><div class="enche" style="width:95%"></div></div></div><div class="passo-valor"><div class="l"><span>Depois da quilometragem (× 0,91)</span><b>R$ 51.870</b></div><div class="trilha"><div class="enche" style="width:86.5%"></div></div></div><div class="passo-valor final"><div class="l"><span>Valor avaliado, após reparos (− R$ 800)</span><b>R$ 51.070</b></div><div class="trilha"><div class="enche" style="width:85.1%"></div></div></div></section>
-        <div class="nota-ouro"><b>Ajuste do gestor:</b> nenhum aplicado. O gestor pode ajustar o valor em até 10%, sempre com justificativa registrada.</div>
-      </div>
-      <div class="av-col" style="flex:0 0 400px">
-        <section class="card card-pad"><h2 class="card-titulo">Checklist de estado</h2>
-          <div style="margin-top:4px"><div class="check-linha"><span>Lataria e pintura</span><span class="pips"><span class="p"><i class="on"></i><i class="on"></i><i class=""></i></span><b>2 de 3</b></span></div><div class="check-linha"><span>Pneus e rodas</span><span class="pips"><span class="p"><i class="on"></i><i class="on"></i><i class=""></i></span><b>2 de 3</b></span></div><div class="check-linha"><span>Motor e câmbio</span><span class="pips"><span class="p"><i class="on"></i><i class="on"></i><i class="on"></i></span><b>3 de 3</b></span></div><div class="check-linha"><span>Interior</span><span class="pips"><span class="p"><i class="on"></i><i class="on"></i><i class="on"></i></span><b>3 de 3</b></span></div><div class="check-linha"><span>Documentação</span><span class="pips"><span class="p"><i class="on"></i><i class=""></i><i class=""></i></span><b>1 de 3</b></span></div></div>
-          <div class="total-check"><span>Total 11 de 15 · classe Bom</span><b>× 0,95</b></div></section>
-        <section class="card card-pad"><h2 class="card-titulo">Fórmula usada</h2><p style="margin-top:8px;font-size:13.5px;line-height:1.55;color:var(--cinza-600)">Valor = FIPE × fator do estado × fator de quilometragem − reparos pendentes, limitado entre R$ 0 e o valor FIPE.</p></section>
-      </div>
-      <div class="av-col" style="flex:1 1 0;min-width:0">
-        <section class="card card-pad linhas"><h2 class="card-titulo" style="margin-bottom:6px">Quilometragem</h2>
-          <div class="linha"><span>Idade do carro</span><b>6 anos</b></div><div class="linha"><span>Esperado (12.000 km por ano)</span><b>72.000 km</b></div><div class="linha"><span>Informado</span><b>90.000 km</b></div><div class="linha"><span>Excesso</span><b>18.000 km</b></div><div class="linha"><span>Perda de 0,5% por mil km</span><b>× 0,91</b></div>
-          <h2 class="card-titulo" style="margin:20px 0 6px">Reparos pendentes</h2>
-          <div class="linha"><span>Pastilhas de freio desgastadas</span><b style="color:#8A2F27">− R$ 800</b></div><span style="font-size:12.5px;color:var(--cinza-600)">Peça R$ 220 + mão de obra R$ 580</span></section>
-        <section class="card proximo"><h2 class="card-titulo">Próximo passo</h2><p>Veja carros do catálogo entre <b>R$ 30.642</b> e <b>R$ 76.605</b>, de 60% a 150% do valor avaliado.</p><a class="btn btn-primario" href="#">Ver sugestões de troca</a></section>
-        <span class="nota-pagina">Esta avaliação é uma estimativa e não representa uma oferta de compra.</span>
-      </div>
+    <div id="vazio" class="card card-pad vazio-av" hidden><h2 class="card-titulo">Nenhuma avaliação encontrada</h2><p>Faça a avaliação de um veículo da sua garagem para ver o resultado aqui.</p><a class="btn btn-primario" href="../usuario/nova-avaliacao.html">Fazer avaliação</a></div>
+    <div class="av-colunas" id="resultado">
+      <div class="av-col" style="flex:0 0 440px"><section class="valor-card" id="valor"></section><section class="card card-pad" id="passos"></section><div class="nota-ouro" id="nota-gestor"></div></div>
+      <div class="av-col" style="flex:0 0 400px"><section class="card card-pad" id="checklist"></section><section class="card card-pad" id="formula"></section></div>
+      <div class="av-col" style="flex:1 1 0;min-width:0"><section class="card card-pad linhas" id="km"></section><section class="card proximo" id="proximo"></section><span class="nota-pagina">Esta avaliação é uma estimativa e não representa uma oferta de compra.</span></div>
     </div>
   </main>
   <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/regras.js"></script>
   <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/avaliacao.js"></script>
 </body>
 </html>

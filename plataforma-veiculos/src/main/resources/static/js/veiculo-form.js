@@ -16,7 +16,7 @@ if (editar) {
   f("km").value = veic.km; f("combustivel").value = veic.combustivel; f("cambio").value = veic.cambio;
   f("ultimaCalibragem").value = veic.ultimaCalibragem || "";
   el("sub-edicao").textContent = `${veic.marca} ${veic.modelo} · ${veic.placa}`;
-  el("mig-veiculo").textContent = `${veic.marca} ${veic.modelo}`; el("mig-veiculo").href = `veiculo.html?id=${veic.id}`;
+  el("mig-veiculo").textContent = `${veic.marca} ${veic.modelo}`; el("mig-veiculo").href = `../usuario/veiculo.html?id=${veic.id}`;
 }
 const PLACA = /^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/;
 function erro(id, msg) {
@@ -51,17 +51,17 @@ el("form-veiculo").addEventListener("submit", (ev) => {
   const dados = { cor: f("cor").value.trim(), km: Number(f("km").value), combustivel: f("combustivel").value, cambio: f("cambio").value, ultimaCalibragem: f("ultimaCalibragem").value };
   if (editar) {
     Object.assign(lista.find((v) => v.id === veic.id), dados);
-    salvarGaragem(lista); location.href = `veiculo.html?id=${veic.id}`;
+    salvarGaragem(lista); location.href = `../usuario/veiculo.html?id=${veic.id}`;
   } else {
-    if (lista.filter((v) => v.status === "ATIVO").length >= 10) { alerta.textContent = "Você já tem 10 veículos ativos, que é o limite."; alerta.classList.add("visivel"); return; }
+    if (lista.filter((v) => v.status === "ATIVO").length >= parametros().maxVeiculos) { alerta.textContent = "Você já tem 10 veículos ativos, que é o limite."; alerta.classList.add("visivel"); return; }
     const id = Math.max(0, ...lista.map((v) => v.id)) + 1;
     lista.push({ id, marca: f("marca").value, modelo: f("modelo").value, anoModelo: Number(f("anoModelo").value), placa: f("placa").value.trim().toUpperCase(), status: "ATIVO", alertas: [], ...dados });
-    salvarGaragem(lista); location.href = `veiculo.html?id=${id}`;
+    salvarGaragem(lista); location.href = `../usuario/veiculo.html?id=${id}`;
   }
 });
 const botaoExcluir = el("excluir");
 if (botaoExcluir) botaoExcluir.addEventListener("click", () => {
   if (!confirm(`Excluir ${veic.marca} ${veic.modelo} (${veic.placa})? Esta ação não pode ser desfeita.`)) return;
   const lista = garagem().filter((v) => v.id !== veic.id);
-  salvarGaragem(lista.length ? lista : []); location.href = "garagem.html";
+  salvarGaragem(lista.length ? lista : []); location.href = "../usuario/garagem.html";
 });

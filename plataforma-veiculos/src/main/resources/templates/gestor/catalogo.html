@@ -3,32 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AutoVibe | Catálogo de veículos (Gestor)</title>
+  <title>AutoVibe | Catálogo de veículos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../static/css/style.css">
   <link rel="stylesheet" href="../../static/css/app.css">
   <link rel="stylesheet" href="../../static/css/paginas.css">
+  <link rel="stylesheet" href="../../static/css/telas.css">
   <link rel="stylesheet" href="../../static/css/identidade.css">
 </head>
 <body data-area="gestor" data-ativo="catalogo-gestor" data-titulo="Catálogo de veículos">
   <main>
-    <div class="painel-topo"><p>Gestão completa do catálogo (inclui veículos vendidos)</p><span class="badge neutro">Dados de exemplo</span></div>
-    <div class="painel-kpis"><div class="painel-kpi"><span>Veículos disponíveis</span><strong>46</strong><small>no catálogo</small></div><div class="painel-kpi"><span>Veículos reservados</span><strong>2</strong><small>reservas de 72 h</small></div><div class="painel-kpi"><span>Veículos vendidos</span><strong>8</strong><small>histórico</small></div><div class="painel-kpi"><span>Total</span><strong>56</strong><small>veículos cadastrados</small></div></div>
-    <div class="painel-grade">
-      <section class="card tabela-card"><div class="tabela-titulo"><h2 class="card-titulo">Todos os veículos do catálogo</h2><a class="btn btn-primario btn-pequeno" href="#">Novo veículo</a></div>
-        <table><thead><tr><th>Marca</th><th>Modelo</th><th>Ano</th><th>Preço</th><th>Status</th><th></th></tr></thead><tbody>
-          <tr><td>Toyota</td><td>Corolla XEi 2.0</td><td>2020</td><td>R$ 98.500</td><td><span class="badge info">Reservado</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-          <tr><td>Chevrolet</td><td>Onix LT 1.0</td><td>2022</td><td>R$ 64.900</td><td><span class="badge ok">Disponível</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-          <tr><td>Hyundai</td><td>HB20 Comfort 1.0</td><td>2021</td><td>R$ 52.000</td><td><span class="badge ok">Disponível</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-          <tr><td>Fiat</td><td>Argo Drive 1.0</td><td>2019</td><td>R$ 45.000</td><td><span class="badge ok">Disponível</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-          <tr><td>Jeep</td><td>Renegade Sport 1.8</td><td>2019</td><td>R$ 75.000</td><td><span class="badge info">Reservado</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-          <tr><td>Renault</td><td>Kwid Zen 1.0</td><td>2020</td><td>R$ 43.500</td><td><span class="badge ok">Disponível</span></td><td class="acao"><a class="link-acao" href="#">Editar</a></td></tr>
-        </tbody></table></section>
-    </div>
+    <div class="painel-topo"><p>Veículos à venda, reservados e vendidos. Vendidos não aparecem para o público.</p><div class="cabecalho-acoes"><button class="btn btn-primario" type="button" id="novo">Cadastrar veículo</button></div></div>
+    <div class="filtros-linha"><div class="campo"><div class="controle"><input id="busca" type="search" placeholder="Buscar por marca ou modelo" aria-label="Buscar"></div></div><div class="campo"><div class="controle"><select id="f-status" aria-label="Situação"><option value="">Todas as situações</option><option value="DISPONIVEL">Disponível</option><option value="RESERVADO">Reservado</option><option value="VENDIDO">Vendido</option></select></div></div><span class="nota-pagina" id="contagem"></span></div>
+    <section class="card tabela-card"><table><thead><tr><th>Veículo</th><th>Cor</th><th>Quilometragem</th><th>Preço</th><th>Situação</th><th></th></tr></thead><tbody id="tabela"></tbody></table><div class="vazio-tab" id="vazio" hidden>Nenhum veículo encontrado.</div></section>
+    <dialog id="dialogo" class="dialogo dialogo-largo"><form method="dialog" id="form-dialogo" novalidate><h2>Cadastrar veículo</h2><div class="alerta-form" id="alerta-dialogo" role="alert"></div><div class="form-grade"><div class="campo" data-campo="c-marca"><label for="c-marca">Marca</label><div class="controle"><select id="c-marca"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="c-modelo"><label for="c-modelo">Modelo</label><div class="controle"><select id="c-modelo"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="c-cor"><label for="c-cor">Cor</label><div class="controle"><input id="c-cor" type="text" ></div><span class="msg-erro"></span></div><div class="campo" data-campo="c-fab"><label for="c-fab">Ano de fabricação</label><div class="controle"><input id="c-fab" type="number" inputmode="numeric"></div><span class="msg-erro"></span></div><div class="campo" data-campo="c-ano"><label for="c-ano">Ano do modelo</label><div class="controle"><input id="c-ano" type="number" inputmode="numeric"></div><span class="msg-erro"></span></div><div class="campo" data-campo="c-km"><label for="c-km">Quilometragem</label><div class="controle"><input id="c-km" type="number" min="0"><span class="unidade">km</span></div><span class="msg-erro"></span></div><div class="campo" data-campo="c-comb"><label for="c-comb">Combustível</label><div class="controle"><select id="c-comb"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="c-cambio"><label for="c-cambio">Câmbio</label><div class="controle"><select id="c-cambio"></select></div><span class="msg-erro"></span></div><div class="campo" data-campo="c-preco"><label for="c-preco">Preço</label><div class="controle"><input id="c-preco" type="number" min="1"><span class="unidade">R$</span></div><span class="msg-erro"></span></div><div class="campo" data-campo="c-status"><label for="c-status">Situação</label><div class="controle"><select id="c-status"><option value="DISPONIVEL">Disponível</option><option value="RESERVADO">Reservado</option><option value="VENDIDO">Vendido</option></select></div><span class="msg-erro"></span></div></div><div class="dialogo-botoes"><button class="btn btn-contorno" type="button" id="cancelar">Cancelar</button><button class="btn btn-primario" type="submit">Salvar</button></div></form></dialog>
   </main>
   <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/regras.js"></script>
   <script src="../../static/js/layout.js"></script>
+  <script src="../../static/js/gestor-catalogo.js"></script>
 </body>
 </html>

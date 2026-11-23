@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,10 +15,10 @@
 <body data-area="usuario" data-ativo="garagem">
   <main>
     <div>
-      <nav class="migalhas" aria-label="Você está em"><a href="garagem.html">Minha garagem</a><span>/</span><span class="migalha-atual" id="mig-nome">Veículo</span></nav>
+      <nav class="migalhas" aria-label="Você está em"><a href="../usuario/garagem.html">Minha garagem</a><span>/</span><span class="migalha-atual" id="mig-nome">Veículo</span></nav>
       <div class="cabecalho-pagina" style="margin-top:6px">
         <div class="titulo-linha"><h1 id="titulo">Veículo</h1><span id="selo"></span></div>
-        <div class="cabecalho-acoes"><a class="btn btn-contorno" id="btn-editar" href="editar-veiculo.html">Editar veículo</a><a class="btn btn-primario" id="btn-avaliar" href="avaliacao.html">Solicitar avaliação</a></div>
+        <div class="cabecalho-acoes"><a class="btn btn-contorno" id="btn-editar" href="../usuario/editar-veiculo.html">Editar veículo</a><a class="btn btn-primario" id="btn-avaliar" href="../usuario/avaliacao.html">Solicitar avaliação</a></div>
       </div>
     </div>
     <div class="vg">

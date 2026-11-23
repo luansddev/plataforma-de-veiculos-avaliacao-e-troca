@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
 <body>
 
   <header class="topo">
-    <a class="marca" href="index.html" aria-label="AutoVibe, página inicial">
+    <a class="marca" href="../publico/index.html" aria-label="AutoVibe, página inicial">
       <svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true">
         <rect width="30" height="30" rx="8" fill="#C9A24B"/>
         <path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -23,12 +23,12 @@
       AutoVibe
     </a>
     <nav class="menu" aria-label="Principal">
-      <a href="index.html" aria-current="page">Início</a>
-      <a href="catalogo.html">Catálogo</a>
+      <a href="../publico/index.html" aria-current="page">Início</a>
+      <a href="../publico/catalogo.html">Catálogo</a>
     </nav>
     <div class="acoes">
-      <a class="link-entrar" href="login.html">Entrar</a>
-      <a class="btn btn-primario btn-sm" href="cadastro.html">Criar conta</a>
+      <a class="link-entrar" href="../publico/login.html">Entrar</a>
+      <a class="btn btn-primario btn-sm" href="../publico/cadastro.html">Criar conta</a>
     </div>
   </header>
 
@@ -53,8 +53,8 @@
         <h1>Avalie seu carro e troque por outro com <em>valor justo</em>.</h1>
         <p>Cadastre seu veículo, receba uma avaliação baseada na tabela FIPE e veja quais carros do catálogo cabem na sua troca, com a diferença já calculada.</p>
         <div class="hero-botoes">
-          <a class="btn btn-primario" href="catalogo.html">Ver catálogo</a>
-          <a class="btn btn-escuro" href="cadastro.html">Criar conta</a>
+          <a class="btn btn-primario" href="../publico/catalogo.html">Ver catálogo</a>
+          <a class="btn btn-escuro" href="../publico/cadastro.html">Criar conta</a>
         </div>
       </div>
 
@@ -125,7 +125,7 @@
         </div>
         <div class="calculo-rodape">
           <span>Estimativa para consulta. Não representa uma oferta de compra. O gestor pode ajustar o valor em até 10%, com justificativa registrada.</span>
-          <a class="btn btn-primario" href="cadastro.html">Criar conta e avaliar meu carro</a>
+          <a class="btn btn-primario" href="../publico/cadastro.html">Criar conta e avaliar meu carro</a>
         </div>
       </div>
     </section>
@@ -133,7 +133,7 @@
     <section class="secao">
       <div class="secao-topo">
         <div class="secao-cab"><span class="rotulo-tec">Catálogo</span><h2>Disponíveis agora</h2></div>
-        <a class="link-secao" href="catalogo.html">Ver catálogo completo</a>
+        <a class="link-secao" href="../publico/catalogo.html">Ver catálogo completo</a>
       </div>
       <div class="veiculos" id="veiculos" aria-live="polite"></div>
     </section>
@@ -141,7 +141,7 @@
 
   <footer class="rodape">
     <div class="rodape-marca">
-      <a class="rodape-logo" href="index.html" aria-label="AutoVibe, página inicial">
+      <a class="rodape-logo" href="../publico/index.html" aria-label="AutoVibe, página inicial">
         <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true">
           <rect width="30" height="30" rx="8" fill="#C9A24B"/>
           <path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -153,10 +153,10 @@
       <span class="rodape-tagline">Plataforma de veículos com avaliação e troca</span>
     </div>
     <nav class="rodape-menu" aria-label="Rodapé">
-      <a href="index.html">Início</a>
-      <a href="catalogo.html">Catálogo</a>
-      <a href="login.html">Entrar</a>
-      <a href="cadastro.html">Criar conta</a>
+      <a href="../publico/index.html">Início</a>
+      <a href="../publico/catalogo.html">Catálogo</a>
+      <a href="../publico/login.html">Entrar</a>
+      <a href="../publico/cadastro.html">Criar conta</a>
     </nav>
     <small class="rodape-direitos">© <span id="ano">2026</span> AutoVibe · Projeto acadêmico</small>
   </footer>

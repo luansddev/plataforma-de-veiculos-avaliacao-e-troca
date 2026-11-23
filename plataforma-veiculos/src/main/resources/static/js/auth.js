@@ -50,7 +50,7 @@ function iniciarLogin() {
     const nome = gestor ? "Gestor" : cadastrado ? cadastrado.nome : "Ana Souza";
     try { sessionStorage.setItem("autovibe.usuario", JSON.stringify({ nome, email, perfil: gestor ? "GESTOR" : "USUARIO" })); } catch (err) { /* ignora */ }
     const destino = parametro("destino");
-    window.location.href = gestor ? "gestor.html" : destino === "avaliacao" ? "avaliacao.html" : "garagem.html";
+    window.location.href = gestor ? "../gestor/painel.html" : destino === "avaliacao" ? "../usuario/avaliacao.html" : "../usuario/garagem.html";
   });
 }
 
@@ -74,7 +74,7 @@ function iniciarCadastro() {
     const lista = usuarios();
     lista.push({ nome, email, perfil: "USUARIO" });
     try { localStorage.setItem(CHAVE_USUARIOS, JSON.stringify(lista)); } catch (err) { /* ignora */ }
-    window.location.href = "login.html";
+    window.location.href = "../publico/login.html";
   });
 }
 

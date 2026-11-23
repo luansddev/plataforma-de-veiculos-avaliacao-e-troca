@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
 <body>
 
   <header class="topo">
-    <a class="marca" href="index.html" aria-label="AutoVibe, página inicial">
+    <a class="marca" href="../publico/index.html" aria-label="AutoVibe, página inicial">
       <svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true">
         <rect width="30" height="30" rx="8" fill="#C9A24B"/>
         <path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -24,18 +24,18 @@
       AutoVibe
     </a>
     <nav class="menu" aria-label="Principal">
-      <a href="index.html">Início</a>
-      <a href="catalogo.html" aria-current="page">Catálogo</a>
+      <a href="../publico/index.html">Início</a>
+      <a href="../publico/catalogo.html" aria-current="page">Catálogo</a>
     </nav>
     <div class="acoes">
-      <a class="link-entrar" href="login.html">Entrar</a>
-      <a class="btn btn-primario btn-sm" href="cadastro.html">Criar conta</a>
+      <a class="link-entrar" href="../publico/login.html">Entrar</a>
+      <a class="btn btn-primario btn-sm" href="../publico/cadastro.html">Criar conta</a>
     </div>
   </header>
 
   <main>
     <nav class="migalhas" aria-label="Você está em">
-      <a href="catalogo.html">Catálogo</a>
+      <a href="../publico/catalogo.html">Catálogo</a>
       <span aria-hidden="true">/</span>
       <span id="migalha-marca">Marca</span>
       <span aria-hidden="true">/</span>
@@ -82,8 +82,8 @@
           <span class="resumo-rotulo">Preço</span>
           <strong class="resumo-preco" id="r-preco"></strong>
           <div class="resumo-acoes">
-            <a class="btn btn-primario btn-bloco" id="btn-avaliar" href="login.html">Avaliar meu veículo para trocar</a>
-            <a class="btn btn-contorno btn-bloco" href="catalogo.html">Voltar ao catálogo</a>
+            <a class="btn btn-primario btn-bloco" id="btn-avaliar" href="../publico/login.html">Avaliar meu veículo para trocar</a>
+            <a class="btn btn-contorno btn-bloco" href="../publico/catalogo.html">Voltar ao catálogo</a>
           </div>
           <p class="resumo-nota" id="r-nota">Para avaliar e propor troca, entre na sua conta. Se ainda não tem uma, o cadastro leva um minuto.</p>
         </section>
@@ -102,13 +102,13 @@
     <section class="nao-encontrado" id="nao-encontrado" hidden>
       <h1>Veículo não encontrado</h1>
       <p>Este veículo não existe ou saiu do catálogo.</p>
-      <a class="btn btn-primario" href="catalogo.html">Ver o catálogo</a>
+      <a class="btn btn-primario" href="../publico/catalogo.html">Ver o catálogo</a>
     </section>
   </main>
 
   <footer class="rodape">
     <div class="rodape-marca">
-      <a class="rodape-logo" href="index.html" aria-label="AutoVibe, página inicial">
+      <a class="rodape-logo" href="../publico/index.html" aria-label="AutoVibe, página inicial">
         <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true">
           <rect width="30" height="30" rx="8" fill="#C9A24B"/>
           <path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -120,10 +120,10 @@
       <span class="rodape-tagline">Plataforma de veículos com avaliação e troca</span>
     </div>
     <nav class="rodape-menu" aria-label="Rodapé">
-      <a href="index.html">Início</a>
-      <a href="catalogo.html">Catálogo</a>
-      <a href="login.html">Entrar</a>
-      <a href="cadastro.html">Criar conta</a>
+      <a href="../publico/index.html">Início</a>
+      <a href="../publico/catalogo.html">Catálogo</a>
+      <a href="../publico/login.html">Entrar</a>
+      <a href="../publico/cadastro.html">Criar conta</a>
     </nav>
     <small class="rodape-direitos">© <span id="ano">2026</span> AutoVibe · Projeto acadêmico</small>
   </footer>
