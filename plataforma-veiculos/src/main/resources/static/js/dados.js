@@ -2,7 +2,7 @@
    Quando houver back-end, estas listas passam a vir da API. */
 
 const CATALOGO = [
-  { id: 1, marca: "Toyota",    modelo: "Corolla XEi 2.0",    cor: "Preto",    anoFabricacao: 2019, anoModelo: 2020, km: 62000, combustivel: "Flex", cambio: "Automático", preco: 98500, status: "RESERVADO" },
+  { id: 1, marca: "Toyota",    modelo: "Corolla XEi 2.0",    cor: "Branco",    anoFabricacao: 2019, anoModelo: 2020, km: 62000, combustivel: "Flex", cambio: "Automático", preco: 98500, status: "RESERVADO" },
   { id: 2, marca: "Chevrolet", modelo: "Onix LT 1.0",        cor: "Prata",    anoFabricacao: 2021, anoModelo: 2022, km: 31000, combustivel: "Flex", cambio: "Manual",     preco: 64900, status: "DISPONIVEL" },
   { id: 3, marca: "Hyundai",   modelo: "HB20 Comfort 1.0",   cor: "Branco",   anoFabricacao: 2020, anoModelo: 2021, km: 44000, combustivel: "Flex", cambio: "Manual",     preco: 52000, status: "DISPONIVEL" },
   { id: 4, marca: "Fiat",      modelo: "Argo Drive 1.0",     cor: "Vermelho", anoFabricacao: 2018, anoModelo: 2019, km: 58000, combustivel: "Flex", cambio: "Manual",     preco: 45000, status: "DISPONIVEL" },
