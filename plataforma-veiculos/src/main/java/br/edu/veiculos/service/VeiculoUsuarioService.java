@@ -27,6 +27,7 @@ import java.util.List;
  * </ul>
  */
 @Service
+@SuppressWarnings("null")
 public class VeiculoUsuarioService {
 
     private final VeiculoUsuarioRepository veiculoUsuarioRepository;

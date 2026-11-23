@@ -31,6 +31,7 @@ import java.util.List;
  * </ul>
  */
 @Service
+@SuppressWarnings("null")
 public class ManutencaoBaseService {
 
     private final TipoProblemaRepository tipoProblemaRepository;

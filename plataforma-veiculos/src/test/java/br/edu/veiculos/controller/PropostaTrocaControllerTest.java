@@ -18,7 +18,6 @@ import br.edu.veiculos.service.FipeService;
 import br.edu.veiculos.service.UsuarioService;
 import br.edu.veiculos.service.VeiculoCatalogoService;
 import br.edu.veiculos.service.VeiculoUsuarioService;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -42,6 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(classes = Aplicacao.class)
 @AutoConfigureMockMvc
 @Transactional
+@SuppressWarnings("null")
 class PropostaTrocaControllerTest {
 
     @Autowired

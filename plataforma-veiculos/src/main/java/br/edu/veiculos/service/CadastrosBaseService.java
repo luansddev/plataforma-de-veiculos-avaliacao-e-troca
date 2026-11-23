@@ -23,6 +23,7 @@ import java.util.List;
  * apenas inativados.</p>
  */
 @Service
+@SuppressWarnings("null")
 public class CadastrosBaseService {
 
     private final MarcaRepository marcaRepository;

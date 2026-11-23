@@ -2,9 +2,11 @@ package br.edu.veiculos.controller;
 
 import br.edu.veiculos.app.Aplicacao;
 import br.edu.veiculos.dto.ModeloRequest;
+import br.edu.veiculos.enums.PerfilUsuario;
 import br.edu.veiculos.model.Marca;
 import br.edu.veiculos.model.Modelo;
 import br.edu.veiculos.service.CadastrosBaseService;
+import br.edu.veiculos.service.JwtService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(classes = Aplicacao.class)
 @AutoConfigureMockMvc
 @Transactional
+@SuppressWarnings("null")
 class CatalogoControllerTest {
 
     @Autowired
@@ -41,8 +44,12 @@ class CatalogoControllerTest {
     @Autowired
     private CadastrosBaseService cadastrosBaseService;
 
+    @Autowired
+    private JwtService jwtService;
+
     private final int anoAtual = Year.now().getValue();
     private Modelo modeloPadrao;
+    private String bearerGestor;
 
     @BeforeEach
     void setUp() {
@@ -50,6 +57,7 @@ class CatalogoControllerTest {
         modeloPadrao = cadastrosBaseService.criarModelo(
                 new ModeloRequest(marca.getId(), "Civic", "Sedã", 32.0, 30.0, "25", "4321")
         );
+        bearerGestor = "Bearer " + jwtService.gerarToken(null, "gestor@sistema.com", PerfilUsuario.GESTOR);
     }
 
     private String payloadVeiculo(String placa, String preco) {
@@ -71,10 +79,11 @@ class CatalogoControllerTest {
     }
 
     @Test
-    @DisplayName("POST, PATCH, PATCH status, GET paginado e DELETE em /api/gestor/catalogo e /api/catalogo")
+    @DisplayName("POST, PATCH, PATCH status, GET paginado público e DELETE em /api/gestor/catalogo e /api/catalogo")
     void fluxoCompletoRestCatalogo() throws Exception {
-        // 1. POST /api/gestor/catalogo
+        // 1. POST /api/gestor/catalogo (autenticado como GESTOR via JWT)
         MvcResult createResult = mockMvc.perform(post("/api/gestor/catalogo")
+                        .header("Authorization", bearerGestor)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payloadVeiculo("abc1d23", "120000.00")))
                 .andExpect(status().isCreated())
@@ -94,13 +103,14 @@ class CatalogoControllerTest {
                 }
                 """;
         mockMvc.perform(patch("/api/gestor/catalogo/" + id)
+                        .header("Authorization", bearerGestor)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(patchDados))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.preco").value(118500.00))
                 .andExpect(jsonPath("$.cor").value("Cinza"));
 
-        // 3. GET /api/catalogo (público com paginação - RN05)
+        // 3. GET /api/catalogo (público sem token - RN05)
         mockMvc.perform(get("/api/catalogo?pagina=1&limite=12"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(1))
@@ -109,6 +119,7 @@ class CatalogoControllerTest {
 
         // 4. PATCH /api/gestor/catalogo/{id}/status -> VENDIDO (deve sair do catálogo público - RN05)
         mockMvc.perform(patch("/api/gestor/catalogo/" + id + "/status")
+                        .header("Authorization", bearerGestor)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\": \"VENDIDO\"}"))
                 .andExpect(status().isOk())
@@ -119,7 +130,8 @@ class CatalogoControllerTest {
                 .andExpect(jsonPath("$.total").value(0));
 
         // 5. DELETE /api/gestor/catalogo/{id}
-        mockMvc.perform(delete("/api/gestor/catalogo/" + id))
+        mockMvc.perform(delete("/api/gestor/catalogo/" + id)
+                        .header("Authorization", bearerGestor))
                 .andExpect(status().isNoContent());
     }
 
@@ -127,11 +139,13 @@ class CatalogoControllerTest {
     @DisplayName("POST /api/gestor/catalogo retorna 409 Conflict para placa duplicada (RN08)")
     void retorna409ParaPlacaDuplicada() throws Exception {
         mockMvc.perform(post("/api/gestor/catalogo")
+                        .header("Authorization", bearerGestor)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payloadVeiculo("ABC1D23", "120000.00")))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/gestor/catalogo")
+                        .header("Authorization", bearerGestor)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payloadVeiculo("abc1d23", "110000.00")))
                 .andExpect(status().isConflict())
@@ -142,10 +156,10 @@ class CatalogoControllerTest {
     @DisplayName("POST /api/gestor/catalogo retorna 400 Bad Request quando viola RN06 (preço <= 0)")
     void retorna400ParaViolacaoRn06() throws Exception {
         mockMvc.perform(post("/api/gestor/catalogo")
+                        .header("Authorization", bearerGestor)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payloadVeiculo("ABC1D23", "0")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erro.codigo").value("DADO_INVALIDO"));
     }
 }
-

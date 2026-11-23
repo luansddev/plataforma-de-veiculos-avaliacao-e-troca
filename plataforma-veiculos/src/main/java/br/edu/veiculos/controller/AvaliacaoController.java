@@ -1,5 +1,6 @@
 package br.edu.veiculos.controller;
 
+import br.edu.veiculos.config.SegurancaUtil;
 import br.edu.veiculos.dto.AjusteAvaliacaoRequest;
 import br.edu.veiculos.dto.AvaliacaoRequest;
 import br.edu.veiculos.dto.AvaliacaoResponse;
@@ -20,15 +21,9 @@ import java.util.List;
 
 /**
  * Controlador REST para Avaliação de Veículos (RF24, RF25, RN18 a RN24).
- *
- * <ul>
- *   <li>{@code POST /api/avaliacoes} — Cria avaliação com checklist e retorna detalhamento completo (Usuário)</li>
- *   <li>{@code GET /api/avaliacoes} — Lista avaliações (Usuário vê as suas, Gestor vê todas - RN03)</li>
- *   <li>{@code GET /api/avaliacoes/{id}} — Detalhamento de uma avaliação (Usuário dono ou Gestor - RN03)</li>
- *   <li>{@code PATCH /api/avaliacoes/{id}/ajuste} — Ajuste de valor em até 10% com justificativa (Gestor - RN23)</li>
- * </ul>
  */
 @RestController
+@SuppressWarnings("null")
 public class AvaliacaoController {
 
     private final AvaliacaoService avaliacaoService;
@@ -42,7 +37,7 @@ public class AvaliacaoController {
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestParam(value = "usuarioId", required = false) Long paramUsuarioId,
             @RequestBody(required = false) AvaliacaoRequest request) {
-        Long idUsuario = resolverUsuarioId(
+        Long idUsuario = SegurancaUtil.resolverUsuarioId(
                 headerUsuarioId,
                 paramUsuarioId,
                 request != null ? request.usuarioId() : null
@@ -56,8 +51,9 @@ public class AvaliacaoController {
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader,
             @RequestParam(value = "usuarioId", required = false) Long paramUsuarioId) {
-        Long idUsuario = resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
-        List<AvaliacaoResponse> resposta = avaliacaoService.listarAvaliacoes(idUsuario, perfilHeader)
+        Long idUsuario = SegurancaUtil.resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
+        String perfil = SegurancaUtil.resolverPerfil(perfilHeader);
+        List<AvaliacaoResponse> resposta = avaliacaoService.listarAvaliacoes(idUsuario, perfil)
                 .stream()
                 .map(AvaliacaoResponse::de)
                 .toList();
@@ -70,8 +66,9 @@ public class AvaliacaoController {
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader,
             @RequestParam(value = "usuarioId", required = false) Long paramUsuarioId) {
-        Long idUsuario = resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
-        Avaliacao avaliacao = avaliacaoService.buscarPorId(id, idUsuario, perfilHeader);
+        Long idUsuario = SegurancaUtil.resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
+        String perfil = SegurancaUtil.resolverPerfil(perfilHeader);
+        Avaliacao avaliacao = avaliacaoService.buscarPorId(id, idUsuario, perfil);
         return ResponseEntity.ok(AvaliacaoResponse.de(avaliacao));
     }
 
@@ -81,17 +78,9 @@ public class AvaliacaoController {
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader,
             @RequestBody(required = false) AjusteAvaliacaoRequest request) {
-        Avaliacao ajustada = avaliacaoService.ajustarValorPeloGestor(id, request, headerUsuarioId, perfilHeader);
+        Long idGestor = SegurancaUtil.resolverUsuarioId(headerUsuarioId, null, null);
+        String perfil = SegurancaUtil.resolverPerfil(perfilHeader);
+        Avaliacao ajustada = avaliacaoService.ajustarValorPeloGestor(id, request, idGestor, perfil);
         return ResponseEntity.ok(AvaliacaoResponse.de(ajustada));
-    }
-
-    private Long resolverUsuarioId(Long headerUsuarioId, Long paramUsuarioId, Long bodyUsuarioId) {
-        if (headerUsuarioId != null) {
-            return headerUsuarioId;
-        }
-        if (paramUsuarioId != null) {
-            return paramUsuarioId;
-        }
-        return bodyUsuarioId;
     }
 }

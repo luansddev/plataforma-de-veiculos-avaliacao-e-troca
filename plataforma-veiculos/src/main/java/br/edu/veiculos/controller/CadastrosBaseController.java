@@ -21,6 +21,7 @@ import java.util.List;
  * Controlador REST para os cadastros-base de Marcas e Modelos (RF10, RN07).
  */
 @RestController
+@SuppressWarnings("null")
 public class CadastrosBaseController {
 
     private final CadastrosBaseService cadastrosBaseService;
@@ -39,7 +40,7 @@ public class CadastrosBaseController {
     }
 
     @GetMapping("/api/marcas/{id}/modelos")
-    public ResponseEntity<List<ModeloRequest.Response>> listarModelosPorMarca(@PathVariable Long id) {
+    public ResponseEntity<List<ModeloRequest.Response>> listarModelosPorMarca(@PathVariable("id") Long id) {
         List<ModeloRequest.Response> resposta = cadastrosBaseService.listarModelosPorMarca(id)
                 .stream()
                 .map(ModeloRequest.Response::de)
@@ -56,17 +57,14 @@ public class CadastrosBaseController {
 
     @PatchMapping("/api/marcas/{id}")
     public ResponseEntity<MarcaRequest.Response> atualizarMarca(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @RequestBody(required = false) MarcaRequest request) {
         Marca atualizada = cadastrosBaseService.atualizarMarca(id, request);
         return ResponseEntity.ok(MarcaRequest.Response.de(atualizada));
     }
 
-    /**
-     * RN07: DELETE inativa a marca, preservando o registro e os vínculos no banco.
-     */
     @DeleteMapping("/api/marcas/{id}")
-    public ResponseEntity<MarcaRequest.Response> inativarMarca(@PathVariable Long id) {
+    public ResponseEntity<MarcaRequest.Response> inativarMarca(@PathVariable("id") Long id) {
         Marca inativada = cadastrosBaseService.excluirOuInativarMarca(id);
         return ResponseEntity.ok(MarcaRequest.Response.de(inativada));
     }
@@ -89,19 +87,15 @@ public class CadastrosBaseController {
 
     @PatchMapping("/api/modelos/{id}")
     public ResponseEntity<ModeloRequest.Response> atualizarModelo(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @RequestBody(required = false) ModeloRequest request) {
         Modelo atualizado = cadastrosBaseService.atualizarModelo(id, request);
         return ResponseEntity.ok(ModeloRequest.Response.de(atualizado));
     }
 
-    /**
-     * RN07: DELETE inativa o modelo, preservando o registro e os veículos vinculados no banco.
-     */
     @DeleteMapping("/api/modelos/{id}")
-    public ResponseEntity<ModeloRequest.Response> inativarModelo(@PathVariable Long id) {
+    public ResponseEntity<ModeloRequest.Response> inativarModelo(@PathVariable("id") Long id) {
         Modelo inativado = cadastrosBaseService.excluirOuInativarModelo(id);
         return ResponseEntity.ok(ModeloRequest.Response.de(inativado));
     }
 }
-

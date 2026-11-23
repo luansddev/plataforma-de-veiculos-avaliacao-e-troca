@@ -4,6 +4,7 @@ import br.edu.veiculos.dto.ErroResponse;
 import br.edu.veiculos.exception.AcessoNegadoException;
 import br.edu.veiculos.exception.ConflitoException;
 import br.edu.veiculos.exception.DadoInvalidoException;
+import br.edu.veiculos.exception.NaoAutenticadoException;
 import br.edu.veiculos.exception.RecursoNaoEncontradoException;
 import br.edu.veiculos.exception.RegraDeNegocioException;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  * e os códigos HTTP conforme a seção 9 da documentação.
  */
 @RestControllerAdvice
+@SuppressWarnings("null")
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(RegraDeNegocioException.class)
@@ -39,6 +41,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ErroResponse.criar("REQUISICAO_INVALIDA", "Corpo da requisição ou parâmetro inválido."));
+    }
+
+    @ExceptionHandler(NaoAutenticadoException.class)
+    public ResponseEntity<ErroResponse> tratarNaoAutenticado(NaoAutenticadoException ex) {
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(ErroResponse.criar(ex.getCodigoRegra(), ex.getMessage()));
     }
 
     @ExceptionHandler(AcessoNegadoException.class)

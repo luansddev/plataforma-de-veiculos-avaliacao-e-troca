@@ -1,6 +1,8 @@
 package br.edu.veiculos.controller;
 
 import br.edu.veiculos.app.Aplicacao;
+import br.edu.veiculos.enums.PerfilUsuario;
+import br.edu.veiculos.service.JwtService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(classes = Aplicacao.class)
 @AutoConfigureMockMvc
 @Transactional
+@SuppressWarnings("null")
 class UsuarioControllerTest {
 
     @Autowired
@@ -29,6 +32,13 @@ class UsuarioControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JwtService jwtService;
+
+    private String tokenGestor() {
+        return "Bearer " + jwtService.gerarToken(null, "gestor@sistema.com", PerfilUsuario.GESTOR);
+    }
 
     @Test
     @DisplayName("POST /api/auth/register cria usuário com status 201, perfil USUARIO e sem expor senha")
@@ -97,7 +107,7 @@ class UsuarioControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api/gestor/usuarios lista os usuários cadastrados")
+    @DisplayName("GET /api/gestor/usuarios lista os usuários cadastrados quando autenticado como GESTOR")
     void getGestorUsuariosListaTodos() throws Exception {
         String payload = """
                 {
@@ -112,14 +122,15 @@ class UsuarioControllerTest {
                         .content(payload))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(get("/api/gestor/usuarios"))
+        mockMvc.perform(get("/api/gestor/usuarios")
+                        .header("Authorization", tokenGestor()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].email").value("ana@exemplo.com"));
     }
 
     @Test
-    @DisplayName("PATCH /api/gestor/usuarios/{id} permite desativar conta (RN04) e alterar perfil (RN02)")
+    @DisplayName("PATCH /api/gestor/usuarios/{id} permite ao GESTOR desativar conta (RN04) e alterar perfil (RN02)")
     void patchGestorUsuarioDesativaEMudaPerfil() throws Exception {
         String cadastroJson = """
                 {
@@ -146,6 +157,7 @@ class UsuarioControllerTest {
                 """;
 
         mockMvc.perform(patch("/api/gestor/usuarios/" + id)
+                        .header("Authorization", tokenGestor())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(patchJson))
                 .andExpect(status().isOk())
@@ -154,4 +166,3 @@ class UsuarioControllerTest {
                 .andExpect(jsonPath("$.perfil").value("GESTOR"));
     }
 }
-

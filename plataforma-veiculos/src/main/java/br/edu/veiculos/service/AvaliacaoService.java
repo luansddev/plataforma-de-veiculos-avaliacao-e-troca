@@ -26,6 +26,7 @@ import java.util.List;
  * Serviço responsável pelo fluxo de Avaliação de Veículos da Garagem (RF24, RF25, RN18 a RN24).
  */
 @Service
+@SuppressWarnings("null")
 public class AvaliacaoService {
 
     private final AvaliacaoRepository avaliacaoRepository;

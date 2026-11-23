@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * Os testes de ano usam o ano do sistema (Year.now()) em vez de um número fixo,
  * para continuarem corretos nos próximos anos.
  */
+@SuppressWarnings("null")
 class VeiculoCatalogoTest {
 
     private final int anoAtual = Year.now().getValue();

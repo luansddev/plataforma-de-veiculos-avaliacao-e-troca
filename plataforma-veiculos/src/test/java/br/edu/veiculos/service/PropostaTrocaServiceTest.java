@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(classes = Aplicacao.class)
 @Transactional
+@SuppressWarnings("null")
 class PropostaTrocaServiceTest {
 
     @Autowired
@@ -127,17 +128,17 @@ class PropostaTrocaServiceTest {
     @Test
     @DisplayName("RN25 e RN26: Filtra veículos DISPONIVEL na faixa de 60% a 150% do valor avaliado, ordena pela proximidade de preço e calcula diferença")
     void rn25ERn26FiltraFaixa60A150EOrdenaPorProximidade() {
-        BigDecimal valorAvaliado = avaliacaoValida.getValorFinal(); // R$ 42.500,00
+        assertEquals(new BigDecimal("42500.00"), avaliacaoValida.getValorFinal());
         // Faixa 60% a 150% de 42.500,00:
         // Mínimo (60%) = R$ 25.500,00
         // Máximo (150%) = R$ 63.750,00
 
-        VeiculoCatalogo abaixoMinimo = criarCarroCatalogo("ABA1A11", new BigDecimal("25499.00")); // Fora (< 60%)
+        criarCarroCatalogo("ABA1A11", new BigDecimal("25499.00")); // Fora (< 60%)
         VeiculoCatalogo noLimiteMinimo = criarCarroCatalogo("MIN1M11", new BigDecimal("25500.00")); // Dentro (distância: -17.000)
         VeiculoCatalogo maisProximoAcima = criarCarroCatalogo("PRO1P11", new BigDecimal("43500.00")); // Dentro (distância: +1.000 -> 2º mais próximo)
         VeiculoCatalogo trocaDireta = criarCarroCatalogo("DIR1D11", new BigDecimal("42500.00")); // Dentro (distância: 0 -> 1º mais próximo!)
         VeiculoCatalogo noLimiteMaximo = criarCarroCatalogo("MAX1M11", new BigDecimal("63750.00")); // Dentro (distância: +21.250)
-        VeiculoCatalogo acimaMaximo = criarCarroCatalogo("ACI1A11", new BigDecimal("63751.00")); // Fora (> 150%)
+        criarCarroCatalogo("ACI1A11", new BigDecimal("63751.00")); // Fora (> 150%)
         VeiculoCatalogo reservadoNaFaixa = criarCarroCatalogo("RES1R11", new BigDecimal("42500.00"));
         veiculoCatalogoService.alterarStatus(reservadoNaFaixa.getId(), StatusVeiculoCatalogo.RESERVADO); // Fora (não está DISPONIVEL)
 

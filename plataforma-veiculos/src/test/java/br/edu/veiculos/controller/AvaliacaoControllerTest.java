@@ -10,6 +10,7 @@ import br.edu.veiculos.model.Usuario;
 import br.edu.veiculos.model.VeiculoUsuario;
 import br.edu.veiculos.service.CadastrosBaseService;
 import br.edu.veiculos.service.FipeService;
+import br.edu.veiculos.service.JwtService;
 import br.edu.veiculos.service.UsuarioService;
 import br.edu.veiculos.service.VeiculoUsuarioService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -37,6 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(classes = Aplicacao.class)
 @AutoConfigureMockMvc
 @Transactional
+@SuppressWarnings("null")
 class AvaliacaoControllerTest {
 
     @Autowired
@@ -57,15 +59,23 @@ class AvaliacaoControllerTest {
     @Autowired
     private FipeService fipeService;
 
+    @Autowired
+    private JwtService jwtService;
+
     private Usuario ana;
     private Usuario gestor;
     private VeiculoUsuario carroDaAna;
+    private String bearerAna;
+    private String bearerGestor;
 
     @BeforeEach
     void setUp() {
         ana = usuarioService.cadastrar("Ana Souza", "ana@exemplo.com", "senha1234", null);
         gestor = usuarioService.cadastrar("Carlos Gestor", "gestor@exemplo.com", "senha1234", null);
-        usuarioService.alterarPerfil(gestor.getId(), PerfilUsuario.GESTOR);
+        gestor = usuarioService.alterarPerfil(gestor.getId(), PerfilUsuario.GESTOR);
+
+        bearerAna = "Bearer " + jwtService.gerarToken(ana);
+        bearerGestor = "Bearer " + jwtService.gerarToken(gestor);
 
         Marca marca = cadastrosBaseService.criarMarca("Toyota");
         Modelo modelo = cadastrosBaseService.criarModelo(
@@ -81,23 +91,24 @@ class AvaliacaoControllerTest {
     }
 
     @Test
-    @DisplayName("Fluxo REST completo: /api/parametros, /api/fipe/consulta, /api/avaliacoes e /api/avaliacoes/{id}/ajuste")
+    @DisplayName("Fluxo REST completo com JWT: /api/parametros, /api/fipe/consulta, /api/avaliacoes e /api/avaliacoes/{id}/ajuste")
     void fluxoCompletoRestAvaliacaoParametrosEFipe() throws Exception {
         // 1. GET /api/parametros (15 parâmetros padrão inicializados)
         mockMvc.perform(get("/api/parametros")
-                        .header("X-Usuario-Perfil", "GESTOR"))
+                        .header("Authorization", bearerGestor))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(15));
 
         // 2. PUT /api/parametros
         mockMvc.perform(put("/api/parametros")
-                        .header("X-Usuario-Perfil", "GESTOR")
+                        .header("Authorization", bearerGestor)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"chave\": \"validade_avaliacao_dias\", \"valor\": \"7\"}"))
                 .andExpect(status().isOk());
 
-        // 3. GET /api/fipe/consulta
-        mockMvc.perform(get("/api/fipe/consulta?marca=Toyota&modelo=Corolla&ano=2020"))
+        // 3. GET /api/fipe/consulta (autenticado com JWT)
+        mockMvc.perform(get("/api/fipe/consulta?marca=Toyota&modelo=Corolla&ano=2020")
+                        .header("Authorization", bearerAna))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.valorFipe").value(60000.00))
                 .andExpect(jsonPath("$.origemCache").value(true));
@@ -116,7 +127,7 @@ class AvaliacaoControllerTest {
                 """.formatted(carroDaAna.getId());
 
         MvcResult createResult = mockMvc.perform(post("/api/avaliacoes")
-                        .header("X-Usuario-Id", ana.getId())
+                        .header("Authorization", bearerAna)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payloadAvaliacao))
                 .andExpect(status().isCreated())
@@ -133,12 +144,12 @@ class AvaliacaoControllerTest {
 
         // 5. GET /api/avaliacoes e /api/avaliacoes/{id}
         mockMvc.perform(get("/api/avaliacoes")
-                        .header("X-Usuario-Id", ana.getId()))
+                        .header("Authorization", bearerAna))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
 
         mockMvc.perform(get("/api/avaliacoes/" + avaliacaoId)
-                        .header("X-Usuario-Id", ana.getId()))
+                        .header("Authorization", bearerAna))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(avaliacaoId));
 
@@ -150,8 +161,7 @@ class AvaliacaoControllerTest {
                 }
                 """;
         mockMvc.perform(patch("/api/avaliacoes/" + avaliacaoId + "/ajuste")
-                        .header("X-Usuario-Id", gestor.getId())
-                        .header("X-Usuario-Perfil", "GESTOR")
+                        .header("Authorization", bearerGestor)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payloadAjuste))
                 .andExpect(status().isOk())

@@ -1,5 +1,6 @@
 package br.edu.veiculos.controller;
 
+import br.edu.veiculos.config.SegurancaUtil;
 import br.edu.veiculos.dto.PropostaTrocaRequest;
 import br.edu.veiculos.dto.SugestaoTrocaResponse;
 import br.edu.veiculos.model.PropostaTroca;
@@ -19,18 +20,9 @@ import java.util.List;
 
 /**
  * Controlador REST para Sugestões de Troca e Fluxo de Propostas (RF26 a RF30, RN25 a RN31).
- *
- * <ul>
- *   <li>{@code GET /api/avaliacoes/{id}/sugestoes} — Sugestões de carros para troca (Usuário dono - RN25, RN26)</li>
- *   <li>{@code POST /api/avaliacoes/{id}/propostas} — Envio de proposta de troca (Usuário dono - RN27)</li>
- *   <li>{@code GET /api/propostas} — Lista de propostas (Usuário vê as suas, Gestor vê todas - RN03, RN30)</li>
- *   <li>{@code PATCH /api/propostas/{id}/cancelar} — Cancelar proposta pendente (Usuário dono - RN28)</li>
- *   <li>{@code PATCH /api/propostas/{id}/aceitar} — Aceitar proposta e reservar por 72h (Gestor - RN28, RN29)</li>
- *   <li>{@code PATCH /api/propostas/{id}/recusar} — Recusar proposta pendente (Gestor - RN28)</li>
- *   <li>{@code PATCH /api/propostas/{id}/concluir} — Concluir troca atomicamente (Gestor - RN28, RN30, RN31)</li>
- * </ul>
  */
 @RestController
+@SuppressWarnings("null")
 public class PropostaTrocaController {
 
     private final PropostaTrocaService propostaTrocaService;
@@ -44,7 +36,7 @@ public class PropostaTrocaController {
             @PathVariable("id") Long avaliacaoId,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestParam(value = "usuarioId", required = false) Long paramUsuarioId) {
-        Long idUsuario = resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
+        Long idUsuario = SegurancaUtil.resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
         List<SugestaoTrocaResponse> sugestoes = propostaTrocaService.sugerirVeiculosParaTroca(avaliacaoId, idUsuario);
         return ResponseEntity.ok(sugestoes);
     }
@@ -55,7 +47,7 @@ public class PropostaTrocaController {
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestParam(value = "usuarioId", required = false) Long paramUsuarioId,
             @RequestBody(required = false) PropostaTrocaRequest request) {
-        Long idUsuario = resolverUsuarioId(
+        Long idUsuario = SegurancaUtil.resolverUsuarioId(
                 headerUsuarioId,
                 paramUsuarioId,
                 request != null ? request.usuarioId() : null
@@ -69,9 +61,10 @@ public class PropostaTrocaController {
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader,
             @RequestParam(value = "usuarioId", required = false) Long paramUsuarioId) {
-        Long idUsuario = resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
+        Long idUsuario = SegurancaUtil.resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
+        String perfil = SegurancaUtil.resolverPerfil(perfilHeader);
         List<PropostaTrocaRequest.Response> resposta = propostaTrocaService
-                .listarPropostas(idUsuario, perfilHeader)
+                .listarPropostas(idUsuario, perfil)
                 .stream()
                 .map(PropostaTrocaRequest.Response::de)
                 .toList();
@@ -83,7 +76,7 @@ public class PropostaTrocaController {
             @PathVariable("id") Long propostaId,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestParam(value = "usuarioId", required = false) Long paramUsuarioId) {
-        Long idUsuario = resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
+        Long idUsuario = SegurancaUtil.resolverUsuarioId(headerUsuarioId, paramUsuarioId, null);
         PropostaTroca cancelada = propostaTrocaService.cancelarPropostaPeloUsuario(propostaId, idUsuario);
         return ResponseEntity.ok(PropostaTrocaRequest.Response.de(cancelada));
     }
@@ -93,7 +86,9 @@ public class PropostaTrocaController {
             @PathVariable("id") Long propostaId,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader) {
-        PropostaTroca aceita = propostaTrocaService.aceitarPropostaPeloGestor(propostaId, headerUsuarioId, perfilHeader);
+        Long idGestor = SegurancaUtil.resolverUsuarioId(headerUsuarioId, null, null);
+        String perfil = SegurancaUtil.resolverPerfil(perfilHeader);
+        PropostaTroca aceita = propostaTrocaService.aceitarPropostaPeloGestor(propostaId, idGestor, perfil);
         return ResponseEntity.ok(PropostaTrocaRequest.Response.de(aceita));
     }
 
@@ -102,7 +97,9 @@ public class PropostaTrocaController {
             @PathVariable("id") Long propostaId,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader) {
-        PropostaTroca recusada = propostaTrocaService.recusarPropostaPeloGestor(propostaId, headerUsuarioId, perfilHeader);
+        Long idGestor = SegurancaUtil.resolverUsuarioId(headerUsuarioId, null, null);
+        String perfil = SegurancaUtil.resolverPerfil(perfilHeader);
+        PropostaTroca recusada = propostaTrocaService.recusarPropostaPeloGestor(propostaId, idGestor, perfil);
         return ResponseEntity.ok(PropostaTrocaRequest.Response.de(recusada));
     }
 
@@ -111,21 +108,9 @@ public class PropostaTrocaController {
             @PathVariable("id") Long propostaId,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long headerUsuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader) {
-        PropostaTroca concluida = propostaTrocaService.concluirPropostaPeloGestor(propostaId, headerUsuarioId, perfilHeader);
-        return ResponseEntity.ok(PropostaTrocaRequest.Response.de(conluidaOuValida(concluida)));
-    }
-
-    private PropostaTroca conluidaOuValida(PropostaTroca proposta) {
-        return proposta;
-    }
-
-    private Long resolverUsuarioId(Long headerUsuarioId, Long paramUsuarioId, Long bodyUsuarioId) {
-        if (headerUsuarioId != null) {
-            return headerUsuarioId;
-        }
-        if (paramUsuarioId != null) {
-            return paramUsuarioId;
-        }
-        return bodyUsuarioId;
+        Long idGestor = SegurancaUtil.resolverUsuarioId(headerUsuarioId, null, null);
+        String perfil = SegurancaUtil.resolverPerfil(perfilHeader);
+        PropostaTroca concluida = propostaTrocaService.concluirPropostaPeloGestor(propostaId, idGestor, perfil);
+        return ResponseEntity.ok(PropostaTrocaRequest.Response.de(concluida));
     }
 }

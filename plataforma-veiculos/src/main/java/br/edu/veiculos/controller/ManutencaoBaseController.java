@@ -29,6 +29,7 @@ import java.util.List;
  * </ul>
  */
 @RestController
+@SuppressWarnings("null")
 public class ManutencaoBaseController {
 
     private final ManutencaoBaseService manutencaoBaseService;
@@ -51,7 +52,7 @@ public class ManutencaoBaseController {
     }
 
     @GetMapping("/api/tipos-problema/{id}")
-    public ResponseEntity<TipoProblemaRequest.Response> buscarTipoProblemaPorId(@PathVariable Long id) {
+    public ResponseEntity<TipoProblemaRequest.Response> buscarTipoProblemaPorId(@PathVariable("id") Long id) {
         TipoProblema tipo = manutencaoBaseService.buscarTipoProblemaPorId(id);
         return ResponseEntity.ok(TipoProblemaRequest.Response.de(tipo));
     }
@@ -68,7 +69,7 @@ public class ManutencaoBaseController {
 
     @PatchMapping("/api/tipos-problema/{id}")
     public ResponseEntity<TipoProblemaRequest.Response> atualizarTipoProblemaPorId(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader,
             @RequestBody(required = false) TipoProblemaRequest request) {
@@ -79,7 +80,7 @@ public class ManutencaoBaseController {
 
     @PatchMapping("/api/tipos-problema")
     public ResponseEntity<TipoProblemaRequest.Response> atualizarTipoProblema(
-            @RequestParam(required = false) Long id,
+            @RequestParam(value = "id", required = false) Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader,
             @RequestBody(required = false) TipoProblemaRequest request) {
@@ -91,7 +92,7 @@ public class ManutencaoBaseController {
 
     @DeleteMapping("/api/tipos-problema/{id}")
     public ResponseEntity<TipoProblemaRequest.Response> inativarTipoProblemaPorId(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader) {
         manutencaoBaseService.validarPermissaoGestor(usuarioId, perfilHeader);
@@ -101,7 +102,7 @@ public class ManutencaoBaseController {
 
     @DeleteMapping("/api/tipos-problema")
     public ResponseEntity<TipoProblemaRequest.Response> inativarTipoProblema(
-            @RequestParam Long id,
+            @RequestParam("id") Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader) {
         manutencaoBaseService.validarPermissaoGestor(usuarioId, perfilHeader);
@@ -123,7 +124,7 @@ public class ManutencaoBaseController {
     }
 
     @GetMapping("/api/pecas/{id}")
-    public ResponseEntity<PecaRequest.Response> buscarPecaPorId(@PathVariable Long id) {
+    public ResponseEntity<PecaRequest.Response> buscarPecaPorId(@PathVariable("id") Long id) {
         Peca peca = manutencaoBaseService.buscarPecaPorId(id);
         return ResponseEntity.ok(PecaRequest.Response.de(peca));
     }
@@ -140,7 +141,7 @@ public class ManutencaoBaseController {
 
     @PatchMapping("/api/pecas/{id}")
     public ResponseEntity<PecaRequest.Response> atualizarPecaPorId(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader,
             @RequestBody(required = false) PecaRequest request) {
@@ -151,7 +152,7 @@ public class ManutencaoBaseController {
 
     @PatchMapping("/api/pecas")
     public ResponseEntity<PecaRequest.Response> atualizarPeca(
-            @RequestParam(required = false) Long id,
+            @RequestParam(value = "id", required = false) Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader,
             @RequestBody(required = false) PecaRequest request) {
@@ -163,7 +164,7 @@ public class ManutencaoBaseController {
 
     @DeleteMapping("/api/pecas/{id}")
     public ResponseEntity<PecaRequest.Response> inativarPecaPorId(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader) {
         manutencaoBaseService.validarPermissaoGestor(usuarioId, perfilHeader);
@@ -173,7 +174,7 @@ public class ManutencaoBaseController {
 
     @DeleteMapping("/api/pecas")
     public ResponseEntity<PecaRequest.Response> inativarPeca(
-            @RequestParam Long id,
+            @RequestParam("id") Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
             @RequestHeader(value = "X-Usuario-Perfil", required = false) String perfilHeader) {
         manutencaoBaseService.validarPermissaoGestor(usuarioId, perfilHeader);

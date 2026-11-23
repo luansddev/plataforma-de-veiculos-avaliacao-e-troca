@@ -14,6 +14,7 @@ import java.math.RoundingMode;
  * V = min(V_FIPE, max(0, V_FIPE * F_estado * F_km - C_reparos))
  * </pre>
  */
+@SuppressWarnings("null")
 public final class CalculadoraAvaliacao {
 
     public record ChecklistEstado(

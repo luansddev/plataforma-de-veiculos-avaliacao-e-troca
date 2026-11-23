@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(classes = Aplicacao.class)
 @Transactional
+@SuppressWarnings("null")
 class UsuarioServiceTest {
 
     @Autowired
@@ -135,6 +136,7 @@ class UsuarioServiceTest {
         List<Usuario> todos = usuarioService.listarTodos();
 
         assertEquals(2, todos.size());
+        assertTrue(todos.stream().anyMatch(u -> u.getId().equals(u1.getId())));
     }
 
     @Test

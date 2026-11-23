@@ -13,6 +13,7 @@ import java.math.BigDecimal;
  * Controlador REST para consulta de valor FIPE via cache local (RF23, RN19, RNF14).
  */
 @RestController
+@SuppressWarnings("null")
 public class FipeController {
 
     private final FipeService fipeService;

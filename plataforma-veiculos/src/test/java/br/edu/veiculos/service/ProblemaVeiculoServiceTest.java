@@ -35,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest(classes = Aplicacao.class)
 @Transactional
+@SuppressWarnings("null")
 class ProblemaVeiculoServiceTest {
 
     @Autowired
