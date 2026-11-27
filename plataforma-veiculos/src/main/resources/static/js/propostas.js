@@ -15,7 +15,9 @@ function desenhar() {
     tr.querySelector("b").textContent = c ? `${c.marca} ${c.modelo}` : "Veículo removido";
     tr.querySelector("span").textContent = c ? brl(c.preco) : "";
     tr.children[1].textContent = a ? `${a.descricao} · ${brl(valorFinal(a))}` : "";
-    const b = tr.querySelector("button"); if (b) b.onclick = () => { if (confirm("Cancelar esta proposta?")) { cancelarProposta(p.id); desenhar(); } };
+    if (a) comMiniFoto(tr.children[1], "gar", a.veiculoId, a.descricao.split(" · ")[0]);
+    if (c) comMiniFoto(tr.children[0], "cat", c.id, `${c.marca} ${c.modelo}`);
+    const b = tr.querySelector("td.acao button"); if (b) b.onclick = () => { if (confirm("Cancelar esta proposta?")) { cancelarProposta(p.id); desenhar(); } };
     tb.appendChild(tr);
   });
 }

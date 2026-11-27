@@ -1,13 +1,22 @@
-Fotografias dos cards (Início, Catálogo e Detalhe) (proporção 16:10, enquadramento 3/4 frontal, fundo neutro).
-Salve aqui, em JPG, com estes nomes (o site usa a ilustração enquanto o arquivo não existir):
+FOTOS DOS VEÍCULOS
+==================
+Cada anúncio tem várias fotos, exibidas em carrossel na página de detalhe.
+Os logotipos de lojas e as placas foram retirados das imagens originais.
 
-  chevrolet-onix.jpg   Chevrolet Onix LT 1.0, 2022
-  hyundai-hb20.jpg     Hyundai HB20 Comfort 1.0, 2021
-  fiat-argo.jpg        Fiat Argo Drive 1.0, 2019
-  renault-kwid.jpg     Renault Kwid Zen 1.0, 2020
-  toyota-corolla.jpg   Toyota Corolla XEi 2.0, 2020
-  jeep-renegade.jpg    Jeep Renegade Sport 1.8, 2019
+Pastas (JPG numerado, 1.jpg é a capa):
+  toyota-corolla/   -> Catálogo, id 1
+  chevrolet-onix/   -> Catálogo, id 2
+  hyundai-hb20/     -> Catálogo, id 3
+  fiat-argo/        -> Catálogo, id 4
+  jeep-renegade/    -> Catálogo, id 5
+  renault-kwid/     -> Catálogo, id 6
+  volkswagen-polo/  -> Garagem de exemplo, id 1
+  fiat-uno/         -> Garagem de exemplo, id 2
+  honda-fit/        -> Garagem de exemplo, id 3
+  volkswagen-gol/   -> ainda sem veículo no sistema
 
-Sugestão: 1280 x 800 px, até 250 KB cada. Use fotos próprias (da revenda) ou com licença livre
-(ex.: Wikimedia Commons, CC BY / CC BY-SA, citando o autor). Evite imagens de sites de anúncio.
-Os cards exibem o selo "Foto ilustrativa" porque a foto mostra o modelo, não a unidade à venda.
+Para trocar ou acrescentar fotos:
+  - Arquivos: use 1.jpg, 2.jpg, 3.jpg... (até 8, numeração contínua).
+  - Pela tela do gestor (Catálogo > Editar > Fotos do anúncio): vale para qualquer
+    veículo, inclusive novos, e tem prioridade sobre os arquivos. Fica salvo só no
+    navegador (demonstração); com o back-end, trocar por upload ao servidor.

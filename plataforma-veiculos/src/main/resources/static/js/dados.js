@@ -2,7 +2,7 @@
    Quando houver back-end, estas listas passam a vir da API. */
 
 const CATALOGO = [
-  { id: 1, marca: "Toyota",    modelo: "Corolla XEi 2.0",    cor: "Branco",    anoFabricacao: 2019, anoModelo: 2020, km: 62000, combustivel: "Flex", cambio: "Automático", preco: 98500, status: "RESERVADO" },
+  { id: 1, marca: "Toyota",    modelo: "Corolla XEi 2.0",    cor: "Preto",    anoFabricacao: 2019, anoModelo: 2020, km: 62000, combustivel: "Flex", cambio: "Automático", preco: 98500, status: "RESERVADO" },
   { id: 2, marca: "Chevrolet", modelo: "Onix LT 1.0",        cor: "Prata",    anoFabricacao: 2021, anoModelo: 2022, km: 31000, combustivel: "Flex", cambio: "Manual",     preco: 64900, status: "DISPONIVEL" },
   { id: 3, marca: "Hyundai",   modelo: "HB20 Comfort 1.0",   cor: "Branco",   anoFabricacao: 2020, anoModelo: 2021, km: 44000, combustivel: "Flex", cambio: "Manual",     preco: 52000, status: "DISPONIVEL" },
   { id: 4, marca: "Fiat",      modelo: "Argo Drive 1.0",     cor: "Vermelho", anoFabricacao: 2018, anoModelo: 2019, km: 58000, combustivel: "Flex", cambio: "Manual",     preco: 45000, status: "DISPONIVEL" },
@@ -38,9 +38,9 @@ const parametro = (nome) => new URLSearchParams(window.location.search).get(nome
 /* ---------- Garagem do usuário (guardada no navegador, apenas para demonstração) ---------- */
 const CHAVE_GARAGEM = "autovibe.garagem";
 const GARAGEM_PADRAO = [
-  { id: 1, marca: "Volkswagen", modelo: "Polo 1.0 TSI", anoModelo: 2020, cor: "Prata", km: 90000, combustivel: "Flex", cambio: "Manual", placa: "ABC1D23", ultimaCalibragem: "2026-10-25", status: "ATIVO", alertas: [["aviso", "Revisão próxima"]] },
-  { id: 2, marca: "Fiat",       modelo: "Uno Way 1.0",  anoModelo: 2014, cor: "Branco", km: 128000, combustivel: "Flex", cambio: "Manual", placa: "QWE4R56", ultimaCalibragem: "2026-11-12", status: "ATIVO", alertas: [["perigo", "Revisão atrasada"]] },
-  { id: 3, marca: "Honda",      modelo: "Fit EX 1.5",   anoModelo: 2016, cor: "Cinza", km: 82000, combustivel: "Flex", cambio: "Automático", placa: "KKK1A11", ultimaCalibragem: "", status: "TROCADO", alertas: [] }
+  { id: 1, marca: "Volkswagen", modelo: "Polo 1.0 TSI", anoModelo: 2020, cor: "Prata", km: 90000, combustivel: "Flex", cambio: "Manual", placa: "ABC1D23", status: "ATIVO", alertas: [["aviso", "Revisão próxima"]] },
+  { id: 2, marca: "Fiat",       modelo: "Uno Way 1.0",  anoModelo: 2014, cor: "Branco", km: 128000, combustivel: "Flex", cambio: "Manual", placa: "QWE4R56", status: "ATIVO", alertas: [["perigo", "Revisão atrasada"]] },
+  { id: 3, marca: "Honda",      modelo: "Fit EX 1.5",   anoModelo: 2016, cor: "Cinza", km: 82000, combustivel: "Flex", cambio: "Automático", placa: "KKK1A11", status: "TROCADO", alertas: [] }
 ];
 function garagem() {
   try {
@@ -121,7 +121,7 @@ function statusRevisao(item, ultimo, kmAtual) {
   if (falta <= 1000) return { tipo: "aviso", texto: `Próxima · faltam ${falta.toLocaleString("pt-BR")} km`, proxima, ordem: "proxima" };
   return { tipo: "ok", texto: "Em dia", proxima, ordem: "emdia" };
 }
-const CHAVE_REVISOES = "autovibe.revisoes", CHAVE_PROBLEMAS = "autovibe.problemas", CHAVE_CALIBRAGENS = "autovibe.calibragens";
+const CHAVE_REVISOES = "autovibe.revisoes", CHAVE_PROBLEMAS = "autovibe.problemas";
 function lerArmazenado(chave, padrao) { try { const v = JSON.parse(localStorage.getItem(chave)); return v == null ? padrao : v; } catch (e) { return padrao; } }
 function gravarArmazenado(chave, valor) { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { /* ignora */ } }
 
@@ -138,18 +138,88 @@ function montarSeletorVeiculo(aoTrocar) {
 
 /* ---------- Identidade v2: fotos, hodômetro e placa ---------- */
 const FOTOS = { 1: "toyota-corolla", 2: "chevrolet-onix", 3: "hyundai-hb20", 4: "fiat-argo", 5: "jeep-renegade", 6: "renault-kwid" };
-/* Coloca a fotografia do modelo (../../static/img/veiculos/<nome>.jpg) dentro da caixa. Sem o arquivo, a ilustração continua. */
+/* ---------- Fotos do anúncio ----------
+   Ordem de busca: 1) fotos enviadas pelo gestor (localStorage "autovibe.fotos");
+   2) arquivos em static/img/veiculos/<nome>/1.jpg, 2.jpg ... (até MAX_FOTOS);
+   3) sem fotos reais, o carrossel mostra vistas ilustradas. */
+const CHAVE_FOTOS = "autovibe.fotos";
+const MAX_FOTOS = 8;
+const PASTA_FOTOS = "../../static/img/veiculos/";
+const CHAVE_FOTOS_GARAGEM = "autovibe.fotosGaragem";
+const fotosEnviadas = (id, chave = CHAVE_FOTOS) => { const t = lerArmazenado(chave, {}); return Array.isArray(t[id]) ? t[id] : []; };
+/* Retorna false se o navegador recusar gravar (cota cheia). */
+function gravarFotosEnviadas(id, lista, chave = CHAVE_FOTOS) {
+  try {
+    const t = lerArmazenado(chave, {});
+    if (lista.length) t[id] = lista; else delete t[id];
+    localStorage.setItem(chave, JSON.stringify(t));
+    return true;
+  } catch (e) { return false; }
+}
+const testarImagem = (src) => new Promise((ok) => {
+  const i = new Image();
+  i.onload = () => ok(src); i.onerror = () => ok(null); i.src = src;
+});
+const _cacheFotos = {};
+/* Promise com a lista de endereços de fotos reais do veículo (pode ser vazia). */
+function fotosDoVeiculo(v) {
+  const env = fotosEnviadas(v.id);
+  if (env.length) return Promise.resolve(env);
+  return fotosDaPasta(FOTOS[v.id]);
+}
+/* Fotos em static/img/veiculos/<nome>/1.jpg, 2.jpg ... */
+function fotosDaPasta(nome) {
+  if (!nome) return Promise.resolve([]);
+  if (!_cacheFotos[nome]) {
+    /* testa 1.jpg, 2.jpg... em sequência e para na primeira ausente (evita requisições à toa) */
+    _cacheFotos[nome] = (async () => {
+      const achadas = [];
+      for (let n = 1; n <= MAX_FOTOS; n++) {
+        const ok = await testarImagem(`${PASTA_FOTOS}${nome}/${n}.jpg`);
+        if (!ok) break;
+        achadas.push(ok);
+      }
+      if (!achadas.length) { const u = await testarImagem(`${PASTA_FOTOS}${nome}.jpg`); if (u) achadas.push(u); }
+      return achadas;
+    })();
+  }
+  return _cacheFotos[nome];
+}
+/* Garagem do usuário: veículos de exemplo com fotos na pasta */
+const FOTOS_GARAGEM = { 1: "volkswagen-polo", 2: "fiat-uno", 3: "honda-fit" };
+/* Fotos de um veículo da garagem: as enviadas no cadastro; senão as da pasta (exemplos). */
+function fotosDaGaragem(id) {
+  const env = fotosEnviadas(id, CHAVE_FOTOS_GARAGEM);
+  return env.length ? Promise.resolve(env) : fotosDaPasta(FOTOS_GARAGEM[id]);
+}
+function anexarFotoGaragem(caixa, v) {
+  fotosDaGaragem(v.id).then((lista) => {
+    if (!lista.length) return;
+    const img = document.createElement("img");
+    img.alt = `${v.marca} ${v.modelo}`; img.loading = "lazy"; img.src = lista[0];
+    img.addEventListener("load", () => caixa.classList.add("com-foto"));
+    img.addEventListener("error", () => img.remove());
+    caixa.prepend(img);
+  });
+}
+/* Capa do card: primeira foto disponível; sem foto, a ilustração continua. */
 function anexarFoto(caixa, v) {
-  const nome = FOTOS[v.id];
   caixa.classList.add("sem-foto");
-  if (!nome) return;
-  const img = document.createElement("img");
-  img.alt = `${v.marca} ${v.modelo}, foto ilustrativa`;
-  img.loading = "lazy";
-  img.addEventListener("load", () => caixa.classList.remove("sem-foto"));
-  img.addEventListener("error", () => img.remove());
-  img.src = `../../static/img/veiculos/${nome}.jpg`;
-  caixa.prepend(img);
+  fotosDoVeiculo(v).then((lista) => {
+    if (!lista.length) return;
+    const img = document.createElement("img");
+    img.alt = `${v.marca} ${v.modelo}`;
+    img.loading = "lazy";
+    img.addEventListener("load", () => caixa.classList.remove("sem-foto"));
+    img.addEventListener("error", () => img.remove());
+    img.src = lista[0];
+    caixa.prepend(img);
+    if (lista.length > 1) {
+      const n = document.createElement("span");
+      n.className = "foto-qtd"; n.textContent = `${lista.length} fotos`;
+      caixa.appendChild(n);
+    }
+  });
 }
 const odometro = (n, tamanho = "") =>
   `<span class="odo ${tamanho}" role="text" aria-label="${brl(n)}"><small aria-hidden="true">R$</small>${Math.round(n).toLocaleString("pt-BR").split("").map((c) => (c === "." ? '<b aria-hidden="true">.</b>' : `<i aria-hidden="true">${c}</i>`)).join("")}</span>`;
@@ -161,7 +231,7 @@ const PARAMETROS_PADRAO = {
   fatores: { EXCELENTE: 1, BOM: 0.95, REGULAR: 0.88, RUIM: 0.78 },
   limites: { EXCELENTE: 14, BOM: 10, REGULAR: 6 },   /* pontos mínimos de 15 para cada classe */
   kmAno: 12000, perdaPorMilKm: 0.5, validadeDias: 7, reservaHoras: 72, maxPropostas: 3,
-  faixaMin: 60, faixaMax: 150, ajusteMax: 10, calibragemDias: 15, maxVeiculos: 10,
+  faixaMin: 60, faixaMax: 150, ajusteMax: 10, maxVeiculos: 10,
   planoIntervalos: { oleo: 10000, ar: 15000, correia: 60000 }
 };
 function parametros() {

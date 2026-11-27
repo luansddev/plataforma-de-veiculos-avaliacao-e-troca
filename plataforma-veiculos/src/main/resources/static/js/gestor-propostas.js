@@ -8,7 +8,7 @@ function trocarAba(a) {
 }
 function desenharPropostas() {
   const f = el("f-situacao").value;
-  const lista = propostas().slice().sort((x, y) => y.id - x.id).filter((p) => { const s = situacaoProposta(p); return !f || (f === "OUTRAS" ? ["CANCELADA", "EXPIRADA"].includes(s) : s === f); });
+  const lista = propostas().slice().sort((x, y) => y.id - x.id).filter((p) => { const s = situacaoProposta(p); return !f || s === f; });
   el("contagem").textContent = `${lista.length} ${lista.length === 1 ? "proposta" : "propostas"}`; el("vazio").hidden = lista.length > 0;
   const tb = el("tabela"); tb.innerHTML = "";
   lista.forEach((p) => {
@@ -16,7 +16,9 @@ function desenharPropostas() {
     tr.innerHTML = `<td><b style="font-weight:500"></b></td><td></td><td></td><td>${difGestor(diferencaDaProposta(p))}</td><td>${BADGE(t, x)}</td><td class="sub-linha">${haTempo(p.criada)}</td><td class="acao"><button class="link-acao" type="button">${s === "PENDENTE" ? "Analisar" : "Ver"}</button></td>`;
     tr.children[0].firstChild.textContent = p.usuario;
     tr.children[1].textContent = a ? `${a.descricao.split(" · ")[0]} · ${brl(valorFinal(a))}` : ""; tr.children[2].textContent = c ? `${c.modelo} · ${brl(c.preco)}` : "Removido";
-    tr.querySelector("button").onclick = () => abrirProposta(p.id); tb.appendChild(tr);
+    if (a) comMiniFoto(tr.children[1], "gar", a.veiculoId, a.descricao.split(" · ")[0]);
+    if (c) comMiniFoto(tr.children[2], "cat", c.id, `${c.marca} ${c.modelo}`);
+    tr.querySelector("td.acao button").onclick = () => abrirProposta(p.id); tb.appendChild(tr);
   });
 }
 function abrirProposta(id) {
@@ -27,12 +29,13 @@ function abrirProposta(id) {
 }
 el("fechar-prop").onclick = () => el("dlg-prop").close();
 el("recusar").onclick = () => {
+  if (!propAtual || situacaoProposta(propAtual) !== "PENDENTE") return;
   if (el("area-motivo").hidden) { el("area-motivo").hidden = false; el("recusar").textContent = "Confirmar recusa"; el("motivo").focus(); return; }
   const m = el("motivo").value.trim(); erroEm("motivo", m.length >= 5 ? "" : "Informe o motivo da recusa."); if (m.length < 5) return;
   const r = recusarProposta(propAtual.id, m); el("dlg-prop").close(); toast(r.ok ? "Proposta recusada. O usuário verá o motivo." : r.erro); desenharPropostas();
 };
 el("form-dlg-prop").addEventListener("submit", (e) => {
-  e.preventDefault(); if (el("aceitar").hidden) return;
+  e.preventDefault(); if (!propAtual || situacaoProposta(propAtual) !== "PENDENTE") return;
   const r = aceitarProposta(propAtual.id); el("dlg-prop").close();
   toast(r.ok ? `Proposta aceita. O carro ficou reservado por ${parametros().reservaHoras} horas.` : r.erro); desenharPropostas();
 });
@@ -41,11 +44,13 @@ function desenharAvaliacoes() {
   avaliacoes().slice().sort((x, y) => y.id - x.id).forEach((a) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `<td><b style="font-weight:500"></b></td><td></td><td>${a.classe ? BADGE("neutro", NOME_CLASSE[a.classe]) : "—"}</td><td><b style="font-weight:600">${brl(valorFinal(a))}</b></td><td>${a.ajuste ? `${a.ajuste.pct > 0 ? "+" : ""}${String(a.ajuste.pct).replace(".", ",")}%` : '<span class="sub-linha">Nenhum</span>'}</td><td>${avaliacaoValida(a) ? BADGE("ok", "Até " + dataBR(validadeAvaliacao(a)).slice(0, 5)) : BADGE("neutro", "Expirada")}</td><td class="acao"><button class="link-acao" type="button">Ajustar valor</button></td>`;
-    tr.children[0].firstChild.textContent = a.usuario; tr.children[1].textContent = a.descricao; tr.querySelector("button").onclick = () => abrirAjuste(a.id); tb.appendChild(tr);
+    tr.children[0].firstChild.textContent = a.usuario; tr.children[1].textContent = a.descricao; comMiniFoto(tr.children[1], "gar", a.veiculoId, a.descricao.split(" · ")[0]); tr.querySelector("td.acao button").onclick = () => abrirAjuste(a.id); tb.appendChild(tr);
   });
 }
 function abrirAjuste(id) {
   avAtual = avaliacoes().find((a) => a.id === id); const a = avAtual, P = parametros();
+  if (!avaliacaoValida(a)) return toast("Esta avaliação expirou. O valor não pode mais ser ajustado.");
+  if (propostas().some((p) => p.avaliacaoId === a.id && situacaoProposta(p) === "ACEITA")) return toast("Há uma proposta aceita para esta avaliação. O valor não pode mais ser ajustado.");
   el("det-aj").innerHTML = `<div class="linha"><span>Usuário</span><b>${a.usuario}</b></div><div class="linha"><span>Veículo</span><b>${a.descricao}</b></div><div class="linha"><span>Valor calculado</span><b>${brl(a.valor)}</b></div>`;
   el("pct").value = a.ajuste ? a.ajuste.pct : 0; el("just").value = a.ajuste ? a.ajuste.justificativa : ""; erroEm("pct", ""); erroEm("just", ""); el("alerta-dlg-aj").classList.remove("visivel");
   el("pct").min = -P.ajusteMax; el("pct").max = P.ajusteMax; el("dlg-aj").showModal();

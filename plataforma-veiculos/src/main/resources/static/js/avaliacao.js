@@ -11,6 +11,7 @@ if (!a || !a.checklist) {
   if (v) { el("mig-veiculo").textContent = `${v.marca} ${v.modelo}`; el("mig-veiculo").href = `../usuario/veiculo.html?id=${v.id}`; } else { el("mig-veiculo").textContent = a.descricao; }
   el("btn-sug").href = `../usuario/sugestoes.html?a=${a.id}`;
   if (!valida) { el("btn-sug").setAttribute("aria-disabled", "true"); el("btn-sug").removeAttribute("href"); el("btn-sug").classList.add("desativado"); }
+  if (a.veiculoId) { const f = miniFoto("gar", a.veiculoId, a.descricao.split(" · ")[0]); f.classList.add("grande"); const ant = el("valor").parentNode.querySelector(".av-foto"); if (ant) ant.remove(); const w = document.createElement("div"); w.className = "av-foto"; w.appendChild(f); el("valor").before(w); }
   el("valor").innerHTML = `<small>Valor avaliado</small>${odometro(final, "odo-lg odo-claro")}<div class="chips"><span>Estado: ${NOME_CLASSE[a.classe]} · ${a.pontos} de 15 pontos</span><span>${valida ? `Válida até ${dataBR(validadeAvaliacao(a))}` : `Expirou em ${dataBR(validadeAvaliacao(a))}`}</span></div>`;
   const pct = (n) => (n / a.fipe * 100).toFixed(1);
   const passo = (l, val, n, fim) => `<div class="passo-valor${fim ? " final" : ""}"><div class="l"><span>${l}</span><b>${brl(val)}</b></div><div class="trilha"><div class="enche" style="width:${pct(n)}%"></div></div></div>`;

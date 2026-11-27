@@ -8,6 +8,9 @@ if (!ativos.length) {
 } else {
   sel.innerHTML = ativos.map((v) => `<option value="${v.id}">${v.marca} ${v.modelo} · ${v.placa}</option>`).join("");
   const pre = Number(parametro("id")); if (ativos.some((v) => v.id === pre)) sel.value = pre;
+  const campoVeic = sel.closest(".campo"), foto = document.createElement("div"); foto.className = "av-foto"; campoVeic.after(foto);
+  const mostrarFoto = () => { const v = ativos.find((x) => x.id === Number(sel.value)); foto.innerHTML = ""; if (!v) return; const f = miniFoto("gar", v.id, `${v.marca} ${v.modelo}`); f.classList.add("grande"); foto.appendChild(f); };
+  sel.addEventListener("change", mostrarFoto); mostrarFoto();
   el("check").innerHTML = GRUPOS_CHECK.map((g, i) => `
     <fieldset class="check-grupo" data-campo="g${i}"><legend>${g.nome}</legend><span class="dica-grupo">${g.dica}</span>
       <div class="seg" role="radiogroup" aria-label="${g.nome}">${NOTAS_CHECK.map((n, k) => `<label><input type="radio" name="g${i}" value="${k}"><span><b>${k}</b>${n}</span></label>`).join("")}</div>

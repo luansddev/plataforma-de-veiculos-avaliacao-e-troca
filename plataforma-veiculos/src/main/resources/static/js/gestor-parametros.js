@@ -3,7 +3,7 @@ const mapa = () => { const P = parametros(); return {
   "f-EXCELENTE": P.fatores.EXCELENTE, "f-BOM": P.fatores.BOM, "f-REGULAR": P.fatores.REGULAR, "f-RUIM": P.fatores.RUIM,
   "l-EXCELENTE": P.limites.EXCELENTE, "l-BOM": P.limites.BOM, "l-REGULAR": P.limites.REGULAR,
   kmAno: P.kmAno, perda: P.perdaPorMilKm, ajusteMax: P.ajusteMax, validade: P.validadeDias, reserva: P.reservaHoras, maxProp: P.maxPropostas,
-  faixaMin: P.faixaMin, faixaMax: P.faixaMax, calib: P.calibragemDias, maxVeic: P.maxVeiculos,
+  faixaMin: P.faixaMin, faixaMax: P.faixaMax, maxVeic: P.maxVeiculos,
   "i-oleo": P.planoIntervalos.oleo, "i-ar": P.planoIntervalos.ar, "i-correia": P.planoIntervalos.correia }; };
 const erroEm = (id, msg) => { const c = document.querySelector(`[data-campo="${id}"]`); c.classList.toggle("erro", !!msg); c.querySelector(".msg-erro").textContent = msg || ""; };
 function preencher(m) { Object.entries(m).forEach(([id, v]) => (el(id).value = v)); }
@@ -23,11 +23,11 @@ el("form-par").addEventListener("submit", (e) => {
   if (!er["l-REGULAR"] && v["l-REGULAR"] >= v["l-BOM"]) er["l-REGULAR"] = "Deve ser menor que o limite de Bom.";
   if (!er.perda && v.perda > 100) er.perda = "Use um percentual até 100.";
   if (!er.ajusteMax && v.ajusteMax > 100) er.ajusteMax = "Use um percentual até 100.";
-  ["validade", "reserva", "maxProp", "calib", "maxVeic", "kmAno", "i-oleo", "i-ar", "i-correia"].forEach((id) => { if (!er[id] && !Number.isInteger(v[id])) er[id] = "Use um número inteiro."; });
+  ["validade", "reserva", "maxProp", "maxVeic", "kmAno", "i-oleo", "i-ar", "i-correia"].forEach((id) => { if (!er[id] && !Number.isInteger(v[id])) er[id] = "Use um número inteiro."; });
   if (!er.faixaMin && !er.faixaMax && v.faixaMin >= v.faixaMax) er.faixaMax = "Deve ser maior que o início da faixa.";
   Object.keys(v).forEach((id) => erroEm(id, er[id]));
   const a = el("alerta"); a.classList.toggle("visivel", Object.keys(er).length > 0); a.textContent = "Corrija os campos destacados para salvar.";
   if (Object.keys(er).length) { document.querySelector(".campo.erro").scrollIntoView({ block: "center" }); return; }
-  gravarArmazenado(CHAVE_PARAMETROS, { fatores: { EXCELENTE: v["f-EXCELENTE"], BOM: v["f-BOM"], REGULAR: v["f-REGULAR"], RUIM: v["f-RUIM"] }, limites: { EXCELENTE: v["l-EXCELENTE"], BOM: v["l-BOM"], REGULAR: v["l-REGULAR"] }, kmAno: v.kmAno, perdaPorMilKm: v.perda, ajusteMax: v.ajusteMax, validadeDias: v.validade, reservaHoras: v.reserva, maxPropostas: v.maxProp, faixaMin: v.faixaMin, faixaMax: v.faixaMax, calibragemDias: v.calib, maxVeiculos: v.maxVeic, planoIntervalos: { oleo: v["i-oleo"], ar: v["i-ar"], correia: v["i-correia"] } });
+  gravarArmazenado(CHAVE_PARAMETROS, { fatores: { EXCELENTE: v["f-EXCELENTE"], BOM: v["f-BOM"], REGULAR: v["f-REGULAR"], RUIM: v["f-RUIM"] }, limites: { EXCELENTE: v["l-EXCELENTE"], BOM: v["l-BOM"], REGULAR: v["l-REGULAR"] }, kmAno: v.kmAno, perdaPorMilKm: v.perda, ajusteMax: v.ajusteMax, validadeDias: v.validade, reservaHoras: v.reserva, maxPropostas: v.maxProp, faixaMin: v.faixaMin, faixaMax: v.faixaMax, maxVeiculos: v.maxVeic, planoIntervalos: { oleo: v["i-oleo"], ar: v["i-ar"], correia: v["i-correia"] } });
   const ok = el("ok"); ok.textContent = "Parâmetros salvos. Valem para as próximas avaliações, propostas e lembretes."; ok.hidden = false; window.scrollTo({ top: 0, behavior: "smooth" });
 });

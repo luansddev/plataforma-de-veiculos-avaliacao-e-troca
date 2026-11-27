@@ -45,16 +45,11 @@
     <div class="detalhe" id="detalhe">
 
       <section class="detalhe-principal">
-        <div class="foto">
-          <svg class="foto-carro" width="520" height="195" viewBox="0 0 240 90" fill="none" stroke="#C9A24B"
-               stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-            <path d="M14 64 L18 50 Q22 42 34 40 L70 36 Q84 18 106 16 L146 16 Q168 18 182 36 L210 42 Q226 46 228 60 L228 64 L210 64 M182 64 L70 64 M42 64 L14 64"/>
-            <circle cx="56" cy="66" r="14"/>
-            <circle cx="196" cy="66" r="14"/>
-            <path d="M84 36 L96 22 L142 22 L158 36 Z"/>
-          </svg>
-          <span class="selo" id="selo-foto"><i></i><b id="selo-foto-texto">Disponível</b></span>
-          <span class="foto-legenda">Foto ilustrativa</span>
+        <div class="galeria" id="galeria" aria-roledescription="carrossel" aria-label="Fotos do veículo">
+          <div class="foto" id="foto-principal">
+            <span class="selo" id="selo-foto"><i></i><b id="selo-foto-texto">Disponível</b></span>
+          </div>
+          <div class="galeria-miniaturas" id="miniaturas" hidden></div>
         </div>
 
         <section class="card ficha" aria-labelledby="ficha-titulo">
@@ -129,6 +124,8 @@
   </footer>
 
   <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/fotos-ui.js"></script>
+  <script src="../../static/js/carrossel.js"></script>
   <script src="../../static/js/detalhe.js"></script>
 </body>
 </html>
