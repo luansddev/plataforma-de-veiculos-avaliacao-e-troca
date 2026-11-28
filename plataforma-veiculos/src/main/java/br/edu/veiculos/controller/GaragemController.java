@@ -23,7 +23,6 @@ import java.util.List;
  * Controlador REST para a Garagem do Usuário (veículos privados).
  */
 @RestController
-@SuppressWarnings("null")
 public class GaragemController {
 
     private final VeiculoUsuarioService veiculoUsuarioService;

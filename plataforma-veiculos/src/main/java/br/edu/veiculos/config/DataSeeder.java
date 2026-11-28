@@ -32,7 +32,6 @@ import java.util.List;
  * (não duplica registros caso já existam no banco).</p>
  */
 @Component
-@SuppressWarnings("null")
 public class DataSeeder implements CommandLineRunner {
 
     private final boolean seedEnabled;

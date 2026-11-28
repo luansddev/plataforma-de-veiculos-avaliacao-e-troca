@@ -23,7 +23,6 @@ import java.util.List;
  * Controlador REST para Avaliação de Veículos (RF24, RF25, RN18 a RN24).
  */
 @RestController
-@SuppressWarnings("null")
 public class AvaliacaoController {
 
     private final AvaliacaoService avaliacaoService;

@@ -50,16 +50,31 @@ A aplicação inclui um `DataSeeder` (`CommandLineRunner`) idempotente controlad
 
 ## Como executar e testar
 
+Você pode utilizar tanto o **Maven Wrapper** (`./mvnw` no Linux/macOS ou `.\mvnw.cmd` no Windows, sem precisar ter o Maven instalado globalmente) quanto o comando `mvn`:
+
 ```bash
-# Compilar e executar toda a suíte de testes (domínio, serviço e controladores REST)
-mvn test
+# Compilar e executar toda a suíte de testes (121 testes automatizados)
+./mvnw test          # Linux / macOS
+.\mvnw.cmd test      # Windows PowerShell
+mvn test             # Maven instalado globalmente
 
 # Iniciar a API REST localmente com o seed de demonstração ativo (porta 8080 por padrão)
-mvn spring-boot:run
+./mvnw spring-boot:run
+.\mvnw.cmd spring-boot:run
 
 # Iniciar a API REST desativando o seed de demonstração
-mvn spring-boot:run -Dspring-boot.run.arguments="--app.seed.enabled=false"
+./mvnw spring-boot:run -Dspring-boot.run.arguments="--app.seed.enabled=false"
 ```
+
+## Artefatos de Infraestrutura e Apresentação
+
+- **[`Dockerfile`](Dockerfile)**: Build multi-stage com Maven 3.9 + Eclipse Temurin Java 21 (build e runtime JRE enxuto com usuário não-root):
+  ```bash
+  docker build -t plataforma-veiculos .
+  docker run -p 8080:8080 -e APP_SEED_ENABLED=true plataforma-veiculos
+  ```
+- **[`src/main/resources/schema-postgresql.sql`](src/main/resources/schema-postgresql.sql)**: DDL PostgreSQL completo das 14 tabelas relacionais, incluindo `UNIQUE`, `CHECK`, `FOREIGN KEY ... ON DELETE RESTRICT` e índice composto `idx_veiculos_catalogo_status_modelo_preco` em `veiculos_catalogo(status, modelo_id, preco)`.
+- **[`curl.example`](curl.example)**: Roteiro completo de comandos `curl` comentados para a apresentação acadêmica (login JWT de Gestor e Usuário, filtros avançados do catálogo, garagem, problemas e Top 3 peças, avaliação + ajuste do gestor, sugestões e conclusão de proposta de troca, e dashboard do gestor).
 
 ## Endpoints REST Implementados
 

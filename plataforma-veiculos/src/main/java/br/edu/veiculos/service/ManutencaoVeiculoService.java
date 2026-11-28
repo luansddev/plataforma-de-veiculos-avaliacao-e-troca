@@ -25,7 +25,6 @@ import java.util.List;
  * e controle de calibragem de pneus dos veículos da garagem (RF21, RF22, RN03, RN15, RN16, RN17).
  */
 @Service
-@SuppressWarnings("null")
 public class ManutencaoVeiculoService {
 
     public static final int MARGEM_PROXIMA_KM = 1_000;

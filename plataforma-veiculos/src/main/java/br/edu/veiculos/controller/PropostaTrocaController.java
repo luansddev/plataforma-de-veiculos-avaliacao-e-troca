@@ -22,7 +22,6 @@ import java.util.List;
  * Controlador REST para Sugestões de Troca e Fluxo de Propostas (RF26 a RF30, RN25 a RN31).
  */
 @RestController
-@SuppressWarnings("null")
 public class PropostaTrocaController {
 
     private final PropostaTrocaService propostaTrocaService;

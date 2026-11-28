@@ -16,7 +16,6 @@ import java.util.List;
  * Serviço responsável pelo CRUD do Plano de Manutenção por Modelo (RF14, RN15).
  */
 @Service
-@SuppressWarnings("null")
 public class PlanoManutencaoService {
 
     private final PlanoManutencaoRepository planoManutencaoRepository;

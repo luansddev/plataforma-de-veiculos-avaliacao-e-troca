@@ -34,7 +34,6 @@ import java.util.List;
  * Serviço responsável pelo Motor de Sugestões de Troca e pelo Fluxo de Propostas (RF26 a RF30, RN25 a RN31).
  */
 @Service
-@SuppressWarnings("null")
 public class PropostaTrocaService {
 
     private static final int LIMITE_MAXIMO_SUGESTOES = 10;

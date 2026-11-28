@@ -25,7 +25,6 @@ import java.util.Optional;
  * valida o JWT via {@link JwtService} e popula o {@link SecurityContextHolder} (RNF02).
  */
 @Component
-@SuppressWarnings("null")
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String PREFIXO_BEARER = "Bearer ";

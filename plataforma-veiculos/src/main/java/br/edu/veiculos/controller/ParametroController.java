@@ -15,7 +15,6 @@ import java.util.List;
  * Controlador REST para leitura e edição dos Parâmetros Globais do sistema pelo Gestor (RF15, RN24).
  */
 @RestController
-@SuppressWarnings("null")
 public class ParametroController {
 
     private final ParametroService parametroService;

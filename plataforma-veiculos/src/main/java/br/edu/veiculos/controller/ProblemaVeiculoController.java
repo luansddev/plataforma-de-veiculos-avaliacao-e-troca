@@ -24,7 +24,6 @@ import java.util.List;
  * Controlador REST para registro de problemas nos veículos do usuário e sugestão de peças (RF19, RF20).
  */
 @RestController
-@SuppressWarnings("null")
 public class ProblemaVeiculoController {
 
     private final ProblemaVeiculoService problemaVeiculoService;

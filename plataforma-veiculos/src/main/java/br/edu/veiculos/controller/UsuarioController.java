@@ -36,7 +36,6 @@ import java.util.List;
  * </ul>
  */
 @RestController
-@SuppressWarnings("null")
 public class UsuarioController {
 
     private final UsuarioService usuarioService;

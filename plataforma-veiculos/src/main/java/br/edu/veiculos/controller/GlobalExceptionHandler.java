@@ -19,7 +19,6 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  * e os códigos HTTP conforme a seção 9 da documentação.
  */
 @RestControllerAdvice
-@SuppressWarnings("null")
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(RegraDeNegocioException.class)

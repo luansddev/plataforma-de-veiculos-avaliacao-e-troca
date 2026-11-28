@@ -21,7 +21,6 @@ import java.util.Date;
  * e possui tempo de expiração configurável.</p>
  */
 @Service
-@SuppressWarnings("null")
 public class JwtService {
 
     private final SecretKey chaveAssinatura;

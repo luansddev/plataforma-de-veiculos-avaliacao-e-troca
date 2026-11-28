@@ -37,7 +37,6 @@ import java.util.List;
  * </ul>
  */
 @Service
-@SuppressWarnings("null")
 public class ProblemaVeiculoService {
 
     private static final int NOTA_QUALIDADE_MINIMA_SUGESTAO = 3;

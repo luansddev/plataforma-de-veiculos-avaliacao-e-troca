@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
  * Serviço responsável pela autenticação de usuários e emissão de tokens JWT (RF02, RN04, RNF01, RNF02).
  */
 @Service
-@SuppressWarnings("null")
 public class AuthService {
 
     private final UsuarioRepository usuarioRepository;

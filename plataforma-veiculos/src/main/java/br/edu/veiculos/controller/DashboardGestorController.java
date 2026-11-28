@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
  * Controlador REST para os contadores do Painel do Gestor (RF16).
  */
 @RestController
-@SuppressWarnings("null")
 public class DashboardGestorController {
 
     private final DashboardGestorService dashboardGestorService;

@@ -38,7 +38,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(classes = Aplicacao.class)
 @AutoConfigureMockMvc
 @Transactional
-@SuppressWarnings("null")
 class AvaliacaoControllerTest {
 
     @Autowired

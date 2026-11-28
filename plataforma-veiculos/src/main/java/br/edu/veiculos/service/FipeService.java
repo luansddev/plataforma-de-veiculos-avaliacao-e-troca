@@ -23,7 +23,6 @@ import java.util.Optional;
  * </ol>
  */
 @Service
-@SuppressWarnings("null")
 public class FipeService {
 
     private static final String MES_REFERENCIA_PADRAO = "novembro/2026";

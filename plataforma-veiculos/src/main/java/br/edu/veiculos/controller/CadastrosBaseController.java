@@ -21,7 +21,6 @@ import java.util.List;
  * Controlador REST para os cadastros-base de Marcas e Modelos (RF10, RN07).
  */
 @RestController
-@SuppressWarnings("null")
 public class CadastrosBaseController {
 
     private final CadastrosBaseService cadastrosBaseService;

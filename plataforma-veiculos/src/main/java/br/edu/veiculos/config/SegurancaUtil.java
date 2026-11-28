@@ -8,7 +8,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
  * Utilitário para extrair o usuário autenticado a partir do {@link SecurityContextHolder}
  * preenchido pelo {@link JwtAuthenticationFilter}, mantendo suporte a cabeçalhos auxiliares.
  */
-@SuppressWarnings("null")
 public final class SegurancaUtil {
 
     private SegurancaUtil() {

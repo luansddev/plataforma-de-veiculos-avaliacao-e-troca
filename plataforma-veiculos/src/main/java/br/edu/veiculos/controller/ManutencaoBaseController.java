@@ -29,7 +29,6 @@ import java.util.List;
  * </ul>
  */
 @RestController
-@SuppressWarnings("null")
 public class ManutencaoBaseController {
 
     private final ManutencaoBaseService manutencaoBaseService;

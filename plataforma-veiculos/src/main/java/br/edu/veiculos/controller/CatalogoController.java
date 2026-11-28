@@ -26,7 +26,6 @@ import java.util.List;
  * Controlador REST para o Catálogo de Veículos (listagem pública com filtros avançados e gestão pelo gestor).
  */
 @RestController
-@SuppressWarnings("null")
 public class CatalogoController {
 
     private final VeiculoCatalogoService veiculoCatalogoService;

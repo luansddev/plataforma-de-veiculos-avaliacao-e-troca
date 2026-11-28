@@ -22,7 +22,6 @@ import java.util.Map;
  * Serviço responsável pela gestão e inicialização (seed) dos parâmetros globais do sistema (RF15, RN20, RN24).
  */
 @Service
-@SuppressWarnings("null")
 public class ParametroService {
 
     public static final String FATOR_ESTADO_EXCELENTE = "fator_estado_excelente";

@@ -1,0 +1,150 @@
+# =============================================================================
+# Roteiro Completo de Apresentação — Plataforma de Veículos (Back-end REST API)
+# Pré-requisito: API em execução em http://localhost:8080 com app.seed.enabled=true
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. AUTENTICAÇÃO JWT (Login como GESTOR e como USUÁRIO de Demonstração)
+# -----------------------------------------------------------------------------
+
+# 1.1 Login do Gestor (gestor@veiculos.com / Gestor@123)
+curl -s -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "gestor@veiculos.com", "senha": "Gestor@123"}'
+
+# Exporte o token JWT retornado no campo "token" para a variável TOKEN_GESTOR:
+export TOKEN_GESTOR="COLE_AQUI_O_TOKEN_DO_GESTOR"
+
+# 1.2 Login do Usuário (usuario@veiculos.com / Usuario@123)
+curl -s -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "usuario@veiculos.com", "senha": "Usuario@123"}'
+
+# Exporte o token JWT retornado no campo "token" para a variável TOKEN_USUARIO:
+export TOKEN_USUARIO="COLE_AQUI_O_TOKEN_DO_USUARIO"
+
+# 1.3 Conferir perfil autenticado (GET /api/auth/me)
+curl -s -X GET http://localhost:8080/api/auth/me \
+  -H "Authorization: Bearer $TOKEN_USUARIO"
+
+
+# -----------------------------------------------------------------------------
+# 2. CONSULTA PÚBLICA AO CATÁLOGO COM FILTROS AVANÇADOS E ORDENAÇÃO (RF05-RF08, RN05)
+# -----------------------------------------------------------------------------
+
+# 2.1 Listagem paginada padrão (12 itens por página, apenas DISPONIVEL e RESERVADO)
+curl -s -X GET "http://localhost:8080/api/catalogo?pagina=1&limite=12"
+
+# 2.2 Filtro combinado: categoria=SUV, preço entre 100.000 e 145.000, ano >= 2022,
+#     kmMax=45000, combustível=Flex, busca textual q=Turbo e ordenação por menor preço
+curl -s -X GET "http://localhost:8080/api/catalogo?categoria=SUV&precoMin=100000&precoMax=145000&anoMin=2022&kmMax=45000&combustivel=Flex&q=Turbo&ordem=preco_asc"
+
+
+# -----------------------------------------------------------------------------
+# 3. GARAGEM DO USUÁRIO + REGISTRO DE PROBLEMA + TOP 3 PEÇAS (RF18-RF20, RN09-RN14)
+# -----------------------------------------------------------------------------
+
+# 3.1 Cadastrar veículo na garagem do usuário (Toyota Corolla 2022 - modeloId=1)
+curl -s -X POST http://localhost:8080/api/garagem \
+  -H "Authorization: Bearer $TOKEN_USUARIO" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "modeloId": 1,
+    "anoModelo": 2022,
+    "cor": "Prata",
+    "quilometragem": 35000,
+    "combustivel": "Flex",
+    "cambio": "Automático",
+    "placa": "USR2A22"
+  }'
+
+# (Supondo que o veículo criado na garagem recebeu id=1)
+# 3.2 Registrar um problema pendente no veículo (tipoProblemaId=1: Pastilha e disco de freio)
+curl -s -X POST http://localhost:8080/api/garagem/1/problemas \
+  -H "Authorization: Bearer $TOKEN_USUARIO" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tipoProblemaId": 1,
+    "gravidade": "MEDIA",
+    "descricao": "Ruído metálico ao frear em baixa velocidade"
+  }'
+
+# (Supondo que o problema registrado recebeu id=1)
+# 3.3 Consultar o Top 3 de peças sugeridas pelo menor custo por 1.000 km (RN11 e RN12)
+#     e o Custo Estimado do Reparo (RN13 = melhor peça + mão de obra do problema)
+curl -s -X GET http://localhost:8080/api/problemas/1/pecas-sugeridas \
+  -H "Authorization: Bearer $TOKEN_USUARIO"
+
+
+# -----------------------------------------------------------------------------
+# 4. AVALIAÇÃO DO VEÍCULO + AJUSTE DE ATÉ 10% PELO GESTOR (RF23-RF25, RN18-RN24)
+# -----------------------------------------------------------------------------
+
+# 4.1 Consultar cotação FIPE no CacheFipe para Toyota Corolla 2022
+curl -s -X GET "http://localhost:8080/api/fipe/consulta?marca=Toyota&modelo=Corolla&ano=2022" \
+  -H "Authorization: Bearer $TOKEN_USUARIO"
+
+# 4.2 Solicitar avaliação do veículo da garagem (veiculoUsuarioId=1) com checklist (notas de 0 a 3)
+#     O sistema desconta automaticamente o custo estimado dos problemas PENDENTE (RN13 / RN18)
+curl -s -X POST http://localhost:8080/api/avaliacoes \
+  -H "Authorization: Bearer $TOKEN_USUARIO" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "veiculoUsuarioId": 1,
+    "kmAvaliado": 35000,
+    "notaLatariaPintura": 3,
+    "notaPneusRodas": 2,
+    "notaMotorCambio": 3,
+    "notaInterior": 3,
+    "notaDocumentacao": 3
+  }'
+
+# (Supondo que a avaliação criada recebeu id=1)
+# 4.3 Ajuste do valor final pelo Gestor dentro do limite de ±10% com justificativa obrigatória (RN23)
+curl -s -X PATCH http://localhost:8080/api/avaliacoes/1/ajuste \
+  -H "Authorization: Bearer $TOKEN_GESTOR" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "novoValorFinal": 120000.00,
+    "justificativa": "Veículo único dono com histórico completo de revisões na concessionária"
+  }'
+
+
+# -----------------------------------------------------------------------------
+# 5. SUGESTÕES DE TROCA + ENVIO, ACEITE (RESERVA 72H) E CONCLUSÃO (RF26-RF30, RN25-RN31)
+# -----------------------------------------------------------------------------
+
+# 5.1 Listar até 10 sugestões de troca no catálogo na faixa de 60% a 150% do valor avaliado,
+#     ordenadas pela menor diferença absoluta de preço (RN25 e RN26)
+curl -s -X GET http://localhost:8080/api/avaliacoes/1/sugestoes \
+  -H "Authorization: Bearer $TOKEN_USUARIO"
+
+# 5.2 Usuário envia proposta de troca para um veículo do catálogo (ex.: veiculoCatalogoId=7)
+curl -s -X POST http://localhost:8080/api/avaliacoes/1/propostas \
+  -H "Authorization: Bearer $TOKEN_USUARIO" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "veiculoCatalogoId": 7
+  }'
+
+# (Supondo que a proposta enviada recebeu id=1)
+# 5.3 Gestor aceita a proposta -> veículo do catálogo passa para RESERVADO por 72 horas (RN29)
+curl -s -X PATCH http://localhost:8080/api/propostas/1/aceitar \
+  -H "Authorization: Bearer $TOKEN_GESTOR"
+
+# 5.4 Gestor conclui a troca atomicamente (RN31):
+#     - Proposta -> CONCLUIDA
+#     - Veículo do catálogo -> VENDIDO
+#     - Veículo da garagem do usuário -> TROCADO
+#     - Demais propostas pendentes da mesma avaliação -> CANCELADA
+curl -s -X PATCH http://localhost:8080/api/propostas/1/concluir \
+  -H "Authorization: Bearer $TOKEN_GESTOR"
+
+
+# -----------------------------------------------------------------------------
+# 6. DASHBOARD DO GESTOR (RF16)
+# -----------------------------------------------------------------------------
+
+# 6.1 Consultar contadores consolidados (veículos por status, avaliações do mês e propostas pendentes)
+curl -s -X GET http://localhost:8080/api/gestor/dashboard \
+  -H "Authorization: Bearer $TOKEN_GESTOR"

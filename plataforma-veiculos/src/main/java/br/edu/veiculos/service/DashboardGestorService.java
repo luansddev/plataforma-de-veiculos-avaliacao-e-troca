@@ -16,7 +16,6 @@ import java.util.List;
  * Serviço responsável por consolidar os contadores do Painel do Gestor (RF16).
  */
 @Service
-@SuppressWarnings("null")
 public class DashboardGestorService {
 
     private final VeiculoCatalogoRepository veiculoCatalogoRepository;

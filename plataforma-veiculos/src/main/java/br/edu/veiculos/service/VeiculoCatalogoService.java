@@ -39,7 +39,6 @@ import java.util.Locale;
  * </ul>
  */
 @Service
-@SuppressWarnings("null")
 public class VeiculoCatalogoService {
 
     private static final List<StatusVeiculoCatalogo> STATUS_VISIVEIS_PUBLICO = List.of(

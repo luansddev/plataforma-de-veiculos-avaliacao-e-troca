@@ -27,7 +27,6 @@ import java.util.List;
  * e Calibragem dos Pneus (RF22, RN17).
  */
 @RestController
-@SuppressWarnings("null")
 public class ManutencaoController {
 
     private final PlanoManutencaoService planoManutencaoService;
