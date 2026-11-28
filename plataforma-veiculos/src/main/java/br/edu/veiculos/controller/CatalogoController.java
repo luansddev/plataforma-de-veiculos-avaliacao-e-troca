@@ -1,6 +1,7 @@
 package br.edu.veiculos.controller;
 
 import br.edu.veiculos.dto.AlterarStatusVeiculoCatalogoRequest;
+import br.edu.veiculos.dto.FiltroCatalogoRequest;
 import br.edu.veiculos.dto.PaginaResponse;
 import br.edu.veiculos.dto.VeiculoCatalogoRequest;
 import br.edu.veiculos.dto.VeiculoCatalogoResponse;
@@ -18,10 +19,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Controlador REST para o Catálogo de Veículos (listagem pública e gestão pelo gestor).
+ * Controlador REST para o Catálogo de Veículos (listagem pública com filtros avançados e gestão pelo gestor).
  */
 @RestController
 @SuppressWarnings("null")
@@ -36,8 +38,23 @@ public class CatalogoController {
     @GetMapping("/api/catalogo")
     public ResponseEntity<PaginaResponse<VeiculoCatalogoResponse>> listarCatalogoPublico(
             @RequestParam(value = "pagina", defaultValue = "1") int pagina,
-            @RequestParam(value = "limite", defaultValue = "12") int limite) {
-        Page<VeiculoCatalogo> page = veiculoCatalogoService.listarCatalogoPublico(pagina, limite);
+            @RequestParam(value = "limite", defaultValue = "12") int limite,
+            @RequestParam(value = "marca", required = false) String marca,
+            @RequestParam(value = "modelo", required = false) String modelo,
+            @RequestParam(value = "precoMin", required = false) BigDecimal precoMin,
+            @RequestParam(value = "precoMax", required = false) BigDecimal precoMax,
+            @RequestParam(value = "anoMin", required = false) Integer anoMin,
+            @RequestParam(value = "anoMax", required = false) Integer anoMax,
+            @RequestParam(value = "kmMax", required = false) Integer kmMax,
+            @RequestParam(value = "combustivel", required = false) String combustivel,
+            @RequestParam(value = "cambio", required = false) String cambio,
+            @RequestParam(value = "categoria", required = false) String categoria,
+            @RequestParam(value = "q", required = false) String q,
+            @RequestParam(value = "ordem", required = false) String ordem) {
+        FiltroCatalogoRequest filtro = new FiltroCatalogoRequest(
+                marca, modelo, precoMin, precoMax, anoMin, anoMax, kmMax, combustivel, cambio, categoria, q, ordem
+        );
+        Page<VeiculoCatalogo> page = veiculoCatalogoService.listarCatalogoPublico(pagina, limite, filtro);
         return ResponseEntity.ok(PaginaResponse.de(page, VeiculoCatalogoResponse::de));
     }
 

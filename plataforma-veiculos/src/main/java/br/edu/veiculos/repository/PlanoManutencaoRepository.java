@@ -15,4 +15,6 @@ public interface PlanoManutencaoRepository extends JpaRepository<PlanoManutencao
     List<PlanoManutencao> findByModeloId(Long modeloId);
 
     boolean existsByModeloId(Long modeloId);
+
+    boolean existsByModeloIdAndItemIgnoreCase(Long modeloId, String item);
 }

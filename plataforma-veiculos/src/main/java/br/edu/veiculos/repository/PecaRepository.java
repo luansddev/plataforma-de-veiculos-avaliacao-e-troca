@@ -21,4 +21,6 @@ public interface PecaRepository extends JpaRepository<Peca, Long> {
     boolean existsByTipoProblemaId(Long tipoProblemaId);
 
     boolean existsByModeloId(Long modeloId);
+
+    boolean existsByTipoProblemaIdAndNomeIgnoreCaseAndMarcaPecaIgnoreCase(Long tipoProblemaId, String nome, String marcaPeca);
 }

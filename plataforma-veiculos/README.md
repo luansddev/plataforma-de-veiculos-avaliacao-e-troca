@@ -26,7 +26,27 @@ DB_PASSWORD=sua_senha
 JWT_SECRET=seu_segredo_jwt_com_pelo_menos_32_bytes
 JWT_EXPIRATION_MS=86400000
 FRONTEND_URL=http://localhost:5173
+APP_SEED_ENABLED=true
 ```
+
+## Seed de Dados de Demonstração (`app.seed.enabled`)
+
+A aplicação inclui um `DataSeeder` (`CommandLineRunner`) idempotente controlado pela propriedade `app.seed.enabled` (ou variável de ambiente `APP_SEED_ENABLED`):
+
+- **`app.seed.enabled=true`** (padrão na execução local em `src/main/resources/application.properties`): popula automaticamente o banco caso os registros ainda não existam:
+  - **2 usuários de demonstração** (1 `GESTOR` e 1 `USUARIO`);
+  - **6 marcas e 12 modelos populares** (com pressões de pneus recomendadas em PSI e valores no `CacheFipe`);
+  - **20 veículos variados no catálogo** com status `DISPONIVEL`;
+  - **10 tipos de problema e 30 peças** (específicas por modelo e universais);
+  - **Planos de manutenção preventiva** para todos os modelos principais.
+- **`app.seed.enabled=false`** (configurado em `src/test/resources/application.properties`): desativa o seed automático durante a execução da suíte de testes (`mvn test`).
+
+### Credenciais de Demonstração
+
+| Perfil | E-mail | Senha |
+| :--- | :--- | :--- |
+| **`GESTOR`** | `gestor@veiculos.com` | `Gestor@123` |
+| **`USUARIO`** | `usuario@veiculos.com` | `Usuario@123` |
 
 ## Como executar e testar
 
@@ -34,8 +54,11 @@ FRONTEND_URL=http://localhost:5173
 # Compilar e executar toda a suíte de testes (domínio, serviço e controladores REST)
 mvn test
 
-# Iniciar a API REST localmente (porta 8080 por padrão)
+# Iniciar a API REST localmente com o seed de demonstração ativo (porta 8080 por padrão)
 mvn spring-boot:run
+
+# Iniciar a API REST desativando o seed de demonstração
+mvn spring-boot:run -Dspring-boot.run.arguments="--app.seed.enabled=false"
 ```
 
 ## Endpoints REST Implementados
@@ -55,7 +78,7 @@ mvn spring-boot:run
 ### Catálogo de Veículos e Cadastros-Base
 | Método | Rota | Acesso | Descrição e Regras |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/catalogo` e `/api/catalogo/{id}` | Público | Listagem pública paginada e detalhes do veículo (`RF05`, `RF08`, `RN05`, `RNF06`) |
+| `GET` | `/api/catalogo` e `/api/catalogo/{id}` | Público | Listagem pública paginada com filtros (`marca`, `modelo`, `precoMin`, `precoMax`, `anoMin`, `anoMax`, `kmMax`, `combustivel`, `cambio`, `categoria`, `q`, `ordem`) e detalhes (`RF05` a `RF08`, `RN05`, `RNF06`) |
 | `GET/POST/PATCH/DELETE` | `/api/gestor/catalogo` e `/api/gestor/catalogo/{id}/status` | Gestor | Gestão completa do catálogo pelo gestor (`RF11`, `RN05`, `RN06`, `RN08`) |
 | `GET` | `/api/marcas` e `/api/marcas/{id}/modelos` | Público | Consulta de marcas e modelos para filtros e formulários |
 | `POST/PATCH/DELETE` | `/api/marcas` e `/api/modelos` | Gestor | CRUD de marcas e modelos (`DELETE` apenas inativa — `RF10`, `RN07`) |

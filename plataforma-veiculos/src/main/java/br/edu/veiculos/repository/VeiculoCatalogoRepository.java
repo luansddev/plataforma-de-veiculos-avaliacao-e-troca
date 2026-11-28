@@ -5,6 +5,7 @@ import br.edu.veiculos.model.VeiculoCatalogo;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -15,7 +16,7 @@ import java.util.Optional;
  * Repositório de persistência para a entidade {@link VeiculoCatalogo}.
  */
 @Repository
-public interface VeiculoCatalogoRepository extends JpaRepository<VeiculoCatalogo, Long> {
+public interface VeiculoCatalogoRepository extends JpaRepository<VeiculoCatalogo, Long>, JpaSpecificationExecutor<VeiculoCatalogo> {
 
     /**
      * RN08: Verifica se já existe veículo no catálogo com a placa informada.
@@ -47,4 +48,3 @@ public interface VeiculoCatalogoRepository extends JpaRepository<VeiculoCatalogo
 
     List<VeiculoCatalogo> findByStatusIn(Collection<StatusVeiculoCatalogo> statuses);
 }
-

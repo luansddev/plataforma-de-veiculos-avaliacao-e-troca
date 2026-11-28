@@ -1,10 +1,15 @@
 package br.edu.veiculos.controller;
 
 import br.edu.veiculos.app.Aplicacao;
+import br.edu.veiculos.config.DataSeeder;
 import br.edu.veiculos.dto.ModeloRequest;
 import br.edu.veiculos.enums.PerfilUsuario;
 import br.edu.veiculos.model.Marca;
 import br.edu.veiculos.model.Modelo;
+import br.edu.veiculos.repository.PecaRepository;
+import br.edu.veiculos.repository.TipoProblemaRepository;
+import br.edu.veiculos.repository.UsuarioRepository;
+import br.edu.veiculos.repository.VeiculoCatalogoRepository;
 import br.edu.veiculos.service.CadastrosBaseService;
 import br.edu.veiculos.service.JwtService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -22,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Year;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -46,6 +53,21 @@ class CatalogoControllerTest {
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+    private DataSeeder dataSeeder;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private VeiculoCatalogoRepository veiculoCatalogoRepository;
+
+    @Autowired
+    private TipoProblemaRepository tipoProblemaRepository;
+
+    @Autowired
+    private PecaRepository pecaRepository;
 
     private final int anoAtual = Year.now().getValue();
     private Modelo modeloPadrao;
@@ -161,5 +183,44 @@ class CatalogoControllerTest {
                         .content(payloadVeiculo("ABC1D23", "0")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erro.codigo").value("DADO_INVALIDO"));
+    }
+
+    @Test
+    @DisplayName("RF06, RF07 e DataSeeder: Executa seed idempotente e filtra/ordena o catálogo por múltiplos parâmetros")
+    void filtraEOrdenaCatalogoAposSeedIdempotente() throws Exception {
+        // Executa o seed duas vezes seguidas para provar idempotência
+        dataSeeder.executarSeed();
+        dataSeeder.executarSeed();
+
+        assertTrue(usuarioRepository.findByEmailIgnoreCase("gestor@veiculos.com").isPresent());
+        assertTrue(usuarioRepository.findByEmailIgnoreCase("usuario@veiculos.com").isPresent());
+        assertEquals(20, veiculoCatalogoRepository.count());
+        assertEquals(10, tipoProblemaRepository.count());
+        assertEquals(30, pecaRepository.count());
+
+        // Filtra por marca=Toyota e ordena por menor preço (ordem=preco_asc)
+        mockMvc.perform(get("/api/catalogo")
+                        .param("marca", "Toyota")
+                        .param("ordem", "preco_asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(4))
+                .andExpect(jsonPath("$.itens[0].modeloNome").value("Corolla"))
+                .andExpect(jsonPath("$.itens[0].preco").value(124900.00));
+
+        // Filtra combinando categoria=SUV, precoMin, precoMax, anoMin, kmMax, combustivel, cambio e busca textual q
+        mockMvc.perform(get("/api/catalogo")
+                        .param("categoria", "SUV")
+                        .param("precoMin", "110000")
+                        .param("precoMax", "140000")
+                        .param("anoMin", "2022")
+                        .param("anoMax", "2024")
+                        .param("kmMax", "40000")
+                        .param("combustivel", "Flex")
+                        .param("cambio", "Automático")
+                        .param("q", "Turbo")
+                        .param("ordem", "km_asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.itens[0].quilometragem").value(16000));
     }
 }
