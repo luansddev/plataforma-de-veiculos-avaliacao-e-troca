@@ -26,7 +26,9 @@ COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
 
+# Respeita a porta dinâmica do Render (PORT) e permite ativar o perfil prod via SPRING_PROFILES_ACTIVE=prod
 ENV PORT=8080 \
+    SPRING_PROFILES_ACTIVE=prod \
     APP_SEED_ENABLED=true
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar /app/app.jar"]

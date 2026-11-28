@@ -71,10 +71,29 @@ mvn test             # Maven instalado globalmente
 - **[`Dockerfile`](Dockerfile)**: Build multi-stage com Maven 3.9 + Eclipse Temurin Java 21 (build e runtime JRE enxuto com usuário não-root):
   ```bash
   docker build -t plataforma-veiculos .
-  docker run -p 8080:8080 -e APP_SEED_ENABLED=true plataforma-veiculos
+  docker run -p 8080:8080 -e SPRING_PROFILES_ACTIVE=default -e APP_SEED_ENABLED=true plataforma-veiculos
   ```
+- **[`src/main/resources/application-prod.properties`](src/main/resources/application-prod.properties)**: Perfil de produção (`SPRING_PROFILES_ACTIVE=prod`) configurado para PostgreSQL via `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` e porta dinâmica `PORT`.
+- **[`.env.example`](.env.example)**: Modelo completo de variáveis de ambiente para produção sem segredos hardcoded.
 - **[`src/main/resources/schema-postgresql.sql`](src/main/resources/schema-postgresql.sql)**: DDL PostgreSQL completo das 14 tabelas relacionais, incluindo `UNIQUE`, `CHECK`, `FOREIGN KEY ... ON DELETE RESTRICT` e índice composto `idx_veiculos_catalogo_status_modelo_preco` em `veiculos_catalogo(status, modelo_id, preco)`.
 - **[`curl.example`](curl.example)**: Roteiro completo de comandos `curl` comentados para a apresentação acadêmica (login JWT de Gestor e Usuário, filtros avançados do catálogo, garagem, problemas e Top 3 peças, avaliação + ajuste do gestor, sugestões e conclusão de proposta de troca, e dashboard do gestor).
+
+## Deploy no Render (PostgreSQL + API)
+
+1. **Criar o Banco PostgreSQL no Render**:
+   - No painel do Render, clique em **New +** -> **PostgreSQL**.
+   - Após a criação, copie os dados da seção **Connections** (`Host`, `Port`, `Database`, `Username` e `Password`).
+2. **Criar o Web Service (Docker) no Render**:
+   - Clique em **New +** -> **Web Service** e conecte este repositório GitHub.
+   - Defina **Root Directory** como `plataforma-veiculos` e **Runtime** como `Docker`.
+3. **Configurar as Variáveis de Ambiente (`Environment Variables`)** conforme o [`.env.example`](.env.example):
+   - `SPRING_PROFILES_ACTIVE` = `prod`
+   - `SPRING_DATASOURCE_URL` = `jdbc:postgresql://<HOST>:5432/<DATABASE>` *(atenção ao prefixo `jdbc:postgresql://`)*
+   - `SPRING_DATASOURCE_USERNAME` = `<USERNAME_DO_RENDER>`
+   - `SPRING_DATASOURCE_PASSWORD` = `<PASSWORD_DO_RENDER>`
+   - `JWT_SECRET` = `<chave_aleatoria_com_32_ou_mais_caracteres>`
+   - `FRONTEND_URL` = `https://<sua-url-do-render>.onrender.com`
+   - `APP_SEED_ENABLED` = `true` (cria automaticamente os usuários de demonstração, os 20 veículos do catálogo, peças e planos de manutenção de forma idempotente na primeira subida).
 
 ## Endpoints REST Implementados
 
