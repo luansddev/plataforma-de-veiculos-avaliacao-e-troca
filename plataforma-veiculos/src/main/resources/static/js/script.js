@@ -42,8 +42,12 @@ function criarCartao(v) {
   const caixa = link.querySelector(".veiculo-foto"), img = caixa.querySelector("img");
   img.alt = `${v.nome}, foto ilustrativa`;
   img.addEventListener("load", () => caixa.classList.remove("sem-foto"));
-  img.addEventListener("error", () => img.remove());
-  img.src = v.foto;
+  /* Capa: foto enviada pelo gestor, senão <modelo>/1.jpg, senão <modelo>.jpg */
+  let enviada = null;
+  try { const t = JSON.parse(localStorage.getItem("autovibe.fotos") || "{}"); enviada = t[v.id] && t[v.id][0]; } catch (e) { /* sem fotos enviadas */ }
+  const candidatas = enviada ? [enviada] : [v.foto.replace(".jpg", "/1.jpg"), v.foto];
+  img.addEventListener("error", () => { candidatas.shift(); if (candidatas.length) img.src = candidatas[0]; else img.remove(); });
+  img.src = candidatas[0];
   return link;
 }
 

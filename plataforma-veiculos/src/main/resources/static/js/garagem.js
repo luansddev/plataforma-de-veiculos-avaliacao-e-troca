@@ -6,10 +6,6 @@ function alertasDoVeiculo(v) {
   const itens = PLANO_MANUTENCAO.map((i) => statusRevisao(i, ex.revisoes.ultimos[i.id], v.km));
   if (itens.some((s) => s.ordem === "atrasada")) out.push(["perigo", "Revisão atrasada"]);
   else if (itens.some((s) => s.ordem === "proxima")) out.push(["aviso", "Revisão próxima"]);
-  if (v.ultimaCalibragem) {
-    const d = diasDesde(v.ultimaCalibragem);
-    if (d >= parametros().calibragemDias) out.push(["aviso", `Calibrar: ${d} dias`]);
-  }
   return out.length ? out : (v.alertas || []);
 }
 let filtro = "todos";
@@ -33,6 +29,7 @@ function desenhar() {
       <div class="g-corpo"><span class="g-nome"></span><span class="g-meta"></span><span class="g-placa"></span>
       <div class="g-alertas">${alertasDoVeiculo(v).map(([t, x]) => BADGE(t, x)).join("")}</div>
       <div class="g-acoes"><a class="btn btn-sm btn-primario" href="../usuario/veiculo.html?id=${v.id}">Ver detalhes</a>${trocado ? "" : `<a class="btn btn-sm btn-contorno" href="../usuario/editar-veiculo.html?id=${v.id}">Editar</a>`}</div></div>`;
+    anexarFotoGaragem(c.querySelector(".g-foto"), v);
     c.querySelector(".g-nome").textContent = `${v.marca} ${v.modelo}`;
     c.querySelector(".g-meta").textContent = `${v.anoModelo} · ${km(v.km)} · ${v.combustivel} · ${v.cambio}`;
     c.querySelector(".g-placa").innerHTML = PLACA_HTML(v.placa);

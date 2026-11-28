@@ -24,7 +24,7 @@ function preencher(v) {
   el("r-modelo").textContent = v.modelo;
   el("r-meta").textContent = `${v.anoModelo} · ${km(v.km)} · ${v.combustivel} · ${v.cambio}`;
   el("r-preco").innerHTML = odometro(v.preco, "odo-md");
-  anexarFoto(document.querySelector(".foto"), v);
+  montarCarrossel(document.getElementById("foto-principal"), document.getElementById("miniaturas"), v);
 
   el("f-marca").textContent = v.marca;
   el("f-modelo").textContent = v.modelo;

@@ -10,6 +10,8 @@ pend.slice(0, 4).forEach((p) => {
   tr.children[0].firstChild.textContent = p.usuario;
   tr.children[1].textContent = a ? `${a.descricao.split(" · ")[0]} · ${brl(valorFinal(a))}` : "";
   tr.children[2].textContent = c ? `${c.modelo} · ${brl(c.preco)}` : "";
+  if (a) comMiniFoto(tr.children[1], "gar", a.veiculoId, a.descricao.split(" · ")[0]);
+  if (c) comMiniFoto(tr.children[2], "cat", c.id, `${c.marca} ${c.modelo}`);
   tb.appendChild(tr);
 });
 const res = lerArmazenado(CHAVE_RESERVAS, {});

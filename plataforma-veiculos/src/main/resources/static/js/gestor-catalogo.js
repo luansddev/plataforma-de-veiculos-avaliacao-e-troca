@@ -5,6 +5,7 @@ const erroEm = (id, msg) => { const c = document.querySelector(`[data-campo="${i
 const opc = (s, l, vazio) => { s.innerHTML = (vazio ? `<option value="">${vazio}</option>` : "") + l.map((x) => `<option>${x}</option>`).join(""); };
 opc(el("c-marca"), Object.keys(MODELOS_POR_MARCA).sort(), "Selecione"); opc(el("c-comb"), COMBUSTIVEIS); opc(el("c-cambio"), CAMBIOS);
 el("c-marca").addEventListener("change", () => opc(el("c-modelo"), MODELOS_POR_MARCA[el("c-marca").value] || [], "Selecione"));
+const envioFotos = montarEnvioFotos(el("fotos-envio"), []);
 function desenhar() {
   const q = el("busca").value.trim().toLowerCase(), st = el("f-status").value;
   const lista = CATALOGO.filter((c) => (!st || c.status === st) && `${c.marca} ${c.modelo}`.toLowerCase().includes(q));
@@ -14,7 +15,8 @@ function desenhar() {
   lista.forEach((c) => {
     const [t, x] = rotuloStatusCat[c.status], tr = document.createElement("tr");
     tr.innerHTML = `<td><b style="font-weight:600"></b><br><span class="sub-linha"></span></td><td>${c.cor}</td><td>${km(c.km)}</td><td><b style="font-weight:600">${brl(c.preco)}</b></td><td>${BADGE(t, x)}</td><td class="acao"><button class="link-acao" type="button" data-ed>Editar</button> <button class="link-acao link-perigo" type="button" data-ex>Excluir</button></td>`;
-    tr.querySelector("b").textContent = `${c.marca} ${c.modelo}`; tr.querySelector("span").textContent = `${c.anoFabricacao}/${c.anoModelo} · ${c.combustivel} · ${c.cambio}`;
+    tr.querySelector("b").textContent = `${c.marca} ${c.modelo}`; tr.querySelector("span").textContent = `${c.anoFabricacao}/${c.anoModelo} · ${c.combustivel} · ${c.cambio}` + (fotosEnviadas(c.id).length ? ` · ${fotosEnviadas(c.id).length} foto(s)` : "");
+    comMiniFoto(tr.children[0], "cat", c.id, `${c.marca} ${c.modelo}`);
     tr.querySelector("[data-ed]").onclick = () => abrir(c); tr.querySelector("[data-ex]").onclick = () => excluir(c);
     tb.appendChild(tr);
   });
@@ -25,12 +27,13 @@ function abrir(c) {
   el("c-marca").value = c ? c.marca : ""; opc(el("c-modelo"), MODELOS_POR_MARCA[el("c-marca").value] || [], "Selecione"); el("c-modelo").value = c ? c.modelo : "";
   el("c-cor").value = c ? c.cor : ""; el("c-fab").value = c ? c.anoFabricacao : ""; el("c-ano").value = c ? c.anoModelo : ""; el("c-km").value = c ? c.km : "";
   el("c-comb").value = c ? c.combustivel : COMBUSTIVEIS[0]; el("c-cambio").value = c ? c.cambio : CAMBIOS[0]; el("c-preco").value = c ? c.preco : ""; el("c-status").value = c ? c.status : "DISPONIVEL";
+  envioFotos.definir(c ? fotosEnviadas(c.id) : []);
   dlg.showModal();
 }
 function excluir(c) {
   if (propostas().some((p) => p.carroId === c.id && p.status === "PENDENTE")) { alert("Este veículo tem propostas pendentes. Recuse ou conclua as propostas antes de excluir."); return; }
   if (!confirm(`Excluir ${c.marca} ${c.modelo} do catálogo?`)) return;
-  CATALOGO.splice(CATALOGO.indexOf(c), 1); gravarCatalogo(); desenhar();
+  CATALOGO.splice(CATALOGO.indexOf(c), 1); gravarCatalogo(); gravarFotosEnviadas(c.id, []); desenhar();
 }
 el("novo").onclick = () => abrir(null); el("cancelar").onclick = () => dlg.close();
 el("form-dialogo").addEventListener("submit", (e) => {
@@ -47,7 +50,9 @@ el("form-dialogo").addEventListener("submit", (e) => {
   if (editando) Object.assign(editando, v); else CATALOGO.push({ id: Math.max(0, ...CATALOGO.map((c) => c.id)) + 1, ...v });
   const alvo = editando || CATALOGO[CATALOGO.length - 1];
   if (v.status !== "RESERVADO") { const r = lerArmazenado(CHAVE_RESERVAS, {}); if (r[alvo.id]) { delete r[alvo.id]; gravarArmazenado(CHAVE_RESERVAS, r); } }
-  gravarCatalogo(); dlg.close(); desenhar();
+  gravarCatalogo();
+  if (!gravarFotosEnviadas(alvo.id, envioFotos.obter())) { envioFotos.erro("O navegador não tem espaço para guardar tantas fotos. Remova algumas e salve de novo."); return; }
+  dlg.close(); desenhar();
 });
 el("busca").addEventListener("input", desenhar); el("f-status").addEventListener("change", desenhar);
 desenhar();

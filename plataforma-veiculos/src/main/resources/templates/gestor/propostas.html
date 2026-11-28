@@ -17,7 +17,7 @@
   <main>
     <div class="abas" role="tablist" id="abas-principal"><button class="aba" role="tab" data-aba="propostas" aria-selected="true">Propostas</button><button class="aba" role="tab" data-aba="avaliacoes" aria-selected="false">Avaliações</button></div>
     <div id="painel-propostas">
-      <div class="filtros-linha"><div class="campo"><div class="controle"><select id="f-situacao" aria-label="Situação"><option value="PENDENTE">Pendentes</option><option value="">Todas</option><option value="ACEITA">Aceitas</option><option value="RECUSADA">Recusadas</option><option value="OUTRAS">Canceladas e expiradas</option></select></div></div><span class="nota-pagina" id="contagem"></span></div>
+      <div class="filtros-linha"><div class="campo"><div class="controle"><select id="f-situacao" aria-label="Situação"><option value="PENDENTE">Pendentes</option><option value="">Todas</option><option value="ACEITA">Aceitas</option><option value="RECUSADA">Recusadas</option><option value="CANCELADA">Canceladas</option><option value="EXPIRADA">Reservas expiradas</option></select></div></div><span class="nota-pagina" id="contagem"></span></div>
       <section class="card tabela-card"><table><thead><tr><th>Usuário</th><th>Veículo avaliado</th><th>Veículo desejado</th><th>Diferença</th><th>Situação</th><th>Enviada</th><th></th></tr></thead><tbody id="tabela"></tbody></table><div class="vazio-tab" id="vazio" hidden>Nenhuma proposta nesta lista.</div></section>
     </div>
     <div id="painel-avaliacoes" hidden>
@@ -29,6 +29,7 @@
     <div class="alerta-sucesso toast" id="toast" hidden></div>
   </main>
   <script src="../../static/js/dados.js"></script>
+  <script src="../../static/js/fotos-ui.js"></script>
   <script src="../../static/js/regras.js"></script>
   <script src="../../static/js/layout.js"></script>
   <script src="../../static/js/gestor-propostas.js"></script>

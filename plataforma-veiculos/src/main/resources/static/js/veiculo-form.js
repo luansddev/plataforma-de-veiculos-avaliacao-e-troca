@@ -14,10 +14,11 @@ if (editar) {
   f("modelo").value = veic.modelo;
   f("anoModelo").value = veic.anoModelo; f("placa").value = veic.placa; f("cor").value = veic.cor;
   f("km").value = veic.km; f("combustivel").value = veic.combustivel; f("cambio").value = veic.cambio;
-  f("ultimaCalibragem").value = veic.ultimaCalibragem || "";
   el("sub-edicao").textContent = `${veic.marca} ${veic.modelo} · ${veic.placa}`;
   el("mig-veiculo").textContent = `${veic.marca} ${veic.modelo}`; el("mig-veiculo").href = `../usuario/veiculo.html?id=${veic.id}`;
 }
+const envioFotos = montarEnvioFotos(el("fotos-envio"), []);
+if (editar) fotosDaGaragem(veic.id).then((l) => envioFotos.definir(l));
 const PLACA = /^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/;
 function erro(id, msg) {
   const c = document.querySelector(`[data-campo="${id}"]`);
@@ -38,9 +39,11 @@ function validar() {
   if (!f("cor").value.trim()) e.cor = "Informe a cor.";
   if (f("km").value === "") e.km = "Informe a quilometragem.";
   else if (Number(f("km").value) < 0) e.km = "A quilometragem não pode ser negativa.";
-  if (f("ultimaCalibragem").value && f("ultimaCalibragem").value > hojeISO()) e.ultimaCalibragem = "A data não pode ser futura.";
-  ["marca", "modelo", "anoModelo", "placa", "cor", "km", "ultimaCalibragem"].forEach((id) => erro(id, e[id]));
+  ["marca", "modelo", "anoModelo", "placa", "cor", "km"].forEach((id) => erro(id, e[id]));
   return Object.keys(e).length === 0;
+}
+function avisoFotos() {
+  const alerta = el("alerta"); alerta.textContent = "O navegador não tem espaço para guardar tantas fotos. Remova algumas e salve de novo."; alerta.classList.add("visivel");
 }
 el("form-veiculo").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -48,13 +51,15 @@ el("form-veiculo").addEventListener("submit", (ev) => {
   if (!validar()) { alerta.textContent = "Corrija os campos destacados para continuar."; alerta.classList.add("visivel"); return; }
   alerta.classList.remove("visivel");
   const lista = garagem();
-  const dados = { cor: f("cor").value.trim(), km: Number(f("km").value), combustivel: f("combustivel").value, cambio: f("cambio").value, ultimaCalibragem: f("ultimaCalibragem").value };
+  const dados = { cor: f("cor").value.trim(), km: Number(f("km").value), combustivel: f("combustivel").value, cambio: f("cambio").value };
   if (editar) {
+    if (!gravarFotosEnviadas(veic.id, envioFotos.obter(), CHAVE_FOTOS_GARAGEM)) return avisoFotos();
     Object.assign(lista.find((v) => v.id === veic.id), dados);
     salvarGaragem(lista); location.href = `../usuario/veiculo.html?id=${veic.id}`;
   } else {
     if (lista.filter((v) => v.status === "ATIVO").length >= parametros().maxVeiculos) { alerta.textContent = "Você já tem 10 veículos ativos, que é o limite."; alerta.classList.add("visivel"); return; }
     const id = Math.max(0, ...lista.map((v) => v.id)) + 1;
+    if (!gravarFotosEnviadas(id, envioFotos.obter(), CHAVE_FOTOS_GARAGEM)) return avisoFotos();
     lista.push({ id, marca: f("marca").value, modelo: f("modelo").value, anoModelo: Number(f("anoModelo").value), placa: f("placa").value.trim().toUpperCase(), status: "ATIVO", alertas: [], ...dados });
     salvarGaragem(lista); location.href = `../usuario/veiculo.html?id=${id}`;
   }
@@ -62,6 +67,7 @@ el("form-veiculo").addEventListener("submit", (ev) => {
 const botaoExcluir = el("excluir");
 if (botaoExcluir) botaoExcluir.addEventListener("click", () => {
   if (!confirm(`Excluir ${veic.marca} ${veic.modelo} (${veic.placa})? Esta ação não pode ser desfeita.`)) return;
+  gravarFotosEnviadas(veic.id, [], CHAVE_FOTOS_GARAGEM);
   const lista = garagem().filter((v) => v.id !== veic.id);
   salvarGaragem(lista.length ? lista : []); location.href = "../usuario/garagem.html";
 });
