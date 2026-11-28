@@ -1,5 +1,5 @@
 /* AutoVibe | Login e cadastro integrados com a API REST (JWT).
-   POST /auth/login e POST /auth/register em https://autovibe-api.onrender.com/api */
+   POST /auth/login e POST /auth/register em https://autovibe-veiculos.onrender.com/api */
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

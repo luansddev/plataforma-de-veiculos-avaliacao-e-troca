@@ -1,10 +1,10 @@
 /* AutoVibe | Cliente HTTP Central (AutoVibeAPI), utilitários compartilhados e estado.
-   Conectado à API em produção: https://autovibe-api.onrender.com/api */
+   Usa /api automaticamente quando na mesma origem do servidor e https://autovibe-veiculos.onrender.com/api como fallback */
 
 (function (global) {
   if (global.AutoVibeAPI) return;
 
-  const PROD_API_URL = "https://autovibe-api.onrender.com/api";
+  const PROD_API_URL = "https://autovibe-veiculos.onrender.com/api";
   const CHAVE_TOKEN = "autovibe.token";
   const CHAVE_USUARIO_SESSAO = "autovibe.usuario";
 
@@ -14,6 +14,14 @@
       const custom = localStorage.getItem("autovibe.apiUrl");
       if (custom && custom.trim()) return custom.trim().replace(/\/+$/, "");
     } catch (e) { /* ignora */ }
+    if (global.location && /^https?:$/i.test(global.location.protocol)) {
+      const host = global.location.hostname || "";
+      const port = global.location.port || "";
+      const portasDevEstatico = ["5500", "5501", "5173", "3000", "4200"];
+      if (host.endsWith(".onrender.com") || (!portasDevEstatico.includes(port) && (port === "8080" || port === ""))) {
+        return "/api";
+      }
+    }
     return PROD_API_URL;
   }
 

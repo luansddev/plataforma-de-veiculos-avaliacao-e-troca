@@ -1,6 +1,7 @@
 # =============================================================================
 # Roteiro Completo de Apresentação — Plataforma de Veículos (Back-end REST API)
-# Pré-requisito: API em execução em http://localhost:8080 com app.seed.enabled=true
+# Produção: https://autovibe-veiculos.onrender.com/api
+# Local:    http://localhost:8080/api (com app.seed.enabled=true)
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -105,7 +106,7 @@ curl -s -X PATCH http://localhost:8080/api/avaliacoes/1/ajuste \
   -H "Authorization: Bearer $TOKEN_GESTOR" \
   -H "Content-Type: application/json" \
   -d '{
-    "novoValorFinal": 120000.00,
+    "valorFinal": 120000.00,
     "justificativa": "Veículo único dono com histórico completo de revisões na concessionária"
   }'
 

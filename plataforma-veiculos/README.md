@@ -92,8 +92,9 @@ mvn test             # Maven instalado globalmente
    - `SPRING_DATASOURCE_USERNAME` = `<USERNAME_DO_RENDER>`
    - `SPRING_DATASOURCE_PASSWORD` = `<PASSWORD_DO_RENDER>`
    - `JWT_SECRET` = `<chave_aleatoria_com_32_ou_mais_caracteres>`
-   - `FRONTEND_URL` = `https://<sua-url-do-render>.onrender.com`
+   - `FRONTEND_URL` = `https://autovibe-veiculos.onrender.com`
    - `APP_SEED_ENABLED` = `true` (cria automaticamente os usuários de demonstração, os 20 veículos do catálogo, peças e planos de manutenção de forma idempotente na primeira subida).
+   - **URL de Produção**: `https://autovibe-veiculos.onrender.com` (API base: `https://autovibe-veiculos.onrender.com/api`)
 
 ## Endpoints REST Implementados
 

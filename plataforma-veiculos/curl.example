@@ -1,6 +1,7 @@
 # =============================================================================
 # Roteiro Completo de Apresentação — Plataforma de Veículos (Back-end REST API)
-# Pré-requisito: API em execução em http://localhost:8080 com app.seed.enabled=true
+# Produção: https://autovibe-veiculos.onrender.com/api
+# Local:    http://localhost:8080/api (com app.seed.enabled=true)
 # =============================================================================
 
 # -----------------------------------------------------------------------------
