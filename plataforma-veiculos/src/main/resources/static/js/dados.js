@@ -1,5 +1,244 @@
-/* AutoVibe | Dados de exemplo e utilitários compartilhados.
-   Quando houver back-end, estas listas passam a vir da API. */
+/* AutoVibe | Cliente HTTP Central (AutoVibeAPI), utilitários compartilhados e estado.
+   Conectado à API em produção: https://autovibe-api.onrender.com/api */
+
+(function (global) {
+  if (global.AutoVibeAPI) return;
+
+  const PROD_API_URL = "https://autovibe-api.onrender.com/api";
+  const CHAVE_TOKEN = "autovibe.token";
+  const CHAVE_USUARIO_SESSAO = "autovibe.usuario";
+
+  function resolverBaseUrl() {
+    if (global.VITE_API_URL) return String(global.VITE_API_URL).replace(/\/+$/, "");
+    try {
+      const custom = localStorage.getItem("autovibe.apiUrl");
+      if (custom && custom.trim()) return custom.trim().replace(/\/+$/, "");
+    } catch (e) { /* ignora */ }
+    return PROD_API_URL;
+  }
+
+  function obterToken() {
+    try {
+      return localStorage.getItem(CHAVE_TOKEN) || sessionStorage.getItem(CHAVE_TOKEN) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function obterUsuarioSessao() {
+    try {
+      const raw = localStorage.getItem(CHAVE_USUARIO_SESSAO) || sessionStorage.getItem(CHAVE_USUARIO_SESSAO);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function salvarSessao(token, usuario) {
+    try {
+      if (token) {
+        localStorage.setItem(CHAVE_TOKEN, token);
+        sessionStorage.setItem(CHAVE_TOKEN, token);
+      }
+      if (usuario) {
+        const serializado = JSON.stringify(usuario);
+        localStorage.setItem(CHAVE_USUARIO_SESSAO, serializado);
+        sessionStorage.setItem(CHAVE_USUARIO_SESSAO, serializado);
+      }
+    } catch (e) { /* ignora */ }
+  }
+
+  function limparSessao() {
+    try {
+      localStorage.removeItem(CHAVE_TOKEN);
+      localStorage.removeItem(CHAVE_USUARIO_SESSAO);
+      sessionStorage.removeItem(CHAVE_TOKEN);
+      sessionStorage.removeItem(CHAVE_USUARIO_SESSAO);
+    } catch (e) { /* ignora */ }
+  }
+
+  function redirecionarParaLogin() {
+    const path = window.location.pathname || "";
+    if (/\/login\.html$/i.test(path)) return;
+    window.location.href = "../publico/login.html";
+  }
+
+  function construirUrl(endpoint, params) {
+    const base = resolverBaseUrl();
+    const caminho = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+    const urlCompleta = endpoint.startsWith("http") ? endpoint : `${base}${caminho}`;
+
+    if (!params || typeof params !== "object") return urlCompleta;
+
+    const searchParams = new URLSearchParams();
+    Object.entries(params).forEach(([chave, valor]) => {
+      if (valor !== undefined && valor !== null && String(valor).trim() !== "") {
+        searchParams.set(chave, String(valor).trim());
+      }
+    });
+    const qs = searchParams.toString();
+    return qs ? `${urlCompleta}${urlCompleta.includes("?") ? "&" : "?"}${qs}` : urlCompleta;
+  }
+
+  function extrairErroApi(status, payload, statusText) {
+    const apiErro = payload && payload.erro ? payload.erro : null;
+    const codigo = (apiErro && apiErro.codigo) || (payload && payload.codigo) || `HTTP_${status}`;
+    const detalhes = (apiErro && Array.isArray(apiErro.detalhes)) ? apiErro.detalhes : [];
+    let mensagem = (apiErro && apiErro.mensagem)
+      || (payload && (payload.mensagem || payload.message))
+      || (status === 401 ? "Sessão expirada ou credenciais inválidas." : null)
+      || (status === 403 ? "Acesso negado: seu perfil não possui permissão para esta operação." : null)
+      || (status === 404 ? "Recurso não encontrado." : null)
+      || `Não foi possível concluir a requisição (${statusText || status}).`;
+
+    if (detalhes.length > 0) {
+      const primeiro = detalhes[0];
+      if (primeiro && primeiro.mensagem && !mensagem.includes(primeiro.mensagem)) {
+        mensagem = `${mensagem} (${primeiro.mensagem})`;
+      }
+    }
+
+    const erro = new Error(mensagem);
+    erro.status = status;
+    erro.codigo = codigo;
+    erro.detalhes = detalhes;
+    erro.payload = payload;
+    return erro;
+  }
+
+  async function request(endpoint, opcoes = {}) {
+    const {
+      method = "GET",
+      params = null,
+      body = undefined,
+      headers = {},
+      auth = true,
+      redirectOn401 = true,
+      timeoutMs = 25000
+    } = opcoes;
+
+    const url = construirUrl(endpoint, params);
+    const reqHeaders = new Headers(headers);
+
+    if (!reqHeaders.has("Accept")) {
+      reqHeaders.set("Accept", "application/json");
+    }
+
+    if (auth) {
+      const token = obterToken();
+      if (token && !reqHeaders.has("Authorization")) {
+        reqHeaders.set("Authorization", `Bearer ${token}`);
+      }
+    }
+
+    let reqBody = body;
+    if (body !== undefined && body !== null && !(body instanceof FormData)) {
+      if (!reqHeaders.has("Content-Type")) {
+        reqHeaders.set("Content-Type", "application/json");
+      }
+      reqBody = typeof body === "string" ? body : JSON.stringify(body);
+    }
+
+    const fetchOptions = {
+      method,
+      headers: reqHeaders,
+      body: method === "GET" || method === "HEAD" ? undefined : reqBody
+    };
+
+    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" && timeoutMs > 0) {
+      fetchOptions.signal = AbortSignal.timeout(timeoutMs);
+    }
+
+    let response;
+    try {
+      response = await fetch(url, fetchOptions);
+    } catch (networkErr) {
+      const msg = networkErr && networkErr.name === "TimeoutError"
+        ? "O servidor demorou para responder. Verifique sua conexão e tente novamente."
+        : "Não foi possível conectar ao servidor da API. Verifique sua conexão.";
+      const erroRede = new Error(msg, { cause: networkErr });
+      erroRede.status = 0;
+      erroRede.codigo = "ERRO_REDE";
+      erroRede.detalhes = [];
+      throw erroRede;
+    }
+
+    if (response.status === 204) {
+      return null;
+    }
+
+    let payload = null;
+    const contentType = response.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+      try {
+        payload = await response.json();
+      } catch (e) {
+        payload = null;
+      }
+    } else {
+      try {
+        const text = await response.text();
+        payload = text ? { mensagem: text } : null;
+      } catch (e) {
+        payload = null;
+      }
+    }
+
+    if (!response.ok) {
+      const ignoraLogout401 = /\/(auth\/login|me\/senha)$/i.test(endpoint);
+      if (response.status === 401 && !ignoraLogout401) {
+        limparSessao();
+        if (redirectOn401) {
+          redirecionarParaLogin();
+        }
+      }
+      throw extrairErroApi(response.status, payload, response.statusText);
+    }
+
+    return payload;
+  }
+
+  function normalizarVeiculoCatalogo(v) {
+    if (!v) return null;
+    return {
+      id: v.id,
+      modeloId: v.modeloId,
+      marcaId: v.marcaId,
+      marca: v.marcaNome || v.marca || "",
+      modelo: v.modeloNome || v.modelo || "",
+      categoria: v.categoria || "",
+      anoFabricacao: v.anoFabricacao,
+      anoModelo: v.anoModelo,
+      cor: v.cor || "",
+      km: v.quilometragem !== undefined && v.quilometragem !== null ? Number(v.quilometragem) : Number(v.km || 0),
+      quilometragem: v.quilometragem !== undefined && v.quilometragem !== null ? Number(v.quilometragem) : Number(v.km || 0),
+      combustivel: v.combustivel || "",
+      cambio: v.cambio || "",
+      preco: Number(v.preco || 0),
+      descricao: v.descricao || "",
+      fotoUrl: v.fotoUrl || null,
+      placa: v.placa || "",
+      status: v.status || "DISPONIVEL",
+      reservadoAte: v.reservadoAte || null
+    };
+  }
+
+  global.AutoVibeAPI = {
+    get baseUrl() { return resolverBaseUrl(); },
+    obterToken,
+    obterUsuarioSessao,
+    salvarSessao,
+    limparSessao,
+    redirecionarParaLogin,
+    normalizarVeiculoCatalogo,
+    request,
+    get: (endpoint, params, opcoes = {}) => request(endpoint, { ...opcoes, method: "GET", params }),
+    post: (endpoint, body, opcoes = {}) => request(endpoint, { ...opcoes, method: "POST", body }),
+    put: (endpoint, body, opcoes = {}) => request(endpoint, { ...opcoes, method: "PUT", body }),
+    patch: (endpoint, body, opcoes = {}) => request(endpoint, { ...opcoes, method: "PATCH", body }),
+    delete: (endpoint, opcoes = {}) => request(endpoint, { ...opcoes, method: "DELETE" })
+  };
+})(window);
 
 const CATALOGO = [
   { id: 1, marca: "Toyota",    modelo: "Corolla XEi 2.0",    cor: "Preto",    anoFabricacao: 2019, anoModelo: 2020, km: 62000, combustivel: "Flex", cambio: "Automático", preco: 98500, status: "RESERVADO" },
@@ -20,22 +259,22 @@ const MODELOS_POR_MARCA = {
   Toyota: ["Corolla XEi 2.0"],
   Volkswagen: ["Polo 1.0 TSI", "Gol 1.0"]
 };
-const COMBUSTIVEIS = ["Flex", "Gasolina", "Diesel", "Etanol"];
-const CAMBIOS = ["Manual", "Automático"];
+const COMBUSTIVEIS = ["Flex", "Gasolina", "Diesel", "Híbrido", "Etanol"];
+const CAMBIOS = ["Manual", "Automático", "CVT"];
 
 /* ---------- Formatação ---------- */
 const brl = (v) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 }).replace(/ /g, " ");
+  Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 }).replace(/\u00a0/g, " ");
 const brlCent = (v) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2 }).replace(/ /g, " ");
-const km = (v) => `${Number(v).toLocaleString("pt-BR")} km`;
-const dataBR = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+  Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2 }).replace(/\u00a0/g, " ");
+const km = (v) => `${Number(v || 0).toLocaleString("pt-BR")} km`;
+const dataBR = (iso) => (iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : "");
 const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const diasDesde = (iso) => Math.floor((new Date(hojeISO()) - new Date(iso)) / 86400000);
 const el = (id) => document.getElementById(id);
 const parametro = (nome) => new URLSearchParams(window.location.search).get(nome);
 
-/* ---------- Garagem do usuário (guardada no navegador, apenas para demonstração) ---------- */
+/* ---------- Garagem do usuário ---------- */
 const CHAVE_GARAGEM = "autovibe.garagem";
 const GARAGEM_PADRAO = [
   { id: 1, marca: "Volkswagen", modelo: "Polo 1.0 TSI", anoModelo: 2020, cor: "Prata", km: 90000, combustivel: "Flex", cambio: "Manual", placa: "ABC1D23", status: "ATIVO", alertas: [["aviso", "Revisão próxima"]] },
@@ -129,25 +368,44 @@ function gravarArmazenado(chave, valor) { try { localStorage.setItem(chave, JSON
 function montarSeletorVeiculo(aoTrocar) {
   const sel = el("seletor-veiculo");
   const ativos = garagem().filter((v) => v.status === "ATIVO");
-  const atual = Number(parametro("id")) || ativos[0].id;
+  const atual = Number(parametro("id")) || (ativos[0] && ativos[0].id);
   sel.innerHTML = ativos.map((v) => `<option value="${v.id}" ${v.id === atual ? "selected" : ""}>${v.marca} ${v.modelo} · ${v.placa}</option>`).join("");
   sel.addEventListener("change", () => aoTrocar(Number(sel.value)));
   return atual;
 }
 
-
 /* ---------- Identidade v2: fotos, hodômetro e placa ---------- */
 const FOTOS = { 1: "toyota-corolla", 2: "chevrolet-onix", 3: "hyundai-hb20", 4: "fiat-argo", 5: "jeep-renegade", 6: "renault-kwid" };
-/* ---------- Fotos do anúncio ----------
-   Ordem de busca: 1) fotos enviadas pelo gestor (localStorage "autovibe.fotos");
-   2) arquivos em static/img/veiculos/<nome>/1.jpg, 2.jpg ... (até MAX_FOTOS);
-   3) sem fotos reais, o carrossel mostra vistas ilustradas. */
+const PASTAS_CONHECIDAS = [
+  "toyota-corolla", "chevrolet-onix", "hyundai-hb20", "fiat-argo",
+  "fiat-uno", "honda-fit", "jeep-renegade", "renault-kwid",
+  "volkswagen-gol", "volkswagen-polo"
+];
+
+function resolverPastaFoto(v) {
+  if (!v) return null;
+  const texto = `${v.marca || ""} ${v.modelo || ""}`.toLowerCase();
+  if (texto.includes("corolla")) return "toyota-corolla";
+  if (texto.includes("onix")) return "chevrolet-onix";
+  if (texto.includes("hb20")) return "hyundai-hb20";
+  if (texto.includes("polo")) return "volkswagen-polo";
+  if (texto.includes("gol")) return "volkswagen-gol";
+  if (texto.includes("argo")) return "fiat-argo";
+  if (texto.includes("uno")) return "fiat-uno";
+  if (texto.includes("fit")) return "honda-fit";
+  if (texto.includes("renegade")) return "jeep-renegade";
+  if (texto.includes("kwid")) return "renault-kwid";
+  const slug = `${v.marca || ""}-${(v.modelo || "").split(" ")[0]}`.toLowerCase().replace(/[^a-z0-9-]/g, "");
+  if (PASTAS_CONHECIDAS.includes(slug)) return slug;
+  return FOTOS[v.id] || null;
+}
+
 const CHAVE_FOTOS = "autovibe.fotos";
 const MAX_FOTOS = 8;
 const PASTA_FOTOS = "../../static/img/veiculos/";
 const CHAVE_FOTOS_GARAGEM = "autovibe.fotosGaragem";
 const fotosEnviadas = (id, chave = CHAVE_FOTOS) => { const t = lerArmazenado(chave, {}); return Array.isArray(t[id]) ? t[id] : []; };
-/* Retorna false se o navegador recusar gravar (cota cheia). */
+
 function gravarFotosEnviadas(id, lista, chave = CHAVE_FOTOS) {
   try {
     const t = lerArmazenado(chave, {});
@@ -161,17 +419,23 @@ const testarImagem = (src) => new Promise((ok) => {
   i.onload = () => ok(src); i.onerror = () => ok(null); i.src = src;
 });
 const _cacheFotos = {};
-/* Promise com a lista de endereços de fotos reais do veículo (pode ser vazia). */
+
 function fotosDoVeiculo(v) {
+  if (!v) return Promise.resolve([]);
   const env = fotosEnviadas(v.id);
   if (env.length) return Promise.resolve(env);
-  return fotosDaPasta(FOTOS[v.id]);
+  if (v.fotoUrl) {
+    return testarImagem(v.fotoUrl).then((ok) => {
+      if (ok) return [ok];
+      return fotosDaPasta(resolverPastaFoto(v));
+    });
+  }
+  return fotosDaPasta(resolverPastaFoto(v));
 }
-/* Fotos em static/img/veiculos/<nome>/1.jpg, 2.jpg ... */
+
 function fotosDaPasta(nome) {
   if (!nome) return Promise.resolve([]);
   if (!_cacheFotos[nome]) {
-    /* testa 1.jpg, 2.jpg... em sequência e para na primeira ausente (evita requisições à toa) */
     _cacheFotos[nome] = (async () => {
       const achadas = [];
       for (let n = 1; n <= MAX_FOTOS; n++) {
@@ -185,9 +449,8 @@ function fotosDaPasta(nome) {
   }
   return _cacheFotos[nome];
 }
-/* Garagem do usuário: veículos de exemplo com fotos na pasta */
+
 const FOTOS_GARAGEM = { 1: "volkswagen-polo", 2: "fiat-uno", 3: "honda-fit" };
-/* Fotos de um veículo da garagem: as enviadas no cadastro; senão as da pasta (exemplos). */
 function fotosDaGaragem(id) {
   const env = fotosEnviadas(id, CHAVE_FOTOS_GARAGEM);
   return env.length ? Promise.resolve(env) : fotosDaPasta(FOTOS_GARAGEM[id]);
@@ -202,7 +465,6 @@ function anexarFotoGaragem(caixa, v) {
     caixa.prepend(img);
   });
 }
-/* Capa do card: primeira foto disponível; sem foto, a ilustração continua. */
 function anexarFoto(caixa, v) {
   caixa.classList.add("sem-foto");
   fotosDoVeiculo(v).then((lista) => {
@@ -222,14 +484,14 @@ function anexarFoto(caixa, v) {
   });
 }
 const odometro = (n, tamanho = "") =>
-  `<span class="odo ${tamanho}" role="text" aria-label="${brl(n)}"><small aria-hidden="true">R$</small>${Math.round(n).toLocaleString("pt-BR").split("").map((c) => (c === "." ? '<b aria-hidden="true">.</b>' : `<i aria-hidden="true">${c}</i>`)).join("")}</span>`;
+  `<span class="odo ${tamanho}" role="text" aria-label="${brl(n)}"><small aria-hidden="true">R$</small>${Math.round(Number(n || 0)).toLocaleString("pt-BR").split("").map((c) => (c === "." ? '<b aria-hidden="true">.</b>' : `<i aria-hidden="true">${c}</i>`)).join("")}</span>`;
 const PLACA_HTML = (p) => `<span class="placa" aria-label="Placa ${p}"><small aria-hidden="true">BRASIL</small><b>${p}</b></span>`;
 
 /* ---------- Parâmetros, persistência de demonstração e reservas ---------- */
 const CHAVE_PARAMETROS = "autovibe.parametros", CHAVE_CATALOGO = "autovibe.catalogo", CHAVE_MARCAS = "autovibe.marcas", CHAVE_RESERVAS = "autovibe.reservas";
 const PARAMETROS_PADRAO = {
   fatores: { EXCELENTE: 1, BOM: 0.95, REGULAR: 0.88, RUIM: 0.78 },
-  limites: { EXCELENTE: 14, BOM: 10, REGULAR: 6 },   /* pontos mínimos de 15 para cada classe */
+  limites: { EXCELENTE: 14, BOM: 10, REGULAR: 6 },
   kmAno: 12000, perdaPorMilKm: 0.5, validadeDias: 7, reservaHoras: 72, maxPropostas: 3,
   faixaMin: 60, faixaMax: 150, ajusteMax: 10, maxVeiculos: 10,
   planoIntervalos: { oleo: 10000, ar: 15000, correia: 60000 }

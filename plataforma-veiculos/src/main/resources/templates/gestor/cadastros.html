@@ -15,16 +15,88 @@
 </head>
 <body data-area="gestor" data-ativo="cadastros" data-titulo="Cadastros-base">
   <main>
-    <div class="painel-topo"><p>Marcas e modelos usados no catálogo e nos cadastros dos usuários.</p><div class="cabecalho-acoes"></div></div>
-    <div class="cad-grade">
-      <section class="card card-pad"><h2 class="card-titulo">Marcas</h2>
-        <form class="inline-add" id="form-marca" novalidate><div class="campo" data-campo="marca"><div class="controle"><input id="nova-marca" type="text" placeholder="Nova marca" aria-label="Nova marca"></div><span class="msg-erro"></span></div><button class="btn btn-primario btn-pequeno" type="submit">Adicionar</button></form>
-        <ul class="lista-sel" id="marcas"></ul></section>
-      <section class="card card-pad"><h2 class="card-titulo" id="tit-modelos">Modelos</h2>
-        <form class="inline-add" id="form-modelo" novalidate><div class="campo" data-campo="modelo"><div class="controle"><input id="novo-modelo" type="text" placeholder="Novo modelo, ex.: Onix LT 1.0" aria-label="Novo modelo"></div><span class="msg-erro"></span></div><button class="btn btn-primario btn-pequeno" type="submit">Adicionar</button></form>
-        <ul class="lista-sel modelos" id="modelos"></ul></section>
-      <aside class="dica escura"><h3>Regras dos cadastros</h3><ul><li>Marca e modelo não podem repetir.</li><li>Um modelo em uso no catálogo ou na garagem de um usuário não pode ser excluído.</li><li>Combustíveis e câmbios são fixos no sistema.</li></ul></aside>
+    <div class="painel-topo"><p>Marcas, modelos, tipos de problema, peças de reposição e planos de manutenção preventiva.</p><span class="badge ok">API em tempo real</span></div>
+
+    <div class="abas" role="tablist" id="abas-cad">
+      <button class="aba" role="tab" data-aba="marcas-modelos" aria-selected="true">Marcas e modelos</button>
+      <button class="aba" role="tab" data-aba="problemas-pecas" aria-selected="false">Tipos de problema e peças</button>
+      <button class="aba" role="tab" data-aba="planos" aria-selected="false">Planos de manutenção</button>
     </div>
+
+    <!-- ABA 1: MARCAS E MODELOS -->
+    <div id="sec-marcas-modelos" class="cad-grade">
+      <section class="card card-pad"><h2 class="card-titulo">Marcas</h2>
+        <form class="inline-add" id="form-marca" novalidate>
+          <div class="campo" data-campo="marca"><div class="controle"><input id="nova-marca" type="text" placeholder="Nova marca" aria-label="Nova marca"></div><span class="msg-erro"></span></div>
+          <button class="btn btn-primario btn-pequeno" type="submit">Adicionar</button>
+        </form>
+        <ul class="lista-sel" id="marcas"></ul>
+      </section>
+
+      <section class="card card-pad"><h2 class="card-titulo" id="tit-modelos">Modelos</h2>
+        <form class="form-compacto" id="form-modelo" novalidate style="margin-bottom:14px">
+          <div class="form-grade">
+            <div class="campo" data-campo="modelo"><label for="novo-modelo">Nome do modelo</label><div class="controle"><input id="novo-modelo" type="text" placeholder="Ex.: Corolla"></div><span class="msg-erro"></span></div>
+            <div class="campo"><label for="mod-cat">Categoria</label><div class="controle"><select id="mod-cat"><option value="Sedã">Sedã</option><option value="Hatch">Hatch</option><option value="SUV">SUV</option><option value="Picape">Picape</option></select></div></div>
+            <div class="campo"><label for="mod-psi-d">PSI dianteiro</label><div class="controle"><input id="mod-psi-d" type="number" min="15" max="60" value="32"></div></div>
+            <div class="campo"><label for="mod-psi-t">PSI traseiro</label><div class="controle"><input id="mod-psi-t" type="number" min="15" max="60" value="30"></div></div>
+          </div>
+          <button class="btn btn-primario btn-pequeno" type="submit">Adicionar modelo</button>
+        </form>
+        <ul class="lista-sel modelos" id="modelos"></ul>
+      </section>
+
+      <aside class="dica escura"><h3>Regras (RN07)</h3><ul><li>Marca e modelo não podem repetir.</li><li>Registros vinculados a veículos não são removidos fisicamente: a ação de exclusão aplica <b>inativação lógica</b>.</li><li>Cada modelo define a pressão recomendada em PSI para o módulo de calibragem.</li></ul></aside>
+    </div>
+
+    <!-- ABA 2: TIPOS DE PROBLEMA E PEÇAS -->
+    <div id="sec-problemas-pecas" class="cad-grade" hidden>
+      <section class="card card-pad"><h2 class="card-titulo">Tipos de problema</h2>
+        <form class="form-compacto" id="form-tipo-problema" novalidate style="margin-bottom:14px">
+          <div class="campo" data-campo="tp-nome"><label for="tp-nome">Nome do problema</label><div class="controle"><input id="tp-nome" type="text" placeholder="Ex.: Pastilha de freio"></div><span class="msg-erro"></span></div>
+          <div class="campo" data-campo="tp-mao"><label for="tp-mao">Mão de obra estimada (R$)</label><div class="controle"><input id="tp-mao" type="number" min="0" step="10" placeholder="Ex.: 180"></div><span class="msg-erro"></span></div>
+          <button class="btn btn-primario btn-pequeno" type="submit">Adicionar tipo</button>
+        </form>
+        <ul class="lista-sel" id="lista-tipos-problema"></ul>
+      </section>
+
+      <section class="card card-pad"><h2 class="card-titulo" id="tit-pecas">Peças de reposição</h2>
+        <form class="form-compacto" id="form-peca" novalidate style="margin-bottom:14px">
+          <div class="form-grade">
+            <div class="campo" data-campo="pc-nome"><label for="pc-nome">Nome da peça</label><div class="controle"><input id="pc-nome" type="text" placeholder="Ex.: Jogo Pastilhas Cerâmica"></div><span class="msg-erro"></span></div>
+            <div class="campo" data-campo="pc-marca"><label for="pc-marca">Fabricante</label><div class="controle"><input id="pc-marca" type="text" placeholder="Ex.: Fras-le"></div><span class="msg-erro"></span></div>
+            <div class="campo" data-campo="pc-preco"><label for="pc-preco">Preço (R$)</label><div class="controle"><input id="pc-preco" type="number" min="1" step="1" placeholder="Ex.: 240"></div><span class="msg-erro"></span></div>
+            <div class="campo" data-campo="pc-vida"><label for="pc-vida">Vida útil (km)</label><div class="controle"><input id="pc-vida" type="number" min="1000" step="1000" placeholder="Ex.: 45000"></div><span class="msg-erro"></span></div>
+            <div class="campo"><label for="pc-nota">Qualidade (1 a 5)</label><div class="controle"><select id="pc-nota"><option value="5" selected>5 (Excelente)</option><option value="4">4 (Boa)</option><option value="3">3 (Regular)</option><option value="2">2</option><option value="1">1</option></select></div></div>
+            <div class="campo"><label for="pc-modelo">Compatibilidade</label><div class="controle"><select id="pc-modelo"><option value="">Universal (todos os modelos)</option></select></div></div>
+          </div>
+          <button class="btn btn-primario btn-pequeno" type="submit">Adicionar peça</button>
+        </form>
+        <ul class="lista-sel modelos" id="lista-pecas"></ul>
+      </section>
+
+      <aside class="dica escura"><h3>Motor de peças (RN11 e RN12)</h3><ul><li>Apenas peças ativas com nota de qualidade ≥ 3 entram nas sugestões.</li><li>O ranking calcula <b>Preço / (Vida útil / 1.000)</b> e sugere o Top 3 mais econômico por 1.000 km.</li></ul></aside>
+    </div>
+
+    <!-- ABA 3: PLANOS DE MANUTENÇÃO -->
+    <div id="sec-planos" class="cad-grade" hidden>
+      <section class="card card-pad"><h2 class="card-titulo">Novo item do plano</h2>
+        <form class="form-compacto" id="form-plano" novalidate>
+          <div class="campo" data-campo="pl-modelo"><label for="pl-modelo">Modelo</label><div class="controle"><select id="pl-modelo"></select></div><span class="msg-erro"></span></div>
+          <div class="campo" data-campo="pl-item"><label for="pl-item">Item de revisão</label><div class="controle"><input id="pl-item" type="text" placeholder="Ex.: Troca de óleo e filtro"></div><span class="msg-erro"></span></div>
+          <div class="campo" data-campo="pl-km"><label for="pl-km">Intervalo em km</label><div class="controle"><input id="pl-km" type="number" min="1000" step="1000" placeholder="Ex.: 10000"></div><span class="msg-erro"></span></div>
+          <div class="campo"><label for="pl-meses">Intervalo em meses</label><div class="controle"><input id="pl-meses" type="number" min="1" step="1" placeholder="Ex.: 12"></div></div>
+          <button class="btn btn-primario btn-pequeno" type="submit">Adicionar ao plano</button>
+        </form>
+      </section>
+
+      <section class="card card-pad"><h2 class="card-titulo" id="tit-planos">Itens cadastrados por modelo</h2>
+        <ul class="lista-sel modelos" id="lista-planos"></ul>
+      </section>
+
+      <aside class="dica escura"><h3>Revisões (RN15 e RN16)</h3><ul><li>Cada item exige intervalo em km e/ou em meses.</li><li>O status na garagem do usuário vence pelo critério que ocorrer primeiro (km ou data).</li></ul></aside>
+    </div>
+
     <div class="alerta-sucesso toast" id="toast" hidden></div>
   </main>
   <script src="../../static/js/dados.js"></script>

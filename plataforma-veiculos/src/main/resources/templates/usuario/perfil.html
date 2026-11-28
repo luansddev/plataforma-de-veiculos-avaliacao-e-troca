@@ -21,7 +21,8 @@
       <section class="card card-pad"><h2 class="card-titulo" style="margin-bottom:16px">Dados pessoais</h2>
         <form class="form-compacto" id="form-dados" novalidate><div class="alerta-form" id="alerta-dados" role="alert"></div><div class="alerta-sucesso" id="ok-dados" hidden></div>
           <div class="campo" data-campo="nome"><label for="nome">Nome completo</label><div class="controle"><input id="nome" type="text" autocomplete="name"></div><span class="msg-erro"></span></div>
-          <div class="campo" data-campo="email"><label for="email">E-mail</label><div class="controle"><input id="email" type="email" autocomplete="email"></div><span class="msg-erro"></span></div>
+          <div class="campo" data-campo="telefone"><label for="telefone">Telefone</label><div class="controle"><input id="telefone" type="tel" placeholder="(11) 99999-0000" autocomplete="tel"></div><span class="msg-erro"></span></div>
+          <div class="campo" data-campo="email"><label for="email">E-mail</label><div class="controle"><input id="email" type="email" autocomplete="email" readonly aria-readonly="true"></div><span class="msg-erro"></span></div>
           <div><button class="btn btn-primario" type="submit">Salvar dados</button></div></form></section>
       <section class="card card-pad"><h2 class="card-titulo" style="margin-bottom:16px">Alterar senha</h2>
         <form class="form-compacto" id="form-senha" novalidate><div class="alerta-form" id="alerta-senha" role="alert"></div><div class="alerta-sucesso" id="ok-senha" hidden></div>
@@ -29,7 +30,7 @@
           <div class="campo" data-campo="nova"><label for="nova">Nova senha</label><div class="controle"><input id="nova" type="password" autocomplete="new-password"></div><span class="ajuda">Use ao menos 8 caracteres.</span><span class="msg-erro"></span></div>
           <div class="campo" data-campo="confirmar"><label for="confirmar">Confirmar nova senha</label><div class="controle"><input id="confirmar" type="password" autocomplete="new-password"></div><span class="msg-erro"></span></div>
           <div><button class="btn btn-primario" type="submit">Alterar senha</button></div></form>
-        <p class="nota-pagina" style="margin-top:14px">Na demonstração a senha não é guardada. A troca real será validada pelo back-end.</p></section>
+        <p class="nota-pagina" style="margin-top:14px">A alteração valida sua senha atual e armazena a nova senha com hash BCrypt na API (RN01).</p></section>
     </div>
   </main>
   <script src="../../static/js/dados.js"></script>

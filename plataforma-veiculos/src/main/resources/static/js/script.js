@@ -1,10 +1,10 @@
-/* AutoVibe | Tela Início */
+/* AutoVibe | Tela Início integrada com GET /catalogo */
 
 const VEICULOS_DESTAQUE = [
-  { id: 2, nome: "Chevrolet Onix LT 1.0",    ano: 2022, km: 31000, preco: 64900, foto: "../../static/img/veiculos/chevrolet-onix.jpg" },
-  { id: 3, nome: "Hyundai HB20 Comfort 1.0", ano: 2021, km: 44000, preco: 52000, foto: "../../static/img/veiculos/hyundai-hb20.jpg" },
-  { id: 4, nome: "Fiat Argo Drive 1.0",      ano: 2019, km: 58000, preco: 45000, foto: "../../static/img/veiculos/fiat-argo.jpg" },
-  { id: 6, nome: "Renault Kwid Zen 1.0",     ano: 2020, km: 49000, preco: 43500, foto: "../../static/img/veiculos/renault-kwid.jpg" }
+  { id: 2, marca: "Chevrolet", modelo: "Onix LT 1.0",    anoModelo: 2022, km: 31000, preco: 64900, foto: "../../static/img/veiculos/chevrolet-onix.jpg" },
+  { id: 3, marca: "Hyundai",   modelo: "HB20 Comfort 1.0", anoModelo: 2021, km: 44000, preco: 52000, foto: "../../static/img/veiculos/hyundai-hb20.jpg" },
+  { id: 4, marca: "Fiat",      modelo: "Argo Drive 1.0",      anoModelo: 2019, km: 58000, preco: 45000, foto: "../../static/img/veiculos/fiat-argo.jpg" },
+  { id: 6, marca: "Renault",   modelo: "Kwid Zen 1.0",     anoModelo: 2020, km: 49000, preco: 43500, foto: "../../static/img/veiculos/renault-kwid.jpg" }
 ];
 
 const ICONE_CARRO = `
@@ -17,17 +17,19 @@ const ICONE_CARRO = `
   </svg>`;
 
 const formatarPreco = (valor) =>
-  valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 })
-       .replace(/ /g, " ");
+  Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 })
+       .replace(/\u00a0/g, " ");
 
-const formatarKm = (km) => `${km.toLocaleString("pt-BR")} km`;
+const formatarKm = (valorKm) => `${Number(valorKm || 0).toLocaleString("pt-BR")} km`;
 
 function criarCartao(v) {
+  const nome = v.nome || `${v.marca} ${v.modelo}`;
+  const ano = v.anoModelo || v.ano;
   const link = document.createElement("a");
   link.className = "card veiculo";
   link.href = `../publico/detalhe.html?id=${v.id}`;
   link.innerHTML = `
-    <div class="veiculo-foto sem-foto">${ICONE_CARRO}<img alt="" loading="lazy"><span class="foto-aviso">Foto ilustrativa</span></div>
+    <div class="veiculo-foto sem-foto">${ICONE_CARRO}<span class="foto-aviso">Foto ilustrativa</span></div>
     <div class="veiculo-corpo">
       <div>
         <div class="veiculo-nome"></div>
@@ -36,25 +38,53 @@ function criarCartao(v) {
       <div class="veiculo-linha"><small>Preço</small><span class="veiculo-preco"></span></div>
       <span class="veiculo-ver" aria-hidden="true">Ver detalhes</span>
     </div>`;
-  link.querySelector(".veiculo-nome").textContent = v.nome;
-  link.querySelector(".veiculo-ficha").replaceChildren(...[v.ano, formatarKm(v.km)].map((t) => Object.assign(document.createElement("span"), { textContent: t })));
+  link.querySelector(".veiculo-nome").textContent = nome;
+  link.querySelector(".veiculo-ficha").replaceChildren(...[ano, formatarKm(v.km)].map((t) => Object.assign(document.createElement("span"), { textContent: t })));
   link.querySelector(".veiculo-preco").textContent = formatarPreco(v.preco);
-  const caixa = link.querySelector(".veiculo-foto"), img = caixa.querySelector("img");
-  img.alt = `${v.nome}, foto ilustrativa`;
-  img.addEventListener("load", () => caixa.classList.remove("sem-foto"));
-  /* Capa: foto enviada pelo gestor, senão <modelo>/1.jpg, senão <modelo>.jpg */
-  let enviada = null;
-  try { const t = JSON.parse(localStorage.getItem("autovibe.fotos") || "{}"); enviada = t[v.id] && t[v.id][0]; } catch (e) { /* sem fotos enviadas */ }
-  const candidatas = enviada ? [enviada] : [v.foto.replace(".jpg", "/1.jpg"), v.foto];
-  img.addEventListener("error", () => { candidatas.shift(); if (candidatas.length) img.src = candidatas[0]; else img.remove(); });
-  img.src = candidatas[0];
+
+  const caixa = link.querySelector(".veiculo-foto");
+  if (typeof anexarFoto === "function") {
+    anexarFoto(caixa, v);
+  }
   return link;
 }
 
-function renderizarDestaques() {
+async function renderizarDestaques() {
   const area = document.getElementById("veiculos");
   if (!area) return;
+
+  if (window.AutoVibeAPI) {
+    try {
+      const pagina = await AutoVibeAPI.get("/catalogo", { pagina: 1, limite: 4 }, { auth: false });
+      const itens = (pagina && Array.isArray(pagina.itens) ? pagina.itens : [])
+        .map(AutoVibeAPI.normalizarVeiculoCatalogo)
+        .filter(Boolean);
+      if (itens.length > 0) {
+        area.replaceChildren(...itens.slice(0, 4).map(criarCartao));
+        return;
+      }
+    } catch (e) { /* fallback para destaques locais se offline */ }
+  }
+
   area.replaceChildren(...VEICULOS_DESTAQUE.map(criarCartao));
+}
+
+function atualizarTopoHome() {
+  if (!window.AutoVibeAPI) return;
+  const token = AutoVibeAPI.obterToken();
+  const sessao = AutoVibeAPI.obterUsuarioSessao();
+  const acoes = document.querySelector("header.topo .acoes");
+  if (!acoes || !token || !sessao) return;
+  const destino = sessao.perfil === "GESTOR" ? "../gestor/painel.html" : "../usuario/garagem.html";
+  const rotulo = sessao.perfil === "GESTOR" ? "Painel do gestor" : "Minha garagem";
+  acoes.innerHTML = `<a class="link-entrar" href="${destino}">${rotulo}</a><button type="button" class="btn btn-contorno btn-sm" id="btn-sair-home">Sair</button>`;
+  const btn = document.getElementById("btn-sair-home");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      AutoVibeAPI.limparSessao();
+      window.location.reload();
+    });
+  }
 }
 
 function atualizarAno() {
@@ -63,6 +93,7 @@ function atualizarAno() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  atualizarTopoHome();
   renderizarDestaques();
   atualizarAno();
 });

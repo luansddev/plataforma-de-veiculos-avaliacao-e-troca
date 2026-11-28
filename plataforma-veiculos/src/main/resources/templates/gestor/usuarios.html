@@ -15,7 +15,7 @@
 </head>
 <body data-area="gestor" data-ativo="usuarios" data-titulo="Usuários">
   <main>
-    <div class="painel-topo"><p>Contas da plataforma. O perfil de gestor só é concedido por outro gestor.</p><span class="badge neutro">Dados de exemplo</span></div>
+    <div class="painel-topo"><p>Contas da plataforma. O perfil de gestor só é concedido por outro gestor.</p><span class="badge ok">API em tempo real</span></div>
     <div class="filtros-linha"><div class="campo"><div class="controle"><input id="busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar"></div></div><div class="campo"><div class="controle"><select id="f-perfil" aria-label="Perfil"><option value="">Todos os perfis</option><option value="USUARIO">Usuário</option><option value="GESTOR">Gestor</option></select></div></div><span class="nota-pagina" id="contagem"></span></div>
     <section class="card tabela-card"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Cadastro</th><th></th></tr></thead><tbody id="tabela"></tbody></table><div class="vazio-tab" id="vazio" hidden>Nenhuma conta encontrada.</div></section>
     <div class="alerta-sucesso toast" id="toast" hidden></div>

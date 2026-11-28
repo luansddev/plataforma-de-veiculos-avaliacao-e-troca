@@ -29,8 +29,10 @@
     <dialog id="dialogo" class="dialogo">
       <form method="dialog" id="form-problema" novalidate>
         <h2 id="dialogo-titulo">Registrar problema</h2>
-        <div class="campo" data-campo="nome"><label for="p-nome">O que está errado?</label><div class="controle"><input id="p-nome" type="text" placeholder="Ex.: Ruído na suspensão dianteira"></div><span class="msg-erro"></span></div>
-        <div class="campo"><label for="p-gravidade">Gravidade</label><div class="controle"><select id="p-gravidade"><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option></select></div></div>
+        <div class="alerta-form" id="alerta-problema" role="alert"></div>
+        <div class="campo" data-campo="tipo"><label for="p-tipo">Tipo de problema</label><div class="controle"><select id="p-tipo"></select></div><span class="msg-erro"></span></div>
+        <div class="campo" data-campo="nome"><label for="p-nome">Observação / sintoma (opcional)</label><div class="controle"><input id="p-nome" type="text" placeholder="Ex.: Ruído metálico ao frear"></div><span class="msg-erro"></span></div>
+        <div class="campo"><label for="p-gravidade">Gravidade</label><div class="controle"><select id="p-gravidade"><option value="BAIXA">Baixa</option><option value="MEDIA" selected>Média</option><option value="ALTA">Alta</option></select></div></div>
         <div class="dialogo-botoes"><button class="btn btn-contorno" type="button" id="cancelar">Cancelar</button><button class="btn btn-primario" type="submit">Salvar</button></div>
       </form>
     </dialog>

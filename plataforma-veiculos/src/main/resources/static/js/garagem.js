@@ -1,26 +1,85 @@
-/* AutoVibe | Minha garagem */
+/* AutoVibe | Minha garagem integrada com GET /garagem e GET /garagem/:id/manutencoes */
+
+let filtro = "todos";
+let veiculosGaragem = [];
+let alertasPorVeiculo = {};
+
+function normalizarVeiculoUsuario(v) {
+  if (!v) return null;
+  return {
+    id: v.id,
+    modeloId: v.modeloId,
+    marcaId: v.marcaId,
+    marca: v.marcaNome || v.marca || "",
+    modelo: v.modeloNome || v.modelo || "",
+    anoModelo: v.anoModelo,
+    cor: v.cor || "",
+    km: v.quilometragem !== undefined && v.quilometragem !== null ? Number(v.quilometragem) : Number(v.km || 0),
+    quilometragem: v.quilometragem !== undefined && v.quilometragem !== null ? Number(v.quilometragem) : Number(v.km || 0),
+    combustivel: v.combustivel || "",
+    cambio: v.cambio || "",
+    placa: v.placa || "",
+    dataUltimaCalibragem: v.dataUltimaCalibragem || null,
+    pressaoDianteiraRecomendadaPsi: v.pressaoDianteiraRecomendadaPsi || 32,
+    pressaoTraseiraRecomendadaPsi: v.pressaoTraseiraRecomendadaPsi || 30,
+    status: v.status || "ATIVO"
+  };
+}
+
 function alertasDoVeiculo(v) {
   if (v.status === "TROCADO") return [];
-  const out = [];
-  const ex = extrasDoVeiculo(v.id);
-  const itens = PLANO_MANUTENCAO.map((i) => statusRevisao(i, ex.revisoes.ultimos[i.id], v.km));
-  if (itens.some((s) => s.ordem === "atrasada")) out.push(["perigo", "Revisão atrasada"]);
-  else if (itens.some((s) => s.ordem === "proxima")) out.push(["aviso", "Revisão próxima"]);
-  return out.length ? out : (v.alertas || []);
+  const lista = [...(alertasPorVeiculo[v.id] || [])];
+  if (!v.dataUltimaCalibragem || diasDesde(v.dataUltimaCalibragem) > 15) {
+    lista.push(["aviso", "Calibrar pneus"]);
+  }
+  return lista;
 }
-let filtro = "todos";
+
+async function carregarAlertasManutencao(veiculos) {
+  const ativos = veiculos.filter((v) => v.status === "ATIVO");
+  await Promise.all(
+    ativos.map(async (v) => {
+      try {
+        const painel = await AutoVibeAPI.get(`/garagem/${v.id}/manutencoes`);
+        const itens = (painel && Array.isArray(painel.itensPlano)) ? painel.itensPlano : [];
+        const badges = [];
+        if (itens.some((i) => i.status === "ATRASADA")) {
+          badges.push(["perigo", "Revisão atrasada"]);
+        } else if (itens.some((i) => i.status === "PROXIMA")) {
+          badges.push(["aviso", "Revisão próxima"]);
+        }
+        alertasPorVeiculo[v.id] = badges;
+      } catch (e) {
+        alertasPorVeiculo[v.id] = [];
+      }
+    })
+  );
+  desenhar();
+}
+
 function desenhar() {
-  const todos = garagem();
-  const cont = { todos: todos.length, ATIVO: todos.filter((v) => v.status === "ATIVO").length, TROCADO: todos.filter((v) => v.status === "TROCADO").length };
+  const todos = veiculosGaragem;
+  const cont = {
+    todos: todos.length,
+    ATIVO: todos.filter((v) => v.status === "ATIVO").length,
+    TROCADO: todos.filter((v) => v.status === "TROCADO").length
+  };
   document.querySelectorAll("#abas .aba").forEach((b) => {
-    const f = b.dataset.filtro, nome = { todos: "Todos", ATIVO: "Ativos", TROCADO: "Trocados" }[f];
+    const f = b.dataset.filtro;
+    const nome = { todos: "Todos", ATIVO: "Ativos", TROCADO: "Trocados" }[f];
     b.innerHTML = `${nome} <span class="contagem">${cont[f]}</span>`;
     b.setAttribute("aria-selected", String(f === filtro));
   });
+
   const lista = todos.filter((v) => filtro === "todos" || v.status === filtro);
   const grade = el("grade");
-  grade.innerHTML = "";
-  if (!lista.length) { grade.innerHTML = `<p class="nota-pagina">Nenhum veículo nesta lista.</p>`; return; }
+  grade.replaceChildren();
+
+  if (!lista.length) {
+    grade.innerHTML = `<div class="card card-pad" style="grid-column:1/-1"><p class="nota-pagina" style="margin:0">Nenhum veículo nesta lista. Clique em <b>Cadastrar veículo</b> para adicionar seu carro à garagem.</p></div>`;
+    return;
+  }
+
   lista.forEach((v) => {
     const trocado = v.status === "TROCADO";
     const c = document.createElement("article");
@@ -36,8 +95,29 @@ function desenhar() {
     grade.appendChild(c);
   });
 }
+
+async function iniciarGaragem() {
+  const grade = el("grade");
+  if (grade) grade.innerHTML = `<p class="nota-pagina">Carregando veículos da sua garagem...</p>`;
+
+  try {
+    const resp = await AutoVibeAPI.get("/garagem");
+    veiculosGaragem = (Array.isArray(resp) ? resp : []).map(normalizarVeiculoUsuario).filter(Boolean);
+    salvarGaragem(veiculosGaragem);
+    desenhar();
+    carregarAlertasManutencao(veiculosGaragem);
+  } catch (erro) {
+    if (grade) {
+      grade.innerHTML = `<div class="card card-pad"><p class="nota-pagina">${erro.message || "Erro ao carregar a garagem."}</p></div>`;
+    }
+  }
+}
+
 document.getElementById("abas").addEventListener("click", (e) => {
-  const b = e.target.closest(".aba"); if (!b) return;
-  filtro = b.dataset.filtro; desenhar();
+  const b = e.target.closest(".aba");
+  if (!b) return;
+  filtro = b.dataset.filtro;
+  desenhar();
 });
-desenhar();
+
+document.addEventListener("DOMContentLoaded", iniciarGaragem);

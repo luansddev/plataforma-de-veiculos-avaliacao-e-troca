@@ -83,7 +83,10 @@ public class SegurancaConfig {
                             response.getWriter().write(objectMapper.writeValueAsString(erro));
                         }))
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Rotas Públicas / Leitura Aberta
+                        // 1. Rotas Públicas / Leitura Aberta e Recursos Estáticos do Front-end
+                        .requestMatchers("/", "/index.html", "/favicon.ico", "/static/**", "/templates/**",
+                                "/publico/**", "/usuario/**", "/gestor/**", "/css/**", "/js/**", "/img/**")
+                        .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/catalogo", "/api/catalogo/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/marcas", "/api/marcas/**").permitAll()
@@ -138,13 +141,18 @@ public class SegurancaConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        List<String> origensPermitidas = Arrays.stream(frontendUrl.split(","))
+        List<String> origensConfiguradas = Arrays.stream(frontendUrl.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .toList();
-        config.setAllowedOrigins(origensPermitidas);
+        List<String> padroesPermitidos = new java.util.ArrayList<>(origensConfiguradas);
+        padroesPermitidos.add("http://localhost:*");
+        padroesPermitidos.add("http://127.0.0.1:*");
+        padroesPermitidos.add("https://*.onrender.com");
+        padroesPermitidos.add("null");
+        config.setAllowedOriginPatterns(padroesPermitidos);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Usuario-Id", "X-Usuario-Perfil"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Usuario-Id", "X-Usuario-Perfil"));
         config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

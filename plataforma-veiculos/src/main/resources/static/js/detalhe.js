@@ -1,20 +1,12 @@
-/* AutoVibe | Detalhes do veículo do catálogo
-   O veículo vem do parâmetro ?id= da URL (ex.: ../publico/detalhe.html?id=2).
-   Os dados abaixo são de exemplo; quando houver back-end, trocar por uma chamada à API. */
+/* AutoVibe | Detalhes do veículo do catálogo integrado com GET /catalogo/:id */
 
 const SITUACAO = {
   DISPONIVEL: { texto: "Disponível", classe: "disponivel" },
   RESERVADO:  { texto: "Reservado",  classe: "reservado" }
 };
 
-
-function buscarVeiculo() {
-  const id = Number(new URLSearchParams(window.location.search).get("id"));
-  return CATALOGO.find((v) => v.id === id && v.status !== "VENDIDO") || null;
-}
-
 function preencher(v) {
-  const sit = SITUACAO[v.status];
+  const sit = SITUACAO[v.status] || SITUACAO.DISPONIVEL;
 
   document.title = `AutoVibe | ${v.marca} ${v.modelo}`;
   el("migalha-marca").textContent = v.marca;
@@ -43,27 +35,78 @@ function preencher(v) {
   el("selo-foto").classList.toggle("reservado", v.status === "RESERVADO");
 
   const botao = el("btn-avaliar");
+  const token = window.AutoVibeAPI ? AutoVibeAPI.obterToken() : null;
   if (v.status === "RESERVADO") {
     botao.textContent = "Veículo reservado";
     botao.removeAttribute("href");
     botao.setAttribute("aria-disabled", "true");
     el("r-nota").textContent = "Este veículo está reservado no momento. Volte ao catálogo para ver outras opções.";
+  } else if (token) {
+    botao.href = `../usuario/nova-avaliacao.html?veiculo=${v.id}`;
+    el("r-nota").textContent = v.descricao || "Avalie seu veículo atual na garagem para simular a troca por este carro.";
   } else {
     botao.href = `../publico/login.html?destino=avaliacao&veiculo=${v.id}`;
+    if (v.descricao) {
+      el("r-nota").textContent = `${v.descricao} · Entre na sua conta para avaliar e propor troca.`;
+    }
   }
 }
 
-function iniciar() {
-  const veiculo = buscarVeiculo();
-  if (!veiculo) {
-    el("detalhe").hidden = true;
-    el("nao-encontrado").hidden = false;
-    document.querySelector(".migalhas").hidden = true;
-    document.title = "AutoVibe | Veículo não encontrado";
-  } else {
-    preencher(veiculo);
+function atualizarTopoPublico() {
+  if (!window.AutoVibeAPI) return;
+  const token = AutoVibeAPI.obterToken();
+  const sessao = AutoVibeAPI.obterUsuarioSessao();
+  const acoes = document.querySelector("header.topo .acoes");
+  if (!acoes || !token || !sessao) return;
+  const destino = sessao.perfil === "GESTOR" ? "../gestor/painel.html" : "../usuario/garagem.html";
+  const rotulo = sessao.perfil === "GESTOR" ? "Painel do gestor" : "Minha garagem";
+  acoes.innerHTML = `<a class="link-entrar" href="${destino}">${rotulo}</a><button type="button" class="btn btn-contorno btn-sm" id="btn-sair-topo">Sair</button>`;
+  const btnSair = el("btn-sair-topo");
+  if (btnSair) {
+    btnSair.addEventListener("click", () => {
+      AutoVibeAPI.limparSessao();
+      window.location.href = "../publico/login.html";
+    });
   }
-  el("ano").textContent = new Date().getFullYear();
+}
+
+function exibirNaoEncontrado(titulo, mensagem) {
+  el("detalhe").hidden = true;
+  const box = el("nao-encontrado");
+  box.hidden = false;
+  if (titulo) box.querySelector("h1").textContent = titulo;
+  if (mensagem) box.querySelector("p").textContent = mensagem;
+  document.querySelector(".migalhas").hidden = true;
+  document.title = `AutoVibe | ${titulo || "Veículo não encontrado"}`;
+}
+
+async function iniciar() {
+  atualizarTopoPublico();
+  if (el("ano")) el("ano").textContent = new Date().getFullYear();
+
+  const id = Number(new URLSearchParams(window.location.search).get("id"));
+  if (!id) {
+    exibirNaoEncontrado("Veículo não encontrado", "Identificador do veículo não informado.");
+    return;
+  }
+
+  el("r-modelo").textContent = "Carregando veículo...";
+
+  try {
+    const resposta = await AutoVibeAPI.get(`/catalogo/${id}`, null, { auth: false });
+    const veiculo = AutoVibeAPI.normalizarVeiculoCatalogo(resposta);
+    if (!veiculo || veiculo.status === "VENDIDO") {
+      exibirNaoEncontrado("Veículo não encontrado", "Este veículo não existe ou já foi vendido.");
+      return;
+    }
+    preencher(veiculo);
+  } catch (erro) {
+    if (erro.status === 404) {
+      exibirNaoEncontrado("Veículo não encontrado", "Este veículo não existe ou saiu do catálogo.");
+    } else {
+      exibirNaoEncontrado("Erro ao carregar veículo", erro.message || "Não foi possível consultar os detalhes do veículo no momento.");
+    }
+  }
 }
 
 document.addEventListener("DOMContentLoaded", iniciar);
