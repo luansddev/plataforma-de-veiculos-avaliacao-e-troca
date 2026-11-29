@@ -4,6 +4,7 @@ import br.edu.veiculos.model.ManutencaoRealizada;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -20,4 +21,11 @@ public interface ManutencaoRealizadaRepository extends JpaRepository<ManutencaoR
     );
 
     boolean existsByPlanoManutencaoId(Long planoManutencaoId);
+
+    boolean existsByVeiculoUsuarioIdAndPlanoManutencaoIdAndDataAndKm(
+            Long veiculoUsuarioId,
+            Long planoManutencaoId,
+            LocalDate data,
+            int km
+    );
 }

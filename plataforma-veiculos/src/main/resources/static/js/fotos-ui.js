@@ -2,9 +2,11 @@
    Depende de dados.js (fotosDoVeiculo, fotosDaPasta, FOTOS_GARAGEM, SVG_CARRO). */
 
 /* Lista de fotos de um veículo: tipo "cat" (catálogo) ou "gar" (garagem do usuário). */
-function fotosPorTipo(tipo, id) {
-  if (tipo === "cat") return fotosDoVeiculo({ id });
-  return fotosDaGaragem(id);
+function fotosPorTipo(tipo, id, titulo, fotoUrl) {
+  if (tipo === "cat") {
+    return fotosDoVeiculo({ id, marca: titulo || "", modelo: titulo || "", fotoUrl: fotoUrl || null });
+  }
+  return fotosDaGaragem(id, fotoUrl);
 }
 
 /* ---------- Popup de zoom ---------- */
@@ -66,12 +68,12 @@ function abrirLightbox(lista, inicio, titulo) {
 }
 
 /* ---------- Miniatura para tabelas e listas ---------- */
-function miniFoto(tipo, id, titulo) {
+function miniFoto(tipo, id, titulo, fotoUrl) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "mini-foto sem";
   b.setAttribute("aria-label", `Ver fotos de ${titulo || "veículo"}`);
   b.innerHTML = SVG_CARRO(34, 1.6);
-  fotosPorTipo(tipo, id).then((lista) => {
+  fotosPorTipo(tipo, id, titulo, fotoUrl).then((lista) => {
     if (!lista.length) { b.disabled = true; b.removeAttribute("aria-label"); return; }
     const img = document.createElement("img"); img.alt = ""; img.loading = "lazy";
     img.addEventListener("load", () => { b.classList.remove("sem"); b.querySelector("svg") && b.querySelector("svg").remove(); });
@@ -81,12 +83,12 @@ function miniFoto(tipo, id, titulo) {
   return b;
 }
 /* Coloca a miniatura à esquerda do conteúdo de uma célula/elemento. */
-function comMiniFoto(el, tipo, id, titulo) {
+function comMiniFoto(el, tipo, id, titulo, fotoUrl) {
   if (!el || id === undefined || id === null) return;
   const txt = document.createElement("div"); txt.className = "cel-txt";
   while (el.firstChild) txt.appendChild(el.firstChild);
   const w = document.createElement("div"); w.className = "cel-veic";
-  w.appendChild(miniFoto(tipo, id, titulo)); w.appendChild(txt); el.appendChild(w);
+  w.appendChild(miniFoto(tipo, id, titulo, fotoUrl)); w.appendChild(txt); el.appendChild(w);
 }
 
 /* ---------- Envio de fotos (cadastro do veículo do usuário e do catálogo) ---------- */

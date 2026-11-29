@@ -52,7 +52,8 @@ async function carregarPainelGestor() {
     pend.slice(0, 5).forEach((p) => {
       const tr = document.createElement("tr");
       const nomeCat = `${p.marcaVeiculoCatalogo || ""} ${p.modeloVeiculoCatalogo || ""}`.trim();
-      const nomeUsuCarro = `Placa ${p.placaVeiculoUsuario || ""} · ${brl(p.valorAvaliado)}`;
+      const modeloUsu = `${p.marcaVeiculoUsuario || ""} ${p.modeloVeiculoUsuario || ""}`.trim();
+      const nomeUsuCarro = `${modeloUsu ? `${modeloUsu} · ` : ""}Placa ${p.placaVeiculoUsuario || ""} · ${brl(p.valorAvaliado)}`;
       tr.innerHTML = `
         <td><b style="font-weight:500"></b></td>
         <td></td>
@@ -63,8 +64,8 @@ async function carregarPainelGestor() {
       tr.children[0].firstChild.textContent = p.proprietarioNome || "Usuário";
       tr.children[1].textContent = nomeUsuCarro;
       tr.children[2].textContent = `${nomeCat} · ${brl(p.precoCatalogo)}`;
-      if (p.veiculoUsuarioId) comMiniFoto(tr.children[1], "gar", p.veiculoUsuarioId, p.placaVeiculoUsuario);
-      if (p.veiculoCatalogoId) comMiniFoto(tr.children[2], "cat", p.veiculoCatalogoId, nomeCat);
+      if (p.veiculoUsuarioId) comMiniFoto(tr.children[1], "gar", p.veiculoUsuarioId, modeloUsu || p.placaVeiculoUsuario);
+      if (p.veiculoCatalogoId) comMiniFoto(tr.children[2], "cat", p.veiculoCatalogoId, nomeCat, p.fotoUrlVeiculoCatalogo);
       tb.appendChild(tr);
     });
 

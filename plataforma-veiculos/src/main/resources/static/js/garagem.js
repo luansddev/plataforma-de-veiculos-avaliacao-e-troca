@@ -28,11 +28,7 @@ function normalizarVeiculoUsuario(v) {
 
 function alertasDoVeiculo(v) {
   if (v.status === "TROCADO") return [];
-  const lista = [...(alertasPorVeiculo[v.id] || [])];
-  if (!v.dataUltimaCalibragem || diasDesde(v.dataUltimaCalibragem) > 15) {
-    lista.push(["aviso", "Calibrar pneus"]);
-  }
-  return lista;
+  return [...(alertasPorVeiculo[v.id] || [])];
 }
 
 async function carregarAlertasManutencao(veiculos) {

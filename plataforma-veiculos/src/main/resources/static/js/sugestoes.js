@@ -67,7 +67,7 @@ function desenharGrade(valida, valorAval, min, max) {
     <div class="strip-item"><small>Valor avaliado</small><b>${brl(valorAval)}</b></div>
     <div class="strip-item"><small>Faixa de sugestões (60% a 150%)</small><b>${brl(min)} a ${brl(max)}</b></div>
     <div class="strip-item"><small>Validade</small><b>${valida ? "até " + dataBR(atual.validaAte) : "Expirada"}</b></div>
-    <div class="strip-item"><small>Propostas pendentes (RN27)</small><b>${pend} de ${maxPropostas}</b></div>`;
+    <div class="strip-item"><small>Propostas pendentes</small><b>${pend} de ${maxPropostas}</b></div>`;
 
   const ordem = el("ordem").value;
   const lista = [...sugestoesAtuais];
@@ -115,7 +115,7 @@ function desenharGrade(valida, valorAval, min, max) {
         <div><small>Preço</small><b>${brl(veicCard.preco)}</b></div>
         <div class="sug-dif ${infoDif.classe}"><small>${infoDif.rotulo}</small><b>${s.resultadoFinanceiro === "TROCA_DIRETA" ? "Troca direta" : brl(Math.abs(Number(s.diferenca)))}</b></div>
       </div>
-      <button class="btn btn-primario btn-bloco" type="button" ${ja || cheio ? "disabled" : ""}>${ja ? "Proposta enviada" : cheio ? "Limite de 3 propostas (RN27)" : "Propor troca"}</button></div>`;
+      <button class="btn btn-primario btn-bloco" type="button" ${ja || cheio ? "disabled" : ""}>${ja ? "Proposta enviada" : cheio ? "Limite de 3 propostas" : "Propor troca"}</button></div>`;
 
     card.querySelector(".carro-nome").textContent = `${veicCard.marca} ${veicCard.modelo}`;
     card.querySelector(".carro-ficha").replaceChildren(
@@ -138,7 +138,7 @@ function abrirConfirmacao(s, infoDif) {
     <div class="linha"><span>Veículo desejado</span><b>${s.marcaNome} ${s.modeloNome} · ${s.anoModelo}</b></div>
     <div class="linha"><span>Preço no catálogo</span><b>${brl(s.precoCatalogo)}</b></div>
     <div class="linha"><span>Resultado financeiro</span><b>${infoDif.valorTexto}</b></div>`;
-  el("aviso-prop").textContent = "O gestor analisará a proposta. Se aceitar, o veículo ficará reservado para você por 72 horas (RN29).";
+  el("aviso-prop").textContent = "O gestor analisará a proposta. Se aceitar, o veículo ficará reservado para você por 72 horas.";
   el("dialogo").showModal();
 }
 
@@ -167,30 +167,56 @@ el("form-confirma").addEventListener("submit", async (e) => {
 });
 
 async function iniciarSugestoes() {
+  let todas = [];
   try {
     const resp = await AutoVibeAPI.get("/avaliacoes");
-    minhasAvaliacoes = (Array.isArray(resp) ? resp : []).sort((a, b) => b.id - a.id);
+    todas = (Array.isArray(resp) ? resp : []).sort((a, b) => b.id - a.id);
   } catch (e) {
-    minhasAvaliacoes = [];
+    todas = [];
   }
 
-  if (!minhasAvaliacoes.length) {
+  if (!todas.length) {
     el("strip").innerHTML = `<div class="card card-pad strip-vazio"><b>Você ainda não tem avaliações.</b><span>Avalie um veículo da sua garagem para ver as sugestões de troca.</span><a class="btn btn-primario" href="../usuario/nova-avaliacao.html">Fazer avaliação</a></div>`;
     document.querySelector(".sug-barra").hidden = true;
     el("grade").hidden = true;
     return;
   }
 
+  const pedidoUrl = Number(parametro("a"));
+  let pedidoSessao = 0;
+  try {
+    pedidoSessao = Number(sessionStorage.getItem("autovibe.ultimaAvaliacaoId") || 0);
+  } catch (e) { /* ignora */ }
+  const pedido = pedidoUrl || pedidoSessao;
+
+  // Deduplica por veículo (mantendo apenas a avaliação mais recente de cada veículo)
+  const porVeiculo = new Map();
+  todas.forEach((a) => {
+    const chave = a.veiculoUsuarioId || `av-${a.id}`;
+    if (!porVeiculo.has(chave)) {
+      porVeiculo.set(chave, a);
+    }
+  });
+  if (pedidoUrl) {
+    const esp = todas.find((a) => a.id === pedidoUrl);
+    if (esp && esp.veiculoUsuarioId) {
+      porVeiculo.set(esp.veiculoUsuarioId, esp);
+    }
+  }
+  minhasAvaliacoes = Array.from(porVeiculo.values());
+
   seletor.innerHTML = minhasAvaliacoes.map((a) =>
-    `<option value="${a.id}">${a.marcaNome} ${a.modeloNome} · ${a.anoModelo} · ${brl(a.valorFinal)}${a.status === "VALIDA" ? "" : " (expirada)"}</option>`
+    `<option value="${a.id}">${a.marcaNome} ${a.modeloNome} · ${a.placa || a.anoModelo} · ${brl(a.valorFinal)}${a.status === "VALIDA" ? "" : " (expirada)"}</option>`
   ).join("");
 
-  const pedido = Number(parametro("a"));
-  if (minhasAvaliacoes.some((a) => a.id === pedido)) {
+  if (pedido && minhasAvaliacoes.some((a) => a.id === pedido)) {
     seletor.value = pedido;
   }
 
-  seletor.addEventListener("change", carregarSugestoesDaAvaliacao);
+  seletor.addEventListener("change", () => {
+    try { sessionStorage.setItem("autovibe.ultimaAvaliacaoId", String(seletor.value)); } catch (e) { /* ignora */ }
+    carregarSugestoesDaAvaliacao();
+  });
   el("ordem").addEventListener("change", () => {
     if (!atual) return;
     const valorAval = Number(atual.valorFinal || 0);

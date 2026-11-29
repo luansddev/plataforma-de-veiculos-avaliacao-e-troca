@@ -91,7 +91,7 @@ function renderizarAvaliacao(a) {
     const pctAjuste = valorCalculado > 0 ? (((final - valorCalculado) / valorCalculado) * 100) : 0;
     el("nota-gestor").innerHTML = `<b>Ajuste do gestor (${pctAjuste >= 0 ? "+" : ""}${formatarVirgula(pctAjuste, 1)}% por ${a.ajustadoPor || "Gestor"}):</b> ${a.ajusteJustificativa}`;
   } else {
-    el("nota-gestor").innerHTML = `<b>Ajuste do gestor:</b> nenhum aplicado. O gestor pode ajustar o valor calculado em até 10%, sempre com justificativa obrigatória (RN23).`;
+    el("nota-gestor").innerHTML = `<b>Ajuste do gestor:</b> nenhum aplicado. O gestor pode ajustar o valor calculado em até 10%, sempre com justificativa obrigatória.`;
   }
 
   const pips = (n) => `<span class="p">${[0, 1, 2].map((k) => `<i class="${k < n ? "on" : ""}"></i>`).join("")}</span>`;
@@ -99,7 +99,7 @@ function renderizarAvaliacao(a) {
     <div style="margin-top:4px">${GRUPOS_CHECK.map((g, i) => `<div class="check-linha"><span>${g.nome}</span><span class="pips">${pips(checklist[i])}<b>${checklist[i]} de 3</b></span></div>`).join("")}</div>
     <div class="total-check"><span>Total ${a.pontuacaoEstado} de 15 · classe ${classeNome}</span><b>× ${formatarVirgula(fe)}</b></div>`;
 
-  el("formula").innerHTML = `<h2 class="card-titulo">Fórmula usada (RN18)</h2>
+  el("formula").innerHTML = `<h2 class="card-titulo">Fórmula usada</h2>
     <p style="margin-top:8px;font-size:13.5px;line-height:1.55;color:var(--cinza-600)">Valor = max(0, (FIPE × F<sub>estado</sub> × F<sub>km</sub>) − C<sub>reparos</sub>). Esta avaliação é uma estimativa didática e não representa uma oferta de compra.</p>`;
 
   const idade = Math.max(1, new Date().getFullYear() - Number(a.anoModelo || new Date().getFullYear()));
@@ -112,7 +112,7 @@ function renderizarAvaliacao(a) {
     <div class="linha"><span>Quilometragem avaliada</span><b>${km(a.kmAvaliado)}</b></div>
     <div class="linha"><span>${difKm >= 0 ? "Excedente" : "Abaixo do esperado"}</span><b>${km(Math.abs(difKm))}</b></div>
     <div class="linha"><span>Fator de quilometragem (F<sub>km</sub>)</span><b>× ${formatarVirgula(fk)}</b></div>
-    <h2 class="card-titulo" style="margin:20px 0 6px">Reparos pendentes (RN13)</h2>
+    <h2 class="card-titulo" style="margin:20px 0 6px">Reparos pendentes</h2>
     <div class="linha"><span>${reparos > 0 ? "Soma com a peça de melhor custo por 1.000 km + mão de obra" : "Nenhum reparo pendente"}</span><b style="color:${reparos > 0 ? "#8A2F27" : "inherit"}">${reparos > 0 ? "− " + brl(reparos) : brl(0)}</b></div>`;
 
   el("proximo").innerHTML = valida
@@ -122,34 +122,55 @@ function renderizarAvaliacao(a) {
 
 async function iniciarAvaliacao() {
   const idPedido = Number(parametro("id"));
+  const ehAvaliacaoDireta = parametro("av") === "1";
 
   try {
     const lista = await AutoVibeAPI.get("/avaliacoes");
-    historicoAvaliacoes = (Array.isArray(lista) ? lista : []).sort((a, b) => b.id - a.id);
+    const todas = (Array.isArray(lista) ? lista : []).sort((a, b) => b.id - a.id);
 
     let selecionada = null;
     if (idPedido) {
-      try {
-        selecionada = await AutoVibeAPI.get(`/avaliacoes/${idPedido}`);
-      } catch (e) {
-        selecionada = historicoAvaliacoes.find((a) => a.id === idPedido || a.veiculoUsuarioId === idPedido) || null;
+      if (ehAvaliacaoDireta) {
+        try {
+          selecionada = await AutoVibeAPI.get(`/avaliacoes/${idPedido}`);
+        } catch (e) {
+          selecionada = todas.find((a) => a.id === idPedido) || null;
+        }
+      } else {
+        selecionada = todas.find((a) => a.id === idPedido)
+          || todas.find((a) => a.veiculoUsuarioId === idPedido)
+          || null;
       }
     }
-    if (!selecionada && historicoAvaliacoes.length > 0) {
-      selecionada = historicoAvaliacoes[0];
+    if (!selecionada && todas.length > 0) {
+      selecionada = todas[0];
     }
+
+    // Deduplica por veículo (mantendo a avaliação mais recente de cada veículo)
+    const porVeiculo = new Map();
+    todas.forEach((av) => {
+      const chave = av.veiculoUsuarioId || `av-${av.id}`;
+      if (!porVeiculo.has(chave)) {
+        porVeiculo.set(chave, av);
+      }
+    });
+    if (selecionada && selecionada.veiculoUsuarioId) {
+      porVeiculo.set(selecionada.veiculoUsuarioId, selecionada);
+    }
+    historicoAvaliacoes = Array.from(porVeiculo.values());
 
     const boxHist = el("box-historico-av");
     const selHist = el("seletor-historico-av");
     if (boxHist && selHist && historicoAvaliacoes.length > 1) {
       boxHist.hidden = false;
       selHist.innerHTML = historicoAvaliacoes.map((av) =>
-        `<option value="${av.id}" ${selecionada && av.id === selecionada.id ? "selected" : ""}>#${av.id} · ${av.marcaNome} ${av.modeloNome} (${brl(av.valorFinal)}) - ${av.status}</option>`
+        `<option value="${av.id}" ${selecionada && av.id === selecionada.id ? "selected" : ""}>${av.marcaNome} ${av.modeloNome} · ${av.placa || av.anoModelo} (${brl(av.valorFinal)})</option>`
       ).join("");
       selHist.addEventListener("change", async () => {
         const idSel = Number(selHist.value);
         try {
           const det = await AutoVibeAPI.get(`/avaliacoes/${idSel}`);
+          try { sessionStorage.setItem("autovibe.ultimaAvaliacaoId", String(det.id)); } catch (e) { /* ignora */ }
           renderizarAvaliacao(det);
         } catch (err) {
           renderizarAvaliacao(historicoAvaliacoes.find((x) => x.id === idSel));
@@ -157,6 +178,9 @@ async function iniciarAvaliacao() {
       });
     }
 
+    if (selecionada && selecionada.id) {
+      try { sessionStorage.setItem("autovibe.ultimaAvaliacaoId", String(selecionada.id)); } catch (e) { /* ignora */ }
+    }
     renderizarAvaliacao(selecionada);
   } catch (e) {
     renderizarAvaliacao(null);

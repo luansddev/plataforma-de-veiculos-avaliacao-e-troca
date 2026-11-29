@@ -4,6 +4,7 @@ import br.edu.veiculos.dto.CalibragemRequest;
 import br.edu.veiculos.dto.ManutencaoRealizadaRequest;
 import br.edu.veiculos.enums.StatusRevisao;
 import br.edu.veiculos.exception.AcessoNegadoException;
+import br.edu.veiculos.exception.ConflitoException;
 import br.edu.veiculos.exception.DadoInvalidoException;
 import br.edu.veiculos.exception.RecursoNaoEncontradoException;
 import br.edu.veiculos.model.ManutencaoRealizada;
@@ -202,6 +203,12 @@ public class ManutencaoVeiculoService {
         if (!plano.getModelo().getId().equals(veiculo.getModelo().getId())) {
             throw new DadoInvalidoException(
                     "O item do plano de manutenção informado não pertence ao modelo deste veículo.");
+        }
+
+        if (manutencaoRealizadaRepository.existsByVeiculoUsuarioIdAndPlanoManutencaoIdAndDataAndKm(
+                veiculo.getId(), plano.getId(), dataRevisao, request.km())) {
+            throw new ConflitoException("REVISAO_DUPLICADA",
+                    "Já existe uma revisão registrada para este item na mesma data e quilometragem.");
         }
 
         if (request.km() > veiculo.getQuilometragem()) {

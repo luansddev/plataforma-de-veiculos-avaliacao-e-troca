@@ -86,9 +86,6 @@ async function iniciarDetalheGaragem() {
     const av = avalsVeiculo[0] || null;
     const avValida = av && av.status === "VALIDA";
 
-    const diasCalib = v.dataUltimaCalibragem ? diasDesde(v.dataUltimaCalibragem) : null;
-    const lembreteCalib = diasCalib === null || diasCalib > 15;
-
     el("resumos").innerHTML = [
       resumoCard(
         "Problemas",
@@ -107,19 +104,11 @@ async function iniciarDetalheGaragem() {
         trocado
       ),
       resumoCard(
-        "Calibragem dos pneus",
-        lembreteCalib ? BADGE("aviso", "Calibrar") : BADGE("ok", "Em dia"),
-        `Pressão recomendada: ${v.pressaoDianteiraRecomendadaPsi} psi (diant.) / ${v.pressaoTraseiraRecomendadaPsi} psi (tras.).`,
-        "Ver calibragem",
-        `../usuario/calibragem.html?id=${v.id}`,
-        trocado
-      ),
-      resumoCard(
         "Avaliação",
         avValida ? BADGE("ok", "Válida") : av ? BADGE("neutro", "Expirada") : BADGE("neutro", "Sem avaliação"),
         av ? `Valor avaliado ${brl(av.valorFinal)}, válido até ${dataBR(av.validaAte)}.` : "Solicite uma avaliação para ver o valor e propor trocas.",
         av ? "Ver resultado" : "Solicitar avaliação",
-        av ? `../usuario/avaliacao.html?id=${av.id}` : `../usuario/nova-avaliacao.html?id=${v.id}`,
+        av ? `../usuario/avaliacao.html?id=${av.id}&av=1` : `../usuario/nova-avaliacao.html?id=${v.id}`,
         trocado
       )
     ].join("");

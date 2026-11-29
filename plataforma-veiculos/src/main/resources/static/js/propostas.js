@@ -51,7 +51,8 @@ function desenhar() {
       : "";
 
     const nomeCat = `${p.marcaVeiculoCatalogo || ""} ${p.modeloVeiculoCatalogo || ""}`.trim() || `Veículo #${p.veiculoCatalogoId}`;
-    const nomeUsu = `Placa ${p.placaVeiculoUsuario || ""} · ${brl(p.valorAvaliado)}`;
+    const modeloUsu = `${p.marcaVeiculoUsuario || ""} ${p.modeloVeiculoUsuario || ""}`.trim();
+    const nomeUsu = `${modeloUsu ? `${modeloUsu} · ` : ""}Placa ${p.placaVeiculoUsuario || ""} · ${brl(p.valorAvaliado)}`;
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
@@ -66,8 +67,8 @@ function desenhar() {
     tr.querySelector("span").textContent = brl(p.precoCatalogo);
     tr.children[1].textContent = nomeUsu;
 
-    if (p.veiculoUsuarioId) comMiniFoto(tr.children[1], "gar", p.veiculoUsuarioId, p.placaVeiculoUsuario);
-    if (p.veiculoCatalogoId) comMiniFoto(tr.children[0], "cat", p.veiculoCatalogoId, nomeCat);
+    if (p.veiculoUsuarioId) comMiniFoto(tr.children[1], "gar", p.veiculoUsuarioId, modeloUsu || p.placaVeiculoUsuario);
+    if (p.veiculoCatalogoId) comMiniFoto(tr.children[0], "cat", p.veiculoCatalogoId, nomeCat, p.fotoUrlVeiculoCatalogo);
 
     const btnCancelar = tr.querySelector("td.acao button");
     if (btnCancelar) {

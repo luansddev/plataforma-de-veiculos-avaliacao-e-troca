@@ -44,6 +44,19 @@ function preencher(v) {
   } else if (token) {
     botao.href = `../usuario/nova-avaliacao.html?veiculo=${v.id}`;
     el("r-nota").textContent = v.descricao || "Avalie seu veículo atual na garagem para simular a troca por este carro.";
+    AutoVibeAPI.get("/avaliacoes", null, { redirectOn401: false })
+      .then((lista) => {
+        const validas = (Array.isArray(lista) ? lista : [])
+          .filter((a) => a.status === "VALIDA")
+          .sort((a, b) => b.id - a.id);
+        if (!validas.length) return;
+        let idSalvo = 0;
+        try { idSalvo = Number(sessionStorage.getItem("autovibe.ultimaAvaliacaoId") || 0); } catch (e) { /* ignora */ }
+        const escolhida = validas.find((a) => a.id === idSalvo) || validas[0];
+        botao.textContent = "Ver nas sugestões de troca";
+        botao.href = `../usuario/sugestoes.html?a=${escolhida.id}&veiculo=${v.id}`;
+      })
+      .catch(() => { /* mantém link de nova avaliação se falhar */ });
   } else {
     botao.href = `../publico/login.html?destino=avaliacao&veiculo=${v.id}`;
     if (v.descricao) {

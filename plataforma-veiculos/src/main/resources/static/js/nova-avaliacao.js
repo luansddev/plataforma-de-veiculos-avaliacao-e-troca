@@ -94,9 +94,9 @@ async function consultarFipeEReparosDoVeiculo() {
       ajuda.textContent = `Valor FIPE oficial (${fipeResp.mesReferencia || "referência atual"}): ${brl(fipeResp.valorFipe)}.`;
     }
   } else {
-    fipeCampo.value = "";
+    fipeCampo.value = 95000;
     if (ajuda) {
-      ajuda.textContent = "Modelo/ano ainda sem cotação no cache FIPE. Informe o valor FIPE de referência para prosseguir.";
+      ajuda.textContent = "Modelo/ano ainda sem cotação no cache FIPE. Valor de referência sugerido preenchido (você pode ajustá-lo).";
     }
   }
 
@@ -139,7 +139,11 @@ async function iniciarNovaAvaliacao() {
 
   sel.innerHTML = ativos.map((v) => `<option value="${v.id}">${v.marca} ${v.modelo} · ${v.placa}</option>`).join("");
   const pre = Number(parametro("id"));
-  if (ativos.some((v) => v.id === pre)) sel.value = pre;
+  if (ativos.some((v) => v.id === pre)) {
+    sel.value = pre;
+  } else if (ativos.length > 0) {
+    sel.value = ativos[ativos.length - 1].id;
+  }
 
   const campoVeic = sel.closest(".campo");
   const foto = document.createElement("div");
@@ -220,7 +224,10 @@ async function iniciarNovaAvaliacao() {
         documentacao: r[4],
         valorFipeManual: fipe
       });
-      window.location.href = `../usuario/avaliacao.html?id=${criada.id}`;
+      try {
+        sessionStorage.setItem("autovibe.ultimaAvaliacaoId", String(criada.id));
+      } catch (errStorage) { /* ignora */ }
+      window.location.href = `../usuario/avaliacao.html?id=${criada.id}&av=1`;
     } catch (err) {
       alerta.textContent = err.message || "Não foi possível gerar a avaliação.";
       alerta.classList.add("visivel");

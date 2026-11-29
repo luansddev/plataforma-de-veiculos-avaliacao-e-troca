@@ -86,7 +86,8 @@ function desenharPropostas() {
     const s = p.status;
     const [t, x] = ROTULO_STATUS[s] || ["neutro", s];
     const nomeCat = `${p.marcaVeiculoCatalogo || ""} ${p.modeloVeiculoCatalogo || ""}`.trim();
-    const nomeUsuCarro = `Placa ${p.placaVeiculoUsuario || ""} · ${brl(p.valorAvaliado)}`;
+    const modeloUsu = `${p.marcaVeiculoUsuario || ""} ${p.modeloVeiculoUsuario || ""}`.trim();
+    const nomeUsuCarro = `${modeloUsu ? `${modeloUsu} · ` : ""}Placa ${p.placaVeiculoUsuario || ""} · ${brl(p.valorAvaliado)}`;
     const rotuloAcao = s === "PENDENTE" ? "Analisar" : s === "ACEITA" ? "Concluir / Ver" : "Ver";
 
     const tr = document.createElement("tr");
@@ -103,8 +104,8 @@ function desenharPropostas() {
     tr.children[1].textContent = nomeUsuCarro;
     tr.children[2].textContent = `${nomeCat} · ${brl(p.precoCatalogo)}`;
 
-    if (p.veiculoUsuarioId) comMiniFoto(tr.children[1], "gar", p.veiculoUsuarioId, p.placaVeiculoUsuario);
-    if (p.veiculoCatalogoId) comMiniFoto(tr.children[2], "cat", p.veiculoCatalogoId, nomeCat);
+    if (p.veiculoUsuarioId) comMiniFoto(tr.children[1], "gar", p.veiculoUsuarioId, modeloUsu || p.placaVeiculoUsuario);
+    if (p.veiculoCatalogoId) comMiniFoto(tr.children[2], "cat", p.veiculoCatalogoId, nomeCat, p.fotoUrlVeiculoCatalogo);
 
     tr.querySelector("td.acao button").onclick = () => abrirProposta(p.id);
     tb.appendChild(tr);

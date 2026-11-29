@@ -392,7 +392,8 @@ const PASTAS_CONHECIDAS = [
 
 function resolverPastaFoto(v) {
   if (!v) return null;
-  const texto = `${v.marca || ""} ${v.modelo || ""}`.toLowerCase();
+  const texto = `${v.marca || ""} ${v.modelo || ""}`.trim().toLowerCase();
+  if (!texto) return null;
   if (texto.includes("corolla")) return "toyota-corolla";
   if (texto.includes("onix")) return "chevrolet-onix";
   if (texto.includes("hb20")) return "hyundai-hb20";
@@ -405,7 +406,7 @@ function resolverPastaFoto(v) {
   if (texto.includes("kwid")) return "renault-kwid";
   const slug = `${v.marca || ""}-${(v.modelo || "").split(" ")[0]}`.toLowerCase().replace(/[^a-z0-9-]/g, "");
   if (PASTAS_CONHECIDAS.includes(slug)) return slug;
-  return FOTOS[v.id] || null;
+  return null;
 }
 
 const CHAVE_FOTOS = "autovibe.fotos";
@@ -458,13 +459,17 @@ function fotosDaPasta(nome) {
   return _cacheFotos[nome];
 }
 
-const FOTOS_GARAGEM = { 1: "volkswagen-polo", 2: "fiat-uno", 3: "honda-fit" };
-function fotosDaGaragem(id) {
+const FOTOS_GARAGEM = {};
+function fotosDaGaragem(id, fotoUrl = null) {
   const env = fotosEnviadas(id, CHAVE_FOTOS_GARAGEM);
-  return env.length ? Promise.resolve(env) : fotosDaPasta(FOTOS_GARAGEM[id]);
+  if (env.length) return Promise.resolve(env);
+  if (fotoUrl) {
+    return testarImagem(fotoUrl).then((ok) => (ok ? [ok] : []));
+  }
+  return Promise.resolve([]);
 }
 function anexarFotoGaragem(caixa, v) {
-  fotosDaGaragem(v.id).then((lista) => {
+  fotosDaGaragem(v.id, v.fotoUrl).then((lista) => {
     if (!lista.length) return;
     const img = document.createElement("img");
     img.alt = `${v.marca} ${v.modelo}`; img.loading = "lazy"; img.src = lista[0];

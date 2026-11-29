@@ -127,14 +127,36 @@ function desenhar() {
   el("r-data").value = hojeISO();
 }
 
+const btnIrRegistrar = el("ir-registrar");
+if (btnIrRegistrar) {
+  btnIrRegistrar.addEventListener("click", (e) => {
+    e.preventDefault();
+    const secao = el("registrar");
+    if (secao) {
+      secao.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    const campoItem = el("r-item");
+    if (campoItem) campoItem.focus();
+  });
+}
+
 el("tabela").addEventListener("click", (e) => {
   const a = e.target.closest("[data-item]");
-  if (a) el("r-item").value = a.dataset.item;
+  if (a) {
+    e.preventDefault();
+    el("r-item").value = a.dataset.item;
+    const secao = el("registrar");
+    if (secao) secao.scrollIntoView({ behavior: "smooth", block: "center" });
+    const campoKm = el("r-km");
+    if (campoKm) campoKm.focus();
+  }
 });
+
+let salvandoRevisao = false;
 
 el("form-revisao").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!veiculoIdAtual) return;
+  if (!veiculoIdAtual || salvandoRevisao) return;
 
   const a = el("alerta");
   if (a) { a.textContent = ""; a.classList.remove("visivel", "alerta-sucesso"); }
@@ -142,19 +164,36 @@ el("form-revisao").addEventListener("submit", async (e) => {
   const planoId = Number(el("r-item").value);
   const data = el("r-data").value;
   const k = el("r-km").value;
+  const kmNum = Number(k);
 
   erro("data", !data ? "Informe a data." : data > hojeISO() ? "A data não pode ser futura." : "");
-  erro("km", k === "" ? "Informe a quilometragem." : Number(k) < 0 ? "Não pode ser negativa." : "");
-  if (!planoId || !data || data > hojeISO() || k === "" || Number(k) < 0) return;
+  erro("km", k === "" ? "Informe a quilometragem." : kmNum < 0 ? "Não pode ser negativa." : "");
+  if (!planoId || !data || data > hojeISO() || k === "" || kmNum < 0) return;
+
+  const historico = (painelAtual && Array.isArray(painelAtual.historicoRealizadas))
+    ? painelAtual.historicoRealizadas
+    : [];
+  const jaRegistrada = historico.some(
+    (h) => Number(h.planoManutencaoId) === planoId && String(h.data) === data && Number(h.km) === kmNum
+  );
+  if (jaRegistrada) {
+    if (a) {
+      a.textContent = "Já existe uma revisão registrada para este item na mesma data e quilometragem.";
+      a.classList.add("visivel");
+    }
+    return;
+  }
 
   const btn = el("form-revisao").querySelector('button[type="submit"]');
-  if (btn) btn.disabled = true;
+  const txtOriginal = btn ? btn.textContent : "Salvar revisão";
+  salvandoRevisao = true;
+  if (btn) { btn.disabled = true; btn.textContent = "Salvando..."; }
 
   try {
     await AutoVibeAPI.post(`/garagem/${veiculoIdAtual}/manutencoes`, {
       planoManutencaoId: planoId,
       data,
-      km: Number(k),
+      km: kmNum,
       observacao: null
     });
     await carregarManutencoes();
@@ -168,7 +207,8 @@ el("form-revisao").addEventListener("submit", async (e) => {
       a.classList.add("visivel");
     }
   } finally {
-    if (btn) btn.disabled = false;
+    salvandoRevisao = false;
+    if (btn) { btn.disabled = false; btn.textContent = txtOriginal; }
   }
 });
 
