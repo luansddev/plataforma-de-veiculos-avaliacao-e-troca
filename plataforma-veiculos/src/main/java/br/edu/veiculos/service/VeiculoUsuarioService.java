@@ -14,11 +14,10 @@ import br.edu.veiculos.repository.VeiculoUsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Serviço responsável pelas regras de negócio e operações da Garagem do Usuário ({@link VeiculoUsuario}).
+ * Serviço responsável pelas regras de negócio e operações da Garagem do Usuário ({@link VeiculoUsuario} — RF18).
  *
  * <ul>
  *   <li><b>RN03:</b> O usuário só pode acessar, editar ou remover seus próprios veículos.</li>
@@ -77,10 +76,6 @@ public class VeiculoUsuarioService {
                 request.cambio(),
                 request.placa()
         );
-
-        if (request.dataUltimaCalibragem() != null) {
-            novoVeiculo.registrarCalibragem(request.dataUltimaCalibragem());
-        }
 
         // 2. RN09: Verifica se o mesmo usuário já cadastrou a placa informada
         if (veiculoUsuarioRepository.existsByProprietarioIdAndPlaca(proprietario.getId(), novoVeiculo.getPlaca())) {
@@ -173,20 +168,6 @@ public class VeiculoUsuarioService {
             veiculo.alterarPlaca(placaNormalizada);
         }
 
-        if (request.dataUltimaCalibragem() != null) {
-            veiculo.registrarCalibragem(request.dataUltimaCalibragem());
-        }
-
-        return veiculoUsuarioRepository.save(veiculo);
-    }
-
-    /**
-     * Registra uma nova data de calibragem para o veículo do usuário (RF22, RN03).
-     */
-    @Transactional
-    public VeiculoUsuario registrarCalibragem(Long veiculoId, Long usuarioSolicitanteId, LocalDate dataCalibragem) {
-        VeiculoUsuario veiculo = buscarPorIdDoUsuario(veiculoId, usuarioSolicitanteId);
-        veiculo.registrarCalibragem(dataCalibragem);
         return veiculoUsuarioRepository.save(veiculo);
     }
 

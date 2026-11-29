@@ -78,7 +78,7 @@ class AvaliacaoControllerTest {
 
         Marca marca = cadastrosBaseService.criarMarca("Toyota");
         Modelo modelo = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marca.getId(), "Corolla", "Sedã", 32.0, 30.0, "26", "1234")
+                new ModeloRequest(marca.getId(), "Corolla", "Sedã", "26", "1234")
         );
 
         carroDaAna = veiculoUsuarioService.cadastrar(
@@ -92,7 +92,7 @@ class AvaliacaoControllerTest {
     @Test
     @DisplayName("Fluxo REST completo com JWT: /api/parametros, /api/fipe/consulta, /api/avaliacoes e /api/avaliacoes/{id}/ajuste")
     void fluxoCompletoRestAvaliacaoParametrosEFipe() throws Exception {
-        // 1. GET /api/parametros (15 parâmetros padrão inicializados)
+        // 1. GET /api/parametros (15 parâmetros padrão)
         mockMvc.perform(get("/api/parametros")
                         .header("Authorization", bearerGestor))
                 .andExpect(status().isOk())

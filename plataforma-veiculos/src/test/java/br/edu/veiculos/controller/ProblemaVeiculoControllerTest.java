@@ -73,7 +73,7 @@ class ProblemaVeiculoControllerTest {
 
         Marca marca = cadastrosBaseService.criarMarca("Hyundai");
         Modelo modelo = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marca.getId(), "HB20", "Hatch", 32.0, 30.0, "26", "5555")
+                new ModeloRequest(marca.getId(), "HB20", "Hatch", "26", "5555")
         );
 
         carroDaAna = veiculoUsuarioService.cadastrar(
@@ -85,7 +85,7 @@ class ProblemaVeiculoControllerTest {
                 new TipoProblemaRequest("Pastilha de freio", "Freio dianteiro", new BigDecimal("120.00"))
         );
 
-        // Cadastra 4 peças elegíveis para verificar o Top 3 na rota /pecas-sugeridas
+        // Cadastra 4 peças elegíveis para verificar o Top 3 em /pecas-sugeridas
         manutencaoBaseService.criarPeca(new PecaRequest(
                 tipoFreio.getId(), modelo.getId(), "Pastilha A (R$ 5/1000km)", "Akebono", new BigDecimal("250.00"), 50_000, 5
         ));

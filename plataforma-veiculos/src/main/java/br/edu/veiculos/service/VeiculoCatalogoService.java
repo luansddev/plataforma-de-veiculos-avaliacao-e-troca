@@ -8,8 +8,10 @@ import br.edu.veiculos.exception.DadoInvalidoException;
 import br.edu.veiculos.exception.RecursoNaoEncontradoException;
 import br.edu.veiculos.model.Marca;
 import br.edu.veiculos.model.Modelo;
+import br.edu.veiculos.model.PropostaTroca;
 import br.edu.veiculos.model.VeiculoCatalogo;
 import br.edu.veiculos.repository.ModeloRepository;
+import br.edu.veiculos.repository.PropostaTrocaRepository;
 import br.edu.veiculos.repository.VeiculoCatalogoRepository;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
@@ -48,11 +50,14 @@ public class VeiculoCatalogoService {
 
     private final VeiculoCatalogoRepository veiculoCatalogoRepository;
     private final ModeloRepository modeloRepository;
+    private final PropostaTrocaRepository propostaTrocaRepository;
 
     public VeiculoCatalogoService(VeiculoCatalogoRepository veiculoCatalogoRepository,
-                                  ModeloRepository modeloRepository) {
+                                  ModeloRepository modeloRepository,
+                                  PropostaTrocaRepository propostaTrocaRepository) {
         this.veiculoCatalogoRepository = veiculoCatalogoRepository;
         this.modeloRepository = modeloRepository;
+        this.propostaTrocaRepository = propostaTrocaRepository;
     }
 
     /**
@@ -178,12 +183,18 @@ public class VeiculoCatalogoService {
     }
 
     /**
-     * Remove um veículo do catálogo pelo ID.
+     * Remove um veículo do catálogo pelo ID, removendo propostas vinculadas para evitar violação de chave estrangeira.
      */
     @Transactional
     public void remover(Long id) {
         VeiculoCatalogo veiculo = buscarPorId(id);
+        List<PropostaTroca> propostasVinculadas = propostaTrocaRepository.findByVeiculoCatalogoId(veiculo.getId());
+        if (!propostasVinculadas.isEmpty()) {
+            propostaTrocaRepository.deleteAll(propostasVinculadas);
+            propostaTrocaRepository.flush();
+        }
         veiculoCatalogoRepository.delete(veiculo);
+        veiculoCatalogoRepository.flush();
     }
 
     /**

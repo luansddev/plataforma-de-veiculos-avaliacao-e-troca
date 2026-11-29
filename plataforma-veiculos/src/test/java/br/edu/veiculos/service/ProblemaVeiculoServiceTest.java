@@ -70,10 +70,10 @@ class ProblemaVeiculoServiceTest {
         Marca honda = cadastrosBaseService.criarMarca("Honda");
 
         modeloCorolla = cadastrosBaseService.criarModelo(
-                new ModeloRequest(toyota.getId(), "Corolla", "Sedã", 32.0, 30.0, "26", "1234")
+                new ModeloRequest(toyota.getId(), "Corolla", "Sedã", "26", "1234")
         );
         modeloCivic = cadastrosBaseService.criarModelo(
-                new ModeloRequest(honda.getId(), "Civic", "Sedã", 32.0, 30.0, "25", "4321")
+                new ModeloRequest(honda.getId(), "Civic", "Sedã", "25", "4321")
         );
 
         carroDaAna = veiculoUsuarioService.cadastrar(
@@ -103,7 +103,7 @@ class ProblemaVeiculoServiceTest {
         assertEquals(GravidadeProblema.ALTA, problema.getGravidade());
         assertNull(problema.getResolvidoEm());
 
-        // Rejeita problema sem tipo ou sem gravidade
+        // Rejeita problema sem tipo ou gravidade
         assertThrows(DadoInvalidoException.class,
                 () -> problemaVeiculoService.registrarProblema(
                         carroDaAna.getId(),
@@ -122,8 +122,8 @@ class ProblemaVeiculoServiceTest {
     @DisplayName("RN11 e RN12 (Unidade pura): Filtra peças elegíveis e retorna apenas o Top 3 ordenado pelo menor custo por 1.000 km")
     void rn11ERn12FiltraEOrdenaTop3PecasEmMemoria() {
         Marca toyota = new Marca("Toyota");
-        Modelo corolla = new Modelo(toyota, "Corolla", "Sedã", 32, 30, "26", "1234");
-        Modelo civic = new Modelo(new Marca("Honda"), "Civic", "Sedã", 32, 30, "25", "4321");
+        Modelo corolla = new Modelo(toyota, "Corolla", "Sedã", "26", "1234");
+        Modelo civic = new Modelo(new Marca("Honda"), "Civic", "Sedã", "25", "4321");
         TipoProblema freio = new TipoProblema("Freio", "Freio dianteiro", new BigDecimal("150.00"));
         TipoProblema outroTipo = new TipoProblema("Motor", "Falha motor", new BigDecimal("500.00"));
 

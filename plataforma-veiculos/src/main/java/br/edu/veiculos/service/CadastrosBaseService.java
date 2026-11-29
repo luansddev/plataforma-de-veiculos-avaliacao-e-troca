@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Serviço responsável pelos cadastros-base do catálogo ({@link Marca} e {@link Modelo}).
+ * Serviço responsável pelos cadastros-base do catálogo ({@link Marca} e {@link Modelo} — RF10).
  *
  * <p><b>RN07:</b> Marcas ou modelos vinculados a veículos não podem ser excluídos fisicamente,
  * apenas inativados.</p>
@@ -135,19 +135,21 @@ public class CadastrosBaseService {
         if (request == null) {
             throw new DadoInvalidoException("Os dados do modelo são obrigatórios.");
         }
-        if (request.pressaoDianteiraPsi() == null || request.pressaoTraseiraPsi() == null) {
-            throw new DadoInvalidoException("As pressões recomendadas dos pneus dianteiros e traseiros são obrigatórias.");
-        }
 
         Marca marca = buscarMarcaPorId(request.marcaId());
+        String codFipeMarca = (request.codigoFipeMarca() != null && !request.codigoFipeMarca().isBlank())
+                ? request.codigoFipeMarca()
+                : String.valueOf(marca.getId());
+        String codFipeModelo = (request.codigoFipeModelo() != null && !request.codigoFipeModelo().isBlank())
+                ? request.codigoFipeModelo()
+                : "0001";
+
         Modelo novoModelo = new Modelo(
                 marca,
                 request.nome(),
                 request.categoria(),
-                request.pressaoDianteiraPsi(),
-                request.pressaoTraseiraPsi(),
-                request.codigoFipeMarca(),
-                request.codigoFipeModelo()
+                codFipeMarca,
+                codFipeModelo
         );
 
         if (modeloRepository.existsByMarcaIdAndNomeIgnoreCase(marca.getId(), novoModelo.getNome())) {
@@ -190,15 +192,6 @@ public class CadastrosBaseService {
         }
         if (request.categoria() != null) {
             modelo.alterarCategoria(request.categoria());
-        }
-        if (request.pressaoDianteiraPsi() != null || request.pressaoTraseiraPsi() != null) {
-            double dianteira = request.pressaoDianteiraPsi() != null
-                    ? request.pressaoDianteiraPsi()
-                    : modelo.getPressaoDianteiraPsi();
-            double traseira = request.pressaoTraseiraPsi() != null
-                    ? request.pressaoTraseiraPsi()
-                    : modelo.getPressaoTraseiraPsi();
-            modelo.alterarPressaoPneus(dianteira, traseira);
         }
         if (request.codigoFipeMarca() != null || request.codigoFipeModelo() != null) {
             String codMarca = request.codigoFipeMarca() != null

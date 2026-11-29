@@ -133,7 +133,7 @@ async function abrir(c) {
 async function excluir(c) {
   if (!confirm(`Excluir ${c.marca} ${c.modelo} (${c.placa}) do catálogo?`)) return;
   try {
-    await AutoVibeAPI.delete(`/gestor/catalogo/${c.id}`);
+    await AutoVibeAPI.delete(`/gestor/catalogo/${c.id}`, { redirectOn401: false });
     gravarFotosEnviadas(c.id, []);
     await carregarCatalogoGestor();
   } catch (err) {

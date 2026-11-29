@@ -6,7 +6,7 @@ const CHAVE_AVALIACOES = "autovibe.avaliacoes", CHAVE_PROPOSTAS = "autovibe.prop
 const FIPE_EXEMPLO = { 1: 60000, 2: 32000, 3: 52000 };   /* valores de exemplo, por veículo da garagem */
 const GRUPOS_CHECK = [
   { nome: "Lataria e pintura", dica: "Amassados, riscos, ferrugem e retoques de pintura." },
-  { nome: "Pneus e rodas", dica: "Desgaste dos pneus, calibragem e estado das rodas." },
+  { nome: "Pneus e rodas", dica: "Desgaste dos pneus, alinhamento e estado das rodas." },
   { nome: "Motor e câmbio", dica: "Ruídos, vazamentos, fumaça e troca de marchas." },
   { nome: "Interior", dica: "Bancos, painel, acabamentos e funcionamento dos itens." },
   { nome: "Documentação", dica: "Licenciamento em dia, sem multas ou pendências." }

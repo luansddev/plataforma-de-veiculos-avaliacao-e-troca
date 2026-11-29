@@ -73,7 +73,7 @@ class AvaliacaoServiceTest {
 
         Marca toyota = cadastrosBaseService.criarMarca("Toyota");
         modeloCorolla = cadastrosBaseService.criarModelo(
-                new ModeloRequest(toyota.getId(), "Corolla", "Sedã", 32.0, 30.0, "26", "1234")
+                new ModeloRequest(toyota.getId(), "Corolla", "Sedã", "26", "1234")
         );
 
         carroDaAna = veiculoUsuarioService.cadastrar(
@@ -81,7 +81,7 @@ class AvaliacaoServiceTest {
                 new VeiculoUsuarioRequest(modeloCorolla.getId(), 2020, "Prata", 90_000, "Flex", "Automático", "abc1d23")
         );
 
-        // Registra valor FIPE no CacheFipe (R$ 60.000,00)
+        // Registra valor FIPE no CacheFipe (R$ 60.000,00 - RN19)
         fipeService.registrarOuAtualizarCache("Toyota", "Corolla", 2020, new BigDecimal("60000.00"), "outubro/2026");
 
         // Registra um problema pendente cujo reparo estimado soma R$ 800,00 (peça R$ 600 + mão de obra R$ 200)

@@ -4,14 +4,12 @@ import br.edu.veiculos.enums.PerfilUsuario;
 import br.edu.veiculos.model.Marca;
 import br.edu.veiculos.model.Modelo;
 import br.edu.veiculos.model.Peca;
-import br.edu.veiculos.model.PlanoManutencao;
 import br.edu.veiculos.model.TipoProblema;
 import br.edu.veiculos.model.Usuario;
 import br.edu.veiculos.model.VeiculoCatalogo;
 import br.edu.veiculos.repository.MarcaRepository;
 import br.edu.veiculos.repository.ModeloRepository;
 import br.edu.veiculos.repository.PecaRepository;
-import br.edu.veiculos.repository.PlanoManutencaoRepository;
 import br.edu.veiculos.repository.TipoProblemaRepository;
 import br.edu.veiculos.repository.UsuarioRepository;
 import br.edu.veiculos.repository.VeiculoCatalogoRepository;
@@ -23,7 +21,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 /**
  * Seed de dados de demonstração controlado pela flag {@code app.seed.enabled}.
@@ -42,7 +39,6 @@ public class DataSeeder implements CommandLineRunner {
     private final VeiculoCatalogoRepository veiculoCatalogoRepository;
     private final TipoProblemaRepository tipoProblemaRepository;
     private final PecaRepository pecaRepository;
-    private final PlanoManutencaoRepository planoManutencaoRepository;
     private final FipeService fipeService;
 
     public DataSeeder(@Value("${app.seed.enabled:false}") boolean seedEnabled,
@@ -53,7 +49,6 @@ public class DataSeeder implements CommandLineRunner {
                       VeiculoCatalogoRepository veiculoCatalogoRepository,
                       TipoProblemaRepository tipoProblemaRepository,
                       PecaRepository pecaRepository,
-                      PlanoManutencaoRepository planoManutencaoRepository,
                       FipeService fipeService) {
         this.seedEnabled = seedEnabled;
         this.usuarioRepository = usuarioRepository;
@@ -63,7 +58,6 @@ public class DataSeeder implements CommandLineRunner {
         this.veiculoCatalogoRepository = veiculoCatalogoRepository;
         this.tipoProblemaRepository = tipoProblemaRepository;
         this.pecaRepository = pecaRepository;
-        this.planoManutencaoRepository = planoManutencaoRepository;
         this.fipeService = fipeService;
     }
 
@@ -77,7 +71,7 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     /**
-     * Popula os dados de demonstração de forma idempotente.
+     * Popula os dados iniciais de demonstração de forma idempotente.
      */
     @Transactional
     public void executarSeed() {
@@ -85,7 +79,7 @@ public class DataSeeder implements CommandLineRunner {
         garantirUsuario("Gestor da Plataforma", "gestor@veiculos.com", "Gestor@123", "(11) 98888-0001", PerfilUsuario.GESTOR);
         garantirUsuario("Usuário Demonstração", "usuario@veiculos.com", "Usuario@123", "(11) 97777-0002", PerfilUsuario.USUARIO);
 
-        // 2. Marcas e modelos populares (com pressões de pneus e códigos FIPE)
+        // 2. Marcas e modelos populares (com códigos FIPE)
         Marca toyota = garantirMarca("Toyota");
         Marca volkswagen = garantirMarca("Volkswagen");
         Marca chevrolet = garantirMarca("Chevrolet");
@@ -93,18 +87,18 @@ public class DataSeeder implements CommandLineRunner {
         Marca fiat = garantirMarca("Fiat");
         Marca hyundai = garantirMarca("Hyundai");
 
-        Modelo corolla = garantirModelo(toyota, "Corolla", "Sedã", 32.0, 30.0, "56", "5012");
-        Modelo hilux = garantirModelo(toyota, "Hilux", "Picape", 35.0, 38.0, "56", "5044");
-        Modelo polo = garantirModelo(volkswagen, "Polo", "Hatch", 31.0, 29.0, "59", "8123");
-        Modelo tcross = garantirModelo(volkswagen, "T-Cross", "SUV", 32.0, 32.0, "59", "8510");
-        Modelo onix = garantirModelo(chevrolet, "Onix", "Hatch", 32.0, 30.0, "23", "6201");
-        Modelo tracker = garantirModelo(chevrolet, "Tracker", "SUV", 33.0, 33.0, "23", "9102");
-        Modelo civic = garantirModelo(honda, "Civic", "Sedã", 32.0, 31.0, "34", "4108");
-        Modelo hrv = garantirModelo(honda, "HR-V", "SUV", 32.0, 30.0, "34", "7110");
-        Modelo strada = garantirModelo(fiat, "Strada", "Picape", 33.0, 36.0, "21", "5400");
-        Modelo pulse = garantirModelo(fiat, "Pulse", "SUV", 32.0, 30.0, "21", "9320");
-        Modelo hb20 = garantirModelo(hyundai, "HB20", "Hatch", 32.0, 30.0, "26", "6100");
-        Modelo creta = garantirModelo(hyundai, "Creta", "SUV", 33.0, 33.0, "26", "7820");
+        Modelo corolla = garantirModelo(toyota, "Corolla", "Sedã", "56", "5012");
+        Modelo hilux = garantirModelo(toyota, "Hilux", "Picape", "56", "5044");
+        Modelo polo = garantirModelo(volkswagen, "Polo", "Hatch", "59", "8123");
+        Modelo tcross = garantirModelo(volkswagen, "T-Cross", "SUV", "59", "8510");
+        Modelo onix = garantirModelo(chevrolet, "Onix", "Hatch", "23", "6201");
+        Modelo tracker = garantirModelo(chevrolet, "Tracker", "SUV", "23", "9102");
+        Modelo civic = garantirModelo(honda, "Civic", "Sedã", "34", "4108");
+        Modelo hrv = garantirModelo(honda, "HR-V", "SUV", "34", "7110");
+        Modelo strada = garantirModelo(fiat, "Strada", "Picape", "21", "5400");
+        Modelo pulse = garantirModelo(fiat, "Pulse", "SUV", "21", "9320");
+        Modelo hb20 = garantirModelo(hyundai, "HB20", "Hatch", "26", "6100");
+        Modelo creta = garantirModelo(hyundai, "Creta", "SUV", "26", "7820");
 
         // 3. Cache FIPE para os modelos e anos de referência
         String refFipe = "novembro/2026";
@@ -206,17 +200,6 @@ public class DataSeeder implements CommandLineRunner {
         garantirPeca(tpArCondicionado, null, "Filtro de Cabine Carvão Ativado", "Mann-Filter", new BigDecimal("85.00"), 15_000, 5);
         garantirPeca(tpArCondicionado, null, "Filtro Antipólen Antibacteriano", "Tecfil", new BigDecimal("58.00"), 12_000, 4);
         garantirPeca(tpArCondicionado, null, "Filtro de Cabine Micromesh", "Mahle", new BigDecimal("72.00"), 15_000, 5);
-
-        // 6. Planos de manutenção preventiva para os modelos principais
-        List<Modelo> modelosPrincipais = List.of(
-                corolla, hilux, polo, tcross, onix, tracker, civic, hrv, strada, pulse, hb20, creta
-        );
-        for (Modelo mod : modelosPrincipais) {
-            garantirPlanoManutencao(mod, "Troca de óleo e filtro do motor", 10_000, 12, "Utilizar óleo 100% sintético conforme especificação do fabricante");
-            garantirPlanoManutencao(mod, "Substituição dos filtros de ar e combustível", 20_000, 24, "Inspecionar corpo de borboleta e linha de combustível");
-            garantirPlanoManutencao(mod, "Revisão do sistema de freios e fluido DOT 4", 30_000, 24, "Medir espessura das pastilhas e discos dianteiros/traseiros");
-            garantirPlanoManutencao(mod, "Alinhamento, balanceamento e rodízio de pneus", 10_000, 6, "Calibrar pneus conforme pressão recomendada em PSI do modelo");
-        }
     }
 
     private Usuario garantirUsuario(String nome, String email, String senha, String telefone, PerfilUsuario perfil) {
@@ -238,13 +221,11 @@ public class DataSeeder implements CommandLineRunner {
     private Modelo garantirModelo(Marca marca,
                                   String nome,
                                   String categoria,
-                                  double pressaoDianteiraPsi,
-                                  double pressaoTraseiraPsi,
                                   String codigoFipeMarca,
                                   String codigoFipeModelo) {
         return modeloRepository.findByMarcaIdAndNomeIgnoreCase(marca.getId(), nome)
                 .orElseGet(() -> modeloRepository.save(new Modelo(
-                        marca, nome, categoria, pressaoDianteiraPsi, pressaoTraseiraPsi, codigoFipeMarca, codigoFipeModelo
+                        marca, nome, categoria, codigoFipeMarca, codigoFipeModelo
                 )));
     }
 
@@ -282,16 +263,6 @@ public class DataSeeder implements CommandLineRunner {
         if (!pecaRepository.existsByTipoProblemaIdAndNomeIgnoreCaseAndMarcaPecaIgnoreCase(
                 tipoProblema.getId(), nome, marcaPeca)) {
             pecaRepository.save(new Peca(tipoProblema, modelo, nome, marcaPeca, preco, vidaUtilKm, notaQualidade));
-        }
-    }
-
-    private void garantirPlanoManutencao(Modelo modelo,
-                                         String item,
-                                         Integer intervaloKm,
-                                         Integer intervaloMeses,
-                                         String observacao) {
-        if (!planoManutencaoRepository.existsByModeloIdAndItemIgnoreCase(modelo.getId(), item)) {
-            planoManutencaoRepository.save(new PlanoManutencao(modelo, item, intervaloKm, intervaloMeses, observacao));
         }
     }
 }

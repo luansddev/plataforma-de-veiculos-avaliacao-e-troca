@@ -50,7 +50,7 @@ class VeiculoUsuarioServiceTest {
         bruno = usuarioService.cadastrar("Bruno Lima", "bruno@exemplo.com", "senha5678", null);
         Marca marca = cadastrosBaseService.criarMarca("Volkswagen");
         modeloPadrao = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marca.getId(), "Polo", "Hatch", 31.0, 29.0, "59", "5678")
+                new ModeloRequest(marca.getId(), "Polo", "Hatch", "59", "5678")
         );
     }
 
@@ -109,7 +109,7 @@ class VeiculoUsuarioServiceTest {
     void rn14ImpedeRegressaoDeQuilometragemNoPatch() {
         VeiculoUsuario carro = veiculoUsuarioService.cadastrar(ana.getId(), criarRequest(50_000, "xyz9k87"));
 
-        // Aumentar a quilometragem é permitido
+        // Aumentar a quilometragem é permitido (RN14)
         VeiculoUsuarioRequest patchAumento = new VeiculoUsuarioRequest(
                 null, null, null, 52_500, null, null, null
         );

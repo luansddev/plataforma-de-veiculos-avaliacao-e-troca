@@ -1,9 +1,7 @@
 package br.edu.veiculos.dto;
 
-import java.time.LocalDate;
-
 /**
- * Dados de entrada para cadastro e atualização parcial (PATCH) de {@link br.edu.veiculos.model.VeiculoUsuario}.
+ * Dados de entrada para cadastro e atualização parcial (PATCH) de {@link br.edu.veiculos.model.VeiculoUsuario} (RF18).
  */
 public record VeiculoUsuarioRequest(
         Long usuarioId,
@@ -13,8 +11,7 @@ public record VeiculoUsuarioRequest(
         Integer quilometragem,
         String combustivel,
         String cambio,
-        String placa,
-        LocalDate dataUltimaCalibragem
+        String placa
 ) {
     public VeiculoUsuarioRequest(Long modeloId,
                                  Integer anoModelo,
@@ -23,7 +20,7 @@ public record VeiculoUsuarioRequest(
                                  String combustivel,
                                  String cambio,
                                  String placa) {
-        this(null, modeloId, anoModelo, cor, quilometragem, combustivel, cambio, placa, null);
+        this(null, modeloId, anoModelo, cor, quilometragem, combustivel, cambio, placa);
     }
 }
 

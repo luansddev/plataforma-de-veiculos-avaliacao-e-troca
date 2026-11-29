@@ -57,7 +57,7 @@ class GaragemControllerTest {
         bruno = usuarioService.cadastrar("Bruno Lima", "bruno@exemplo.com", "senha5678", null);
         Marca marca = cadastrosBaseService.criarMarca("Chevrolet");
         modeloPadrao = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marca.getId(), "Onix", "Hatch", 32.0, 30.0, "23", "9876")
+                new ModeloRequest(marca.getId(), "Onix", "Hatch", "23", "9876")
         );
     }
 
@@ -78,7 +78,7 @@ class GaragemControllerTest {
     @Test
     @DisplayName("Fluxo REST completo da garagem: POST, GET, PATCH (RN14) e DELETE respeitando a posse (RN03)")
     void fluxoCompletoRestGaragem() throws Exception {
-        // 1. POST /api/garagem (Ana cadastra seu veículo)
+        // 1. POST /api/garagem (Ana cadastra veículo)
         MvcResult createResult = mockMvc.perform(post("/api/garagem")
                         .header("X-Usuario-Id", ana.getId())
                         .contentType(MediaType.APPLICATION_JSON)

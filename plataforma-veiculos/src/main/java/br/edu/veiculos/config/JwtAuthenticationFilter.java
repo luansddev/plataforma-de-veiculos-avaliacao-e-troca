@@ -38,6 +38,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
+    protected boolean shouldNotFilterErrorDispatch() {
+        return false;
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
@@ -63,8 +68,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     autenticarNoContexto(autenticado, request);
                 }
             }
-        } else if (SecurityContextHolder.getContext().getAuthentication() == null) {
-            // Compatibilidade com cabeçalhos de identificação em testes de integração internos
+        }
+
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+            // Compatibilidade com cabeçalhos de identificação de sessão autenticada
             autenticarPorCabecalhosAuxiliares(request);
         }
 

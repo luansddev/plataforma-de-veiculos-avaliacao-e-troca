@@ -1,7 +1,6 @@
 /* AutoVibe | Detalhes do veículo da garagem integrado com:
    - GET /garagem/:id
    - GET /garagem/:id/problemas
-   - GET /garagem/:id/manutencoes
    - GET /avaliacoes */
 
 function normalizarVeiculo(v) {
@@ -18,9 +17,6 @@ function normalizarVeiculo(v) {
     combustivel: v.combustivel || "",
     cambio: v.cambio || "",
     placa: v.placa || "",
-    dataUltimaCalibragem: v.dataUltimaCalibragem || null,
-    pressaoDianteiraRecomendadaPsi: v.pressaoDianteiraRecomendadaPsi || 32,
-    pressaoTraseiraRecomendadaPsi: v.pressaoTraseiraRecomendadaPsi || 30,
     status: v.status || "ATIVO"
   };
 }
@@ -67,18 +63,13 @@ async function iniciarDetalheGaragem() {
     el("ficha").innerHTML = `<div class="ficha-grade">${ficha.map(([r]) => `<div class="linha"><span>${r}</span><b></b></div>`).join("")}</div>`;
     el("ficha").querySelectorAll("b").forEach((b, i) => (b.textContent = ficha[i][1]));
 
-    const [problemasResp, manutencoesResp, avaliacoesResp] = await Promise.all([
+    const [problemasResp, avaliacoesResp] = await Promise.all([
       AutoVibeAPI.get(`/garagem/${v.id}/problemas`).catch(() => []),
-      AutoVibeAPI.get(`/garagem/${v.id}/manutencoes`).catch(() => null),
       AutoVibeAPI.get("/avaliacoes").catch(() => [])
     ]);
 
     const problemas = Array.isArray(problemasResp) ? problemasResp : [];
     const pend = problemas.filter((p) => p.status === "PENDENTE").length;
-
-    const itensPlano = (manutencoesResp && Array.isArray(manutencoesResp.itensPlano)) ? manutencoesResp.itensPlano : [];
-    const atras = itensPlano.filter((s) => s.status === "ATRASADA").length;
-    const prox = itensPlano.filter((s) => s.status === "PROXIMA").length;
 
     const avalsVeiculo = (Array.isArray(avaliacoesResp) ? avaliacoesResp : [])
       .filter((a) => a.veiculoUsuarioId === v.id)
@@ -93,14 +84,6 @@ async function iniciarDetalheGaragem() {
         pend ? "Há reparos pendentes que reduzem o valor da avaliação." : "Nenhum problema pendente registrado.",
         "Ver problemas e peças",
         `../usuario/problemas.html?id=${v.id}`,
-        trocado
-      ),
-      resumoCard(
-        "Revisões",
-        atras ? BADGE("perigo", `${atras} atrasada${atras > 1 ? "s" : ""}`) : prox ? BADGE("aviso", `${prox} próxima${prox > 1 ? "s" : ""}`) : BADGE("ok", "Em dia"),
-        "Plano de manutenção conferido pela quilometragem e data.",
-        "Ver revisões",
-        `../usuario/revisoes.html?id=${v.id}`,
         trocado
       ),
       resumoCard(

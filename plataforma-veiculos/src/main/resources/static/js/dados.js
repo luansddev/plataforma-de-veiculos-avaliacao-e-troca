@@ -27,7 +27,10 @@
 
   function obterToken() {
     try {
-      return localStorage.getItem(CHAVE_TOKEN) || sessionStorage.getItem(CHAVE_TOKEN) || null;
+      const raw = localStorage.getItem(CHAVE_TOKEN) || sessionStorage.getItem(CHAVE_TOKEN) || null;
+      if (!raw) return null;
+      const limpo = String(raw).trim().replace(/^["']+|["']+$/g, "").replace(/^Bearer\s+/i, "").trim();
+      return limpo || null;
     } catch (e) {
       return null;
     }
@@ -136,6 +139,15 @@
       const token = obterToken();
       if (token && !reqHeaders.has("Authorization")) {
         reqHeaders.set("Authorization", `Bearer ${token}`);
+      }
+      const uSessao = obterUsuarioSessao();
+      if (uSessao) {
+        if (uSessao.id && !reqHeaders.has("X-Usuario-Id")) {
+          reqHeaders.set("X-Usuario-Id", String(uSessao.id));
+        }
+        if (uSessao.perfil && !reqHeaders.has("X-Usuario-Perfil")) {
+          reqHeaders.set("X-Usuario-Perfil", String(uSessao.perfil));
+        }
       }
     }
 
@@ -285,8 +297,8 @@ const parametro = (nome) => new URLSearchParams(window.location.search).get(nome
 /* ---------- Garagem do usuário ---------- */
 const CHAVE_GARAGEM = "autovibe.garagem";
 const GARAGEM_PADRAO = [
-  { id: 1, marca: "Volkswagen", modelo: "Polo 1.0 TSI", anoModelo: 2020, cor: "Prata", km: 90000, combustivel: "Flex", cambio: "Manual", placa: "ABC1D23", status: "ATIVO", alertas: [["aviso", "Revisão próxima"]] },
-  { id: 2, marca: "Fiat",       modelo: "Uno Way 1.0",  anoModelo: 2014, cor: "Branco", km: 128000, combustivel: "Flex", cambio: "Manual", placa: "QWE4R56", status: "ATIVO", alertas: [["perigo", "Revisão atrasada"]] },
+  { id: 1, marca: "Volkswagen", modelo: "Polo 1.0 TSI", anoModelo: 2020, cor: "Prata", km: 90000, combustivel: "Flex", cambio: "Manual", placa: "ABC1D23", status: "ATIVO", alertas: [] },
+  { id: 2, marca: "Fiat",       modelo: "Uno Way 1.0",  anoModelo: 2014, cor: "Branco", km: 128000, combustivel: "Flex", cambio: "Manual", placa: "QWE4R56", status: "ATIVO", alertas: [] },
   { id: 3, marca: "Honda",      modelo: "Fit EX 1.5",   anoModelo: 2016, cor: "Cinza", km: 82000, combustivel: "Flex", cambio: "Automático", placa: "KKK1A11", status: "TROCADO", alertas: [] }
 ];
 function garagem() {
@@ -330,12 +342,7 @@ const SVG_CARRO = (largura = 132, traco = 2.4, cor = "#C9A24B") =>
   `<svg width="${largura}" height="${Math.round(largura * 0.378)}" viewBox="0 0 240 90" fill="none" stroke="${cor}" stroke-width="${traco}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 64 L18 50 Q22 42 34 40 L70 36 Q84 18 106 16 L146 16 Q168 18 182 36 L210 42 Q226 46 228 60 L228 64 L210 64 M182 64 L70 64 M42 64 L14 64"/><circle cx="56" cy="66" r="14"/><circle cx="196" cy="66" r="14"/><path d="M84 36 L96 22 L142 22 L158 36 Z"/></svg>`;
 const BADGE = (tipo, texto) => `<span class="badge ${tipo}"><i></i>${texto}</span>`;
 
-/* ---------- Dados de exemplo por veículo da garagem (problemas, revisões, avaliação) ---------- */
-const PLANO_MANUTENCAO = [
-  { id: "oleo",    nome: "Troca de óleo e filtro", regra: "A cada 10.000 km ou 12 meses", intervalo: 10000 },
-  { id: "ar",      nome: "Filtro de ar",           regra: "A cada 15.000 km",             intervalo: 15000 },
-  { id: "correia", nome: "Correia dentada",        regra: "A cada 60.000 km",             intervalo: 60000 }
-];
+/* ---------- Dados de exemplo por veículo da garagem (problemas, avaliação) ---------- */
 const EXTRAS = {
   1: {
     problemas: [
@@ -347,28 +354,12 @@ const EXTRAS = {
         ] },
       { id: 2, nome: "Lâmpada do farol queimada", gravidade: "baixa", status: "RESOLVIDO", maoObra: 0, pecas: [] }
     ],
-    revisoes: {
-      ultimos: { oleo: { km: 80800, data: "2026-03-14" }, ar: { km: 85000, data: "2026-06-20" }, correia: { km: 27000, data: "2022-02-02" } },
-      historico: [
-        { nome: "Filtro de ar", data: "2026-06-20", km: 85000 },
-        { nome: "Óleo e filtro", data: "2026-03-14", km: 80800 },
-        { nome: "Correia dentada", data: "2022-02-02", km: 27000 }
-      ]
-    },
     avaliacao: { valor: 51070, validade: "2026-11-19", pendentes: 2 }
   }
 };
-function extrasDoVeiculo(id) { return EXTRAS[id] || { problemas: [], revisoes: { ultimos: {}, historico: [] }, avaliacao: null }; }
+function extrasDoVeiculo(id) { return EXTRAS[id] || { problemas: [], avaliacao: null }; }
 
-function statusRevisao(item, ultimo, kmAtual) {
-  if (!ultimo) return { tipo: "neutro", texto: "Sem registro", proxima: null };
-  const proxima = ultimo.km + item.intervalo;
-  const falta = proxima - kmAtual;
-  if (falta < 0) return { tipo: "perigo", texto: `Atrasada · venceu há ${Math.abs(falta).toLocaleString("pt-BR")} km`, proxima, ordem: "atrasada" };
-  if (falta <= 1000) return { tipo: "aviso", texto: `Próxima · faltam ${falta.toLocaleString("pt-BR")} km`, proxima, ordem: "proxima" };
-  return { tipo: "ok", texto: "Em dia", proxima, ordem: "emdia" };
-}
-const CHAVE_REVISOES = "autovibe.revisoes", CHAVE_PROBLEMAS = "autovibe.problemas";
+const CHAVE_PROBLEMAS = "autovibe.problemas";
 function lerArmazenado(chave, padrao) { try { const v = JSON.parse(localStorage.getItem(chave)); return v == null ? padrao : v; } catch (e) { return padrao; } }
 function gravarArmazenado(chave, valor) { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { /* ignora */ } }
 
@@ -506,12 +497,11 @@ const PARAMETROS_PADRAO = {
   fatores: { EXCELENTE: 1, BOM: 0.95, REGULAR: 0.88, RUIM: 0.78 },
   limites: { EXCELENTE: 14, BOM: 10, REGULAR: 6 },
   kmAno: 12000, perdaPorMilKm: 0.5, validadeDias: 7, reservaHoras: 72, maxPropostas: 3,
-  faixaMin: 60, faixaMax: 150, ajusteMax: 10, maxVeiculos: 10,
-  planoIntervalos: { oleo: 10000, ar: 15000, correia: 60000 }
+  faixaMin: 60, faixaMax: 150, ajusteMax: 10, maxVeiculos: 10
 };
 function parametros() {
   const s = lerArmazenado(CHAVE_PARAMETROS, {});
-  return { ...PARAMETROS_PADRAO, ...s, fatores: { ...PARAMETROS_PADRAO.fatores, ...(s.fatores || {}) }, limites: { ...PARAMETROS_PADRAO.limites, ...(s.limites || {}) }, planoIntervalos: { ...PARAMETROS_PADRAO.planoIntervalos, ...(s.planoIntervalos || {}) } };
+  return { ...PARAMETROS_PADRAO, ...s, fatores: { ...PARAMETROS_PADRAO.fatores, ...(s.fatores || {}) }, limites: { ...PARAMETROS_PADRAO.limites, ...(s.limites || {}) } };
 }
 function somarDias(iso, n) {
   const [a, m, d] = iso.split("-").map(Number), t = new Date(a, m - 1, d + n);
@@ -524,8 +514,6 @@ function haTempo(iso) {
 }
 function gravarCatalogo() { gravarArmazenado(CHAVE_CATALOGO, CATALOGO); }
 (function aplicarEstadoSalvo() {
-  const P = parametros();
-  PLANO_MANUTENCAO.forEach((i) => { i.intervalo = P.planoIntervalos[i.id] || i.intervalo; });
   const cat = lerArmazenado(CHAVE_CATALOGO, null);
   if (Array.isArray(cat)) CATALOGO.splice(0, CATALOGO.length, ...cat);
   const marcas = lerArmazenado(CHAVE_MARCAS, null);

@@ -7,6 +7,7 @@ import br.edu.veiculos.exception.DadoInvalidoException;
 import br.edu.veiculos.exception.NaoAutenticadoException;
 import br.edu.veiculos.exception.RecursoNaoEncontradoException;
 import br.edu.veiculos.exception.RegraDeNegocioException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -68,5 +69,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(ErroResponse.criar(ex.getCodigoRegra(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroResponse> tratarViolacaoIntegridade(DataIntegrityViolationException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ErroResponse.criar("CONFLITO", "Não foi possível excluir ou alterar o registro pois ele possui vínculos ativos."));
     }
 }

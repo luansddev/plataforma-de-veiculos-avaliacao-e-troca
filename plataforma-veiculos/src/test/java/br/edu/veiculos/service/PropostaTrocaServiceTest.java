@@ -87,7 +87,7 @@ class PropostaTrocaServiceTest {
 
         Marca marca = cadastrosBaseService.criarMarca("Toyota");
         modeloPadrao = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marca.getId(), "Corolla", "Sedã", 32.0, 30.0, "26", "1234")
+                new ModeloRequest(marca.getId(), "Corolla", "Sedã", "26", "1234")
         );
 
         carroDaAna = veiculoUsuarioService.cadastrar(
@@ -267,7 +267,7 @@ class PropostaTrocaServiceTest {
 
         assertEquals(StatusPropostaTroca.CONCLUIDA, concluida.getStatus());
 
-        // 1. Carro do catálogo virou VENDIDO
+        // 1. Carro do catálogo passou para VENDIDO
         VeiculoCatalogo c1NoBanco = veiculoCatalogoRepository.findById(c1.getId()).orElseThrow();
         assertEquals(StatusVeiculoCatalogo.VENDIDO, c1NoBanco.getStatus());
         assertNull(c1NoBanco.getReservadoAte());

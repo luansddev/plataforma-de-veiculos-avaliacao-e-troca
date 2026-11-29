@@ -17,12 +17,11 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
  * Carro que pertence a um {@link Usuario}: representa o veículo da "garagem" do usuário
- * que pode acompanhar manutenção/calibragem e ser avaliado para troca.
+ * que pode ser avaliado para troca.
  *
  * <p>Relacionamentos JPA:</p>
  * <ul>
@@ -76,9 +75,6 @@ public class VeiculoUsuario {
     @Column(nullable = false)
     private String placa;
 
-    @Column(name = "data_ultima_calibragem")
-    private LocalDate dataUltimaCalibragem;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StatusVeiculoUsuario status;
@@ -109,7 +105,6 @@ public class VeiculoUsuario {
         this.combustivel = Validacao.textoObrigatorio(combustivel, "combustível");
         this.cambio = Validacao.textoObrigatorio(cambio, "câmbio");
         this.placa = Validacao.placa(placa);
-        this.dataUltimaCalibragem = null;
         this.status = StatusVeiculoUsuario.ATIVO;
         LocalDateTime agora = LocalDateTime.now();
         this.criadoEm = agora;
@@ -164,11 +159,6 @@ public class VeiculoUsuario {
 
     public String getPlaca() {
         return placa;
-    }
-
-    /** É {@code null} enquanto nenhuma calibragem tiver sido registrada. */
-    public LocalDate getDataUltimaCalibragem() {
-        return dataUltimaCalibragem;
     }
 
     public StatusVeiculoUsuario getStatus() {
@@ -226,11 +216,6 @@ public class VeiculoUsuario {
 
     public void alterarPlaca(String novaPlaca) {
         this.placa = Validacao.placa(novaPlaca);
-        this.atualizadoEm = LocalDateTime.now();
-    }
-
-    public void registrarCalibragem(LocalDate data) {
-        this.dataUltimaCalibragem = Validacao.objetoObrigatorio(data, "data da calibragem");
         this.atualizadoEm = LocalDateTime.now();
     }
 

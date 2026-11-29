@@ -19,6 +19,8 @@ public interface PropostaTrocaRepository extends JpaRepository<PropostaTroca, Lo
 
     long countByAvaliacaoIdAndStatus(Long avaliacaoId, StatusPropostaTroca status);
 
+    List<PropostaTroca> findByVeiculoCatalogoId(Long veiculoCatalogoId);
+
     List<PropostaTroca> findByVeiculoCatalogoIdAndStatus(Long veiculoCatalogoId, StatusPropostaTroca status);
 
     boolean existsByVeiculoCatalogoIdAndStatus(Long veiculoCatalogoId, StatusPropostaTroca status);

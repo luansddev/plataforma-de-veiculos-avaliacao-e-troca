@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class VeiculoCatalogoTest {
 
     private final int anoAtual = Year.now().getValue();
-    private final Modelo modelo = new Modelo(new Marca("Toyota"), "Corolla", "Sedã", 32, 30, "26", "1234");
+    private final Modelo modelo = new Modelo(new Marca("Toyota"), "Corolla", "Sedã", "26", "1234");
 
     private VeiculoCatalogo criar(int anoFabricacao, int anoModelo, int quilometragem, BigDecimal preco) {
         return new VeiculoCatalogo(modelo, anoFabricacao, anoModelo, "Prata", quilometragem,
@@ -30,7 +30,7 @@ class VeiculoCatalogoTest {
     }
 
     @Test
-    @DisplayName("5. Cria um veículo do catálogo com dados válidos")
+    @DisplayName("5. Cria um veículo do catálogo com dados válidos (RN06)")
     void criaVeiculoValido() {
         VeiculoCatalogo veiculo = criar(anoAtual - 2, anoAtual - 1, 30_000, new BigDecimal("98500"));
 

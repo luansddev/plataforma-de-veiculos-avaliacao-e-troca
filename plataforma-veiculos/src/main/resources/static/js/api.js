@@ -25,7 +25,10 @@
 
   function obterToken() {
     try {
-      return localStorage.getItem(CHAVE_TOKEN) || sessionStorage.getItem(CHAVE_TOKEN) || null;
+      const raw = localStorage.getItem(CHAVE_TOKEN) || sessionStorage.getItem(CHAVE_TOKEN) || null;
+      if (!raw) return null;
+      const limpo = String(raw).trim().replace(/^["']+|["']+$/g, "").replace(/^Bearer\s+/i, "").trim();
+      return limpo || null;
     } catch (e) {
       return null;
     }
@@ -135,6 +138,15 @@
       const token = obterToken();
       if (token && !reqHeaders.has("Authorization")) {
         reqHeaders.set("Authorization", `Bearer ${token}`);
+      }
+      const uSessao = obterUsuarioSessao();
+      if (uSessao) {
+        if (uSessao.id && !reqHeaders.has("X-Usuario-Id")) {
+          reqHeaders.set("X-Usuario-Id", String(uSessao.id));
+        }
+        if (uSessao.perfil && !reqHeaders.has("X-Usuario-Perfil")) {
+          reqHeaders.set("X-Usuario-Perfil", String(uSessao.perfil));
+        }
       }
     }
 

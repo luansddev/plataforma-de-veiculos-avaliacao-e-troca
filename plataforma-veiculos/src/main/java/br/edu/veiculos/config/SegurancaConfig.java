@@ -84,7 +84,8 @@ public class SegurancaConfig {
                         }))
                 .authorizeHttpRequests(auth -> auth
                         // 1. Rotas Públicas / Leitura Aberta e Recursos Estáticos do Front-end
-                        .requestMatchers("/", "/index.html", "/favicon.ico", "/static/**", "/templates/**",
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/", "/index.html", "/error", "/favicon.ico", "/static/**", "/templates/**",
                                 "/publico/**", "/usuario/**", "/gestor/**", "/css/**", "/js/**", "/img/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
@@ -94,10 +95,11 @@ public class SegurancaConfig {
                         .requestMatchers(HttpMethod.GET, "/api/tipos-problema", "/api/tipos-problema/**", "/api/pecas",
                                 "/api/pecas/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/planos-manutencao", "/api/planos-manutencao/**").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
 
                         // 2. Rotas Restritas ao GESTOR (Matriz de Permissões - Seção 2)
+                        .requestMatchers(HttpMethod.DELETE, "/api/gestor/catalogo", "/api/gestor/catalogo/**").hasRole("GESTOR")
+                        .requestMatchers("/api/gestor/catalogo", "/api/gestor/catalogo/**").hasRole("GESTOR")
                         .requestMatchers("/api/gestor/**").hasRole("GESTOR")
                         .requestMatchers("/api/parametros", "/api/parametros/**").hasRole("GESTOR")
                         .requestMatchers(HttpMethod.POST, "/api/marcas", "/api/marcas/**", "/api/modelos",
@@ -118,9 +120,6 @@ public class SegurancaConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/tipos-problema", "/api/tipos-problema/**",
                                 "/api/pecas", "/api/pecas/**")
                         .hasRole("GESTOR")
-                        .requestMatchers(HttpMethod.POST, "/api/planos-manutencao", "/api/planos-manutencao/**").hasRole("GESTOR")
-                        .requestMatchers(HttpMethod.PATCH, "/api/planos-manutencao", "/api/planos-manutencao/**").hasRole("GESTOR")
-                        .requestMatchers(HttpMethod.DELETE, "/api/planos-manutencao", "/api/planos-manutencao/**").hasRole("GESTOR")
                         .requestMatchers(HttpMethod.PATCH, "/api/avaliacoes/*/ajuste").hasRole("GESTOR")
                         .requestMatchers(HttpMethod.PATCH, "/api/propostas/*/aceitar", "/api/propostas/*/recusar",
                                 "/api/propostas/*/concluir")

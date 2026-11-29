@@ -54,7 +54,7 @@ class VeiculoCatalogoServiceTest {
     void setUp() {
         marcaPadrao = cadastrosBaseService.criarMarca("Toyota");
         modeloPadrao = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marcaPadrao.getId(), "Corolla", "Sedã", 32.0, 30.0, "26", "1234")
+                new ModeloRequest(marcaPadrao.getId(), "Corolla", "Sedã", "26", "1234")
         );
     }
 
@@ -232,7 +232,7 @@ class VeiculoCatalogoServiceTest {
         assertFalse(modeloInativado.isAtivo());
         assertFalse(marcaInativada.isAtiva());
 
-        // Ambos continuam existindo fisicamente no banco de dados
+        // Ambos continuam existindo no banco de dados
         assertTrue(modeloRepository.existsById(modeloPadrao.getId()));
         assertTrue(marcaRepository.existsById(marcaPadrao.getId()));
     }

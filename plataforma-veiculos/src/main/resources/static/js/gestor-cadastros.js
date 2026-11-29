@@ -1,7 +1,6 @@
 /* AutoVibe | Cadastros-base do gestor integrados com a API REST:
    - CRUD /marcas e /modelos (DELETE realiza inativação lógica RN07)
-   - CRUD /tipos-problema e /pecas (DELETE realiza inativação lógica)
-   - CRUD /planos-manutencao */
+   - CRUD /tipos-problema e /pecas (DELETE realiza inativação lógica) */
 
 let marcasLista = [];
 let modelosLista = [];
@@ -10,8 +9,6 @@ let marcaSelId = null;
 let tiposProblemaLista = [];
 let pecasLista = [];
 let tipoProbSelId = null;
-
-let planosLista = [];
 
 const erroEm = (id, msg) => {
   const c = document.querySelector(`[data-campo="${id}"]`);
@@ -37,7 +34,6 @@ function trocarAbaCad(aba) {
   );
   el("sec-marcas-modelos").hidden = aba !== "marcas-modelos";
   el("sec-problemas-pecas").hidden = aba !== "problemas-pecas";
-  el("sec-planos").hidden = aba !== "planos";
 }
 
 document.getElementById("abas-cad").addEventListener("click", (e) => {
@@ -75,13 +71,6 @@ function popularSelectsModelos() {
     .join("");
   if (el("pc-modelo")) {
     el("pc-modelo").innerHTML = `<option value="">Universal (todos os modelos)</option>` + opcoes;
-  }
-  if (el("pl-modelo")) {
-    const atual = el("pl-modelo").value;
-    el("pl-modelo").innerHTML = opcoes;
-    if (atual && modelosLista.some((m) => String(m.id) === atual)) {
-      el("pl-modelo").value = atual;
-    }
   }
 }
 
@@ -132,7 +121,7 @@ function desenharMarcasEModelos() {
   modelosDaMarca.forEach((mo) => {
     const li = document.createElement("li");
     li.innerHTML = `<span class="nome"></span><div style="display:flex;gap:10px"><button type="button" class="link-acao" data-ed>Editar</button><button type="button" class="link-acao link-perigo" data-ex>Inativar</button></div>`;
-    li.querySelector(".nome").textContent = `${mo.nome} · ${mo.categoria} (${mo.pressaoDianteiraPsi}/${mo.pressaoTraseiraPsi} psi)`;
+    li.querySelector(".nome").textContent = `${mo.nome} · ${mo.categoria}`;
     li.querySelector("[data-ed]").onclick = async () => {
       const novoNome = prompt("Nome do modelo:", mo.nome);
       if (!novoNome || !novoNome.trim()) return;
@@ -140,9 +129,7 @@ function desenharMarcasEModelos() {
         await AutoVibeAPI.patch(`/modelos/${mo.id}`, {
           marcaId: mo.marcaId,
           nome: novoNome.trim(),
-          categoria: mo.categoria,
-          pressaoDianteiraPsi: mo.pressaoDianteiraPsi,
-          pressaoTraseiraPsi: mo.pressaoTraseiraPsi
+          categoria: mo.categoria
         });
         toast("Modelo atualizado.");
         await carregarMarcasEModelos();
@@ -194,8 +181,6 @@ el("form-modelo").addEventListener("submit", async (e) => {
       marcaId: marcaSelId,
       nome: n,
       categoria: el("mod-cat").value,
-      pressaoDianteiraPsi: Number(el("mod-psi-d").value || 32),
-      pressaoTraseiraPsi: Number(el("mod-psi-t").value || 30),
       codigoFipeMarca: String(marcaSelId),
       codigoFipeModelo: String(Date.now()).slice(-4)
     });
@@ -368,102 +353,7 @@ el("form-peca").addEventListener("submit", async (e) => {
   }
 });
 
-// ============================================================================
-// 3. PLANOS DE MANUTENÇÃO (/planos-manutencao)
-// ============================================================================
-
-async function carregarPlanos() {
-  try {
-    const resp = await AutoVibeAPI.get("/planos-manutencao");
-    planosLista = Array.isArray(resp) ? resp : [];
-    desenharPlanos();
-  } catch (e) {
-    toast(e.message || "Erro ao carregar planos de manutenção.", true);
-  }
-}
-
-function desenharPlanos() {
-  const ul = el("lista-planos");
-  if (!ul) return;
-  ul.replaceChildren();
-
-  const modeloFiltro = el("pl-modelo") ? Number(el("pl-modelo").value) : null;
-  const filtrados = modeloFiltro
-    ? planosLista.filter((p) => p.modeloId === modeloFiltro)
-    : planosLista;
-
-  filtrados.forEach((p) => {
-    const li = document.createElement("li");
-    const intervalos = [];
-    if (p.intervaloKm) intervalos.push(km(p.intervaloKm));
-    if (p.intervaloMeses) intervalos.push(`${p.intervaloMeses} meses`);
-    li.innerHTML = `<span class="nome"></span><div style="display:flex;gap:10px"><button type="button" class="link-acao" data-ed>Editar</button><button type="button" class="link-acao link-perigo" data-ex>Excluir</button></div>`;
-    li.querySelector(".nome").textContent = `${p.marcaNome || ""} ${p.modeloNome || ""} · ${p.item} (${intervalos.join(" ou ")})`;
-    li.querySelector("[data-ed]").onclick = async () => {
-      const novoKm = prompt(`Novo intervalo em km para "${p.item}":`, p.intervaloKm || 10000);
-      if (!novoKm) return;
-      try {
-        await AutoVibeAPI.patch(`/planos-manutencao/${p.id}`, {
-          intervaloKm: Number(novoKm)
-        });
-        toast("Item do plano atualizado.");
-        await carregarPlanos();
-      } catch (err) {
-        toast(err.message || "Erro ao atualizar item do plano.", true);
-      }
-    };
-    li.querySelector("[data-ex]").onclick = async () => {
-      if (!confirm(`Remover "${p.item}" do plano de manutenção?`)) return;
-      try {
-        await AutoVibeAPI.delete(`/planos-manutencao/${p.id}`);
-        toast("Item removido do plano.");
-        await carregarPlanos();
-      } catch (err) {
-        toast(err.message || "Erro ao remover item do plano.", true);
-      }
-    };
-    ul.appendChild(li);
-  });
-
-  if (!filtrados.length) {
-    ul.innerHTML = `<li class="vazio-li">Nenhum item de revisão cadastrado para este modelo.</li>`;
-  }
-}
-
-if (el("pl-modelo")) {
-  el("pl-modelo").addEventListener("change", desenharPlanos);
-}
-
-el("form-plano").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const modeloId = Number(el("pl-modelo").value);
-  const item = el("pl-item").value.trim();
-  const intervaloKm = el("pl-km").value ? Number(el("pl-km").value) : null;
-  const intervaloMeses = el("pl-meses").value ? Number(el("pl-meses").value) : null;
-
-  erroEm("pl-item", item.length < 3 ? "Informe a descrição do item." : "");
-  erroEm("pl-km", !intervaloKm && !intervaloMeses ? "Informe o intervalo em km ou meses (RN15)." : "");
-  if (!modeloId || item.length < 3 || (!intervaloKm && !intervaloMeses)) return;
-
-  try {
-    await AutoVibeAPI.post("/planos-manutencao", {
-      modeloId,
-      item,
-      intervaloKm,
-      intervaloMeses,
-      observacao: null
-    });
-    el("pl-item").value = "";
-    el("pl-km").value = "";
-    el("pl-meses").value = "";
-    toast("Item adicionado ao plano de manutenção.");
-    await carregarPlanos();
-  } catch (err) {
-    toast(err.message || "Erro ao cadastrar item do plano.", true);
-  }
-});
-
 document.addEventListener("DOMContentLoaded", async () => {
   await carregarMarcasEModelos();
-  await Promise.all([carregarProblemasEPecas(), carregarPlanos()]);
+  await carregarProblemasEPecas();
 });

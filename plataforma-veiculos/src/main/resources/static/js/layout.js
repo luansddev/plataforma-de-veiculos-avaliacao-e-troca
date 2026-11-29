@@ -5,7 +5,7 @@
   const LOGO = (t) => `<svg width="${t}" height="${t}" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#C9A24B"/><path d="M7 23 L15 7 L23 23" fill="none" stroke="#14161A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 13 V15.5 M15 18.5 V21" fill="none" stroke="#14161A" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 
   const MENU_USUARIO = [
-    ["Garagem", [["garagem", "home", "Minha garagem", "../usuario/garagem.html"], ["problemas", "tool", "Problemas e peças", "../usuario/problemas.html"], ["revisoes", "clock", "Revisões", "../usuario/revisoes.html"]]],
+    ["Garagem", [["garagem", "home", "Minha garagem", "../usuario/garagem.html"], ["problemas", "tool", "Problemas e peças", "../usuario/problemas.html"]]],
     ["Avaliação e troca", [["avaliacao", "eval", "Nova avaliação", "../usuario/nova-avaliacao.html"], ["sugestoes", "swap", "Sugestões de troca", "../usuario/sugestoes.html"], ["propostas", "doc", "Minhas propostas", "../usuario/propostas.html"]]],
     ["Conta", [["perfil", "user", "Perfil e senha", "../usuario/perfil.html"]]]
   ];

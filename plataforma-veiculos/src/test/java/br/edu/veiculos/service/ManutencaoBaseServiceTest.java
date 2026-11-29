@@ -55,7 +55,7 @@ class ManutencaoBaseServiceTest {
         );
         Marca marca = cadastrosBaseService.criarMarca("Fiat");
         modeloPadrao = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marca.getId(), "Argo", "Hatch", 32.0, 30.0, "21", "7890")
+                new ModeloRequest(marca.getId(), "Argo", "Hatch", "21", "7890")
         );
     }
 
@@ -203,7 +203,7 @@ class ManutencaoBaseServiceTest {
         assertFalse(pecaInativada.isAtiva());
         assertFalse(tipoInativado.isAtivo());
 
-        // Confirma que os registros continuam existindo fisicamente no banco
+        // Confirma que os registros continuam existindo no banco
         assertTrue(pecaRepository.existsById(peca.getId()));
         assertTrue(tipoProblemaRepository.existsById(tipoProblemaPadrao.getId()));
     }

@@ -5,11 +5,9 @@ import br.edu.veiculos.exception.DadoInvalidoException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
 import java.time.Year;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -18,14 +16,14 @@ class VeiculoUsuarioTest {
     private final int anoAtual = Year.now().getValue();
     private final Usuario ana = new Usuario("Ana", "ana@exemplo.com", "senha1234");
     private final Usuario bruno = new Usuario("Bruno", "bruno@exemplo.com", "senha5678");
-    private final Modelo modelo = new Modelo(new Marca("Toyota"), "Corolla", "Sedã", 32, 30, "26", "1234");
+    private final Modelo modelo = new Modelo(new Marca("Toyota"), "Corolla", "Sedã", "26", "1234");
 
     private VeiculoUsuario criarDe(Usuario dono) {
         return new VeiculoUsuario(dono, modelo, anoAtual - 6, "Preto", 72_000, "Flex", "Manual", "xyz9k87");
     }
 
     @Test
-    @DisplayName("10. Cria veículo de usuário associado ao proprietário e ao modelo corretos")
+    @DisplayName("10. Cria veículo de usuário associado ao proprietário e ao modelo corretos (RF18)")
     void criaVeiculoAssociadoAoProprietarioCorreto() {
         VeiculoUsuario carroDaAna = criarDe(ana);
         VeiculoUsuario carroDoBruno = criarDe(bruno);
@@ -40,7 +38,6 @@ class VeiculoUsuarioTest {
         assertEquals("Manual", carroDaAna.getCambio());
         assertEquals("XYZ9K87", carroDaAna.getPlaca());
         assertEquals(StatusVeiculoUsuario.ATIVO, carroDaAna.getStatus());
-        assertNull(carroDaAna.getDataUltimaCalibragem());
     }
 
     @Test
@@ -80,18 +77,5 @@ class VeiculoUsuarioTest {
         assertEquals(75_000, carro.getQuilometragem());
 
         assertThrows(DadoInvalidoException.class, () -> carro.atualizarQuilometragem(-1));
-    }
-
-    @Test
-    @DisplayName("Registra a data da última calibragem e recusa data ausente")
-    void registraCalibragem() {
-        VeiculoUsuario carro = criarDe(ana);
-        LocalDate data = LocalDate.of(2026, 10, 1);
-
-        carro.registrarCalibragem(data);
-        assertEquals(data, carro.getDataUltimaCalibragem());
-
-        assertThrows(DadoInvalidoException.class, () -> carro.registrarCalibragem(null));
-        assertEquals(data, carro.getDataUltimaCalibragem());
     }
 }

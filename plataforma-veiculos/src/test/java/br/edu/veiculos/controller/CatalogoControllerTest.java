@@ -76,7 +76,7 @@ class CatalogoControllerTest {
     void setUp() {
         Marca marca = cadastrosBaseService.criarMarca("Honda");
         modeloPadrao = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marca.getId(), "Civic", "Sedã", 32.0, 30.0, "25", "4321")
+                new ModeloRequest(marca.getId(), "Civic", "Sedã", "25", "4321")
         );
         bearerGestor = "Bearer " + jwtService.gerarToken(null, "gestor@sistema.com", PerfilUsuario.GESTOR);
     }
@@ -102,7 +102,7 @@ class CatalogoControllerTest {
     @Test
     @DisplayName("POST, PATCH, PATCH status, GET paginado público e DELETE em /api/gestor/catalogo e /api/catalogo")
     void fluxoCompletoRestCatalogo() throws Exception {
-        // 1. POST /api/gestor/catalogo (autenticado como GESTOR via JWT)
+        // 1. POST /api/gestor/catalogo (autenticado como GESTOR)
         MvcResult createResult = mockMvc.perform(post("/api/gestor/catalogo")
                         .header("Authorization", bearerGestor)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -152,6 +152,13 @@ class CatalogoControllerTest {
 
         // 5. DELETE /api/gestor/catalogo/{id}
         mockMvc.perform(delete("/api/gestor/catalogo/" + id)
+                        .header("Authorization", bearerGestor))
+                .andExpect(status().isNoContent());
+
+        // 6. DELETE de veículo do seed mesmo quando possui propostas vinculadas (retorna 204 e não 401)
+        dataSeeder.executarSeed();
+        Long idSeed = veiculoCatalogoRepository.findAll().get(0).getId();
+        mockMvc.perform(delete("/api/gestor/catalogo/" + idSeed)
                         .header("Authorization", bearerGestor))
                 .andExpect(status().isNoContent());
     }

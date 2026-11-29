@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST para a Garagem do Usuário (veículos privados).
+ * Controlador REST para a Garagem do Usuário (veículos privados — RF18).
  */
 @RestController
 public class GaragemController {

@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Plataforma de Veículos com Avaliação e Troca — DDL PostgreSQL (Seção 7)
--- 14 Tabelas relacionais com UNIQUE, CHECK, FOREIGN KEY (ON DELETE RESTRICT)
+-- 12 Tabelas relacionais com UNIQUE, CHECK, FOREIGN KEY (ON DELETE RESTRICT)
 -- e índice composto em veiculos_catalogo(status, modelo_id, preco).
 -- =============================================================================
 
@@ -29,22 +29,19 @@ CREATE TABLE IF NOT EXISTS marcas (
     CONSTRAINT uk_marcas_nome UNIQUE (nome)
 );
 
--- 3. MODELOS (RF10, RN07, RN17)
+-- 3. MODELOS (RF10, RN07)
 CREATE TABLE IF NOT EXISTS modelos (
     id                      BIGSERIAL PRIMARY KEY,
     marca_id                BIGINT           NOT NULL,
     nome                    VARCHAR(120)     NOT NULL,
     categoria               VARCHAR(60)      NOT NULL,
-    pressao_dianteira_psi   DOUBLE PRECISION NOT NULL,
-    pressao_traseira_psi    DOUBLE PRECISION NOT NULL,
     codigo_fipe_marca       VARCHAR(40)      NOT NULL,
     codigo_fipe_modelo      VARCHAR(40)      NOT NULL,
     ativo                   BOOLEAN          NOT NULL DEFAULT TRUE,
     criado_em               TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em           TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_modelos_marca FOREIGN KEY (marca_id) REFERENCES marcas (id) ON DELETE RESTRICT,
-    CONSTRAINT uk_modelos_marca_nome UNIQUE (marca_id, nome),
-    CONSTRAINT ck_modelos_pressao_psi CHECK (pressao_dianteira_psi > 0 AND pressao_traseira_psi > 0)
+    CONSTRAINT uk_modelos_marca_nome UNIQUE (marca_id, nome)
 );
 
 -- 4. VEÍCULOS DO CATÁLOGO (RF05 a RF08, RF11, RN05, RN06, RN08, RN29, RN30)
@@ -77,7 +74,7 @@ CREATE TABLE IF NOT EXISTS veiculos_catalogo (
 CREATE INDEX IF NOT EXISTS idx_veiculos_catalogo_status_modelo_preco
     ON veiculos_catalogo (status, modelo_id, preco);
 
--- 5. VEÍCULOS DO USUÁRIO / GARAGEM (RF18, RF22, RN03, RN09, RN14, RN17)
+-- 5. VEÍCULOS DO USUÁRIO / GARAGEM (RF18, RN03, RN09, RN14)
 CREATE TABLE IF NOT EXISTS veiculos_usuario (
     id                      BIGSERIAL PRIMARY KEY,
     usuario_id              BIGINT      NOT NULL,
@@ -88,7 +85,6 @@ CREATE TABLE IF NOT EXISTS veiculos_usuario (
     combustivel             VARCHAR(40) NOT NULL,
     cambio                  VARCHAR(40) NOT NULL,
     placa                   VARCHAR(10) NOT NULL,
-    data_ultima_calibragem  DATE,
     status                  VARCHAR(20) NOT NULL DEFAULT 'ATIVO',
     criado_em               TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em           TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -149,39 +145,7 @@ CREATE TABLE IF NOT EXISTS problemas_veiculo (
     CONSTRAINT ck_problemas_status CHECK (status IN ('PENDENTE', 'RESOLVIDO'))
 );
 
--- 9. PLANOS DE MANUTENÇÃO PREVENTIVA POR MODELO (RF14, RN15)
-CREATE TABLE IF NOT EXISTS planos_manutencao (
-    id              BIGSERIAL PRIMARY KEY,
-    modelo_id       BIGINT       NOT NULL,
-    item            VARCHAR(180) NOT NULL,
-    intervalo_km    INTEGER,
-    intervalo_meses INTEGER,
-    observacao      TEXT,
-    criado_em       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    atualizado_em   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_planos_manutencao_modelo FOREIGN KEY (modelo_id) REFERENCES modelos (id) ON DELETE RESTRICT,
-    CONSTRAINT ck_planos_manutencao_intervalos CHECK (
-        (intervalo_km IS NOT NULL AND intervalo_km > 0)
-        OR (intervalo_meses IS NOT NULL AND intervalo_meses > 0)
-    )
-);
-
--- 10. MANUTENÇÕES / REVISÕES REALIZADAS (RF21, RN15, RN16)
-CREATE TABLE IF NOT EXISTS manutencoes_realizadas (
-    id                  BIGSERIAL PRIMARY KEY,
-    veiculo_usuario_id  BIGINT    NOT NULL,
-    plano_manutencao_id BIGINT    NOT NULL,
-    data                DATE      NOT NULL,
-    km                  INTEGER   NOT NULL,
-    observacao          TEXT,
-    criado_em           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    atualizado_em       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_manutencoes_veiculo_usuario FOREIGN KEY (veiculo_usuario_id) REFERENCES veiculos_usuario (id) ON DELETE RESTRICT,
-    CONSTRAINT fk_manutencoes_plano FOREIGN KEY (plano_manutencao_id) REFERENCES planos_manutencao (id) ON DELETE RESTRICT,
-    CONSTRAINT ck_manutencoes_km CHECK (km >= 0)
-);
-
--- 11. PARÂMETROS GLOBAIS DO MOTOR DE AVALIAÇÃO E TROCA (RF15, RN20, RN24)
+-- 9. PARÂMETROS GLOBAIS DO MOTOR DE AVALIAÇÃO E TROCA (RF15, RN20, RN24)
 CREATE TABLE IF NOT EXISTS parametros (
     id              BIGSERIAL PRIMARY KEY,
     chave           VARCHAR(100) NOT NULL,
@@ -192,7 +156,7 @@ CREATE TABLE IF NOT EXISTS parametros (
     CONSTRAINT uk_parametros_chave UNIQUE (chave)
 );
 
--- 12. CACHE DE VALORES DA TABELA FIPE (RF23, RN19, RNF14)
+-- 10. CACHE DE VALORES DA TABELA FIPE (RF23, RN19, RNF14)
 CREATE TABLE IF NOT EXISTS cache_fipe (
     id              BIGSERIAL PRIMARY KEY,
     chave           VARCHAR(200)   NOT NULL,
@@ -205,7 +169,7 @@ CREATE TABLE IF NOT EXISTS cache_fipe (
     CONSTRAINT ck_cache_fipe_valor CHECK (valor_fipe > 0)
 );
 
--- 13. AVALIAÇÕES DE VEÍCULOS DO USUÁRIO (RF24, RF25, RN18 a RN24)
+-- 11. AVALIAÇÕES DE VEÍCULOS DO USUÁRIO (RF24, RF25, RN18 a RN24)
 CREATE TABLE IF NOT EXISTS avaliacoes (
     id                      BIGSERIAL PRIMARY KEY,
     veiculo_usuario_id      BIGINT         NOT NULL,
@@ -246,7 +210,7 @@ CREATE TABLE IF NOT EXISTS avaliacoes (
     CONSTRAINT ck_avaliacoes_valores CHECK (valor_fipe > 0 AND custo_reparos >= 0 AND valor_calculado >= 0 AND valor_final >= 0)
 );
 
--- 14. PROPOSTAS DE TROCA (RF27 a RF30, RN26 a RN31)
+-- 12. PROPOSTAS DE TROCA (RF27 a RF30, RN26 a RN31)
 CREATE TABLE IF NOT EXISTS propostas_troca (
     id                  BIGSERIAL PRIMARY KEY,
     avaliacao_id        BIGINT         NOT NULL,

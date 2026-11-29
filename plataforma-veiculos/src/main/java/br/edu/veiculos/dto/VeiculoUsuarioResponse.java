@@ -3,7 +3,6 @@ package br.edu.veiculos.dto;
 import br.edu.veiculos.enums.StatusVeiculoUsuario;
 import br.edu.veiculos.model.VeiculoUsuario;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -23,9 +22,6 @@ public record VeiculoUsuarioResponse(
         String combustivel,
         String cambio,
         String placa,
-        LocalDate dataUltimaCalibragem,
-        double pressaoDianteiraRecomendadaPsi,
-        double pressaoTraseiraRecomendadaPsi,
         StatusVeiculoUsuario status,
         LocalDateTime criadoEm,
         LocalDateTime atualizadoEm
@@ -45,9 +41,6 @@ public record VeiculoUsuarioResponse(
                 veiculo.getCombustivel(),
                 veiculo.getCambio(),
                 veiculo.getPlaca(),
-                veiculo.getDataUltimaCalibragem(),
-                veiculo.getModelo().getPressaoDianteiraPsi(),
-                veiculo.getModelo().getPressaoTraseiraPsi(),
                 veiculo.getStatus(),
                 veiculo.getCriadoEm(),
                 veiculo.getAtualizadoEm()

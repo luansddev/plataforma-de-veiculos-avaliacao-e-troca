@@ -1,8 +1,7 @@
-/* AutoVibe | Minha garagem integrada com GET /garagem e GET /garagem/:id/manutencoes */
+/* AutoVibe | Minha garagem integrada com GET /garagem */
 
 let filtro = "todos";
 let veiculosGaragem = [];
-let alertasPorVeiculo = {};
 
 function normalizarVeiculoUsuario(v) {
   if (!v) return null;
@@ -19,38 +18,8 @@ function normalizarVeiculoUsuario(v) {
     combustivel: v.combustivel || "",
     cambio: v.cambio || "",
     placa: v.placa || "",
-    dataUltimaCalibragem: v.dataUltimaCalibragem || null,
-    pressaoDianteiraRecomendadaPsi: v.pressaoDianteiraRecomendadaPsi || 32,
-    pressaoTraseiraRecomendadaPsi: v.pressaoTraseiraRecomendadaPsi || 30,
     status: v.status || "ATIVO"
   };
-}
-
-function alertasDoVeiculo(v) {
-  if (v.status === "TROCADO") return [];
-  return [...(alertasPorVeiculo[v.id] || [])];
-}
-
-async function carregarAlertasManutencao(veiculos) {
-  const ativos = veiculos.filter((v) => v.status === "ATIVO");
-  await Promise.all(
-    ativos.map(async (v) => {
-      try {
-        const painel = await AutoVibeAPI.get(`/garagem/${v.id}/manutencoes`);
-        const itens = (painel && Array.isArray(painel.itensPlano)) ? painel.itensPlano : [];
-        const badges = [];
-        if (itens.some((i) => i.status === "ATRASADA")) {
-          badges.push(["perigo", "Revisão atrasada"]);
-        } else if (itens.some((i) => i.status === "PROXIMA")) {
-          badges.push(["aviso", "Revisão próxima"]);
-        }
-        alertasPorVeiculo[v.id] = badges;
-      } catch (e) {
-        alertasPorVeiculo[v.id] = [];
-      }
-    })
-  );
-  desenhar();
 }
 
 function desenhar() {
@@ -82,7 +51,6 @@ function desenhar() {
     c.className = "card g-card" + (trocado ? " trocado" : "");
     c.innerHTML = `<div class="g-foto">${SVG_CARRO(120, 2.2, trocado ? "#A3A9B3" : "#C9A24B")}${BADGE(trocado ? "neutro" : "ok", trocado ? "Trocado" : "Ativo")}</div>
       <div class="g-corpo"><span class="g-nome"></span><span class="g-meta"></span><span class="g-placa"></span>
-      <div class="g-alertas">${alertasDoVeiculo(v).map(([t, x]) => BADGE(t, x)).join("")}</div>
       <div class="g-acoes"><a class="btn btn-sm btn-primario" href="../usuario/veiculo.html?id=${v.id}">Ver detalhes</a>${trocado ? "" : `<a class="btn btn-sm btn-contorno" href="../usuario/editar-veiculo.html?id=${v.id}">Editar</a>`}</div></div>`;
     anexarFotoGaragem(c.querySelector(".g-foto"), v);
     c.querySelector(".g-nome").textContent = `${v.marca} ${v.modelo}`;
@@ -101,7 +69,6 @@ async function iniciarGaragem() {
     veiculosGaragem = (Array.isArray(resp) ? resp : []).map(normalizarVeiculoUsuario).filter(Boolean);
     salvarGaragem(veiculosGaragem);
     desenhar();
-    carregarAlertasManutencao(veiculosGaragem);
   } catch (erro) {
     if (grade) {
       grade.innerHTML = `<div class="card card-pad"><p class="nota-pagina">${erro.message || "Erro ao carregar a garagem."}</p></div>`;

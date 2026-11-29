@@ -38,12 +38,6 @@ public class Modelo {
     @Column(nullable = false)
     private String categoria;
 
-    @Column(name = "pressao_dianteira_psi", nullable = false)
-    private double pressaoDianteiraPsi;
-
-    @Column(name = "pressao_traseira_psi", nullable = false)
-    private double pressaoTraseiraPsi;
-
     @Column(name = "codigo_fipe_marca", nullable = false)
     private String codigoFipeMarca;
 
@@ -66,15 +60,11 @@ public class Modelo {
     public Modelo(Marca marca,
                   String nome,
                   String categoria,
-                  double pressaoDianteiraPsi,
-                  double pressaoTraseiraPsi,
                   String codigoFipeMarca,
                   String codigoFipeModelo) {
         this.marca = Validacao.objetoObrigatorio(marca, "marca");
         this.nome = Validacao.textoObrigatorio(nome, "nome do modelo");
         this.categoria = Validacao.textoObrigatorio(categoria, "categoria");
-        this.pressaoDianteiraPsi = Validacao.positivo(pressaoDianteiraPsi, "pressão dos pneus dianteiros");
-        this.pressaoTraseiraPsi = Validacao.positivo(pressaoTraseiraPsi, "pressão dos pneus traseiros");
         this.codigoFipeMarca = Validacao.textoObrigatorio(codigoFipeMarca, "código FIPE da marca");
         this.codigoFipeModelo = Validacao.textoObrigatorio(codigoFipeModelo, "código FIPE do modelo");
         this.ativo = true;
@@ -113,16 +103,6 @@ public class Modelo {
         return categoria;
     }
 
-    /** Pressão recomendada para os pneus dianteiros, em psi. */
-    public double getPressaoDianteiraPsi() {
-        return pressaoDianteiraPsi;
-    }
-
-    /** Pressão recomendada para os pneus traseiros, em psi. */
-    public double getPressaoTraseiraPsi() {
-        return pressaoTraseiraPsi;
-    }
-
     public String getCodigoFipeMarca() {
         return codigoFipeMarca;
     }
@@ -150,12 +130,6 @@ public class Modelo {
 
     public void alterarCategoria(String novaCategoria) {
         this.categoria = Validacao.textoObrigatorio(novaCategoria, "categoria");
-        this.atualizadoEm = LocalDateTime.now();
-    }
-
-    public void alterarPressaoPneus(double novaPressaoDianteiraPsi, double novaPressaoTraseiraPsi) {
-        this.pressaoDianteiraPsi = Validacao.positivo(novaPressaoDianteiraPsi, "pressão dos pneus dianteiros");
-        this.pressaoTraseiraPsi = Validacao.positivo(novaPressaoTraseiraPsi, "pressão dos pneus traseiros");
         this.atualizadoEm = LocalDateTime.now();
     }
 

@@ -81,7 +81,7 @@ class PropostaTrocaControllerTest {
 
         Marca marca = cadastrosBaseService.criarMarca("Toyota");
         Modelo modelo = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marca.getId(), "Corolla", "Sedã", 32.0, 30.0, "26", "1234")
+                new ModeloRequest(marca.getId(), "Corolla", "Sedã", "26", "1234")
         );
 
         VeiculoUsuario carroAna = veiculoUsuarioService.cadastrar(
@@ -110,7 +110,7 @@ class PropostaTrocaControllerTest {
     @Test
     @DisplayName("Fluxo REST completo de Troca: sugestoes, criar propostas, cancelar, aceitar e concluir")
     void fluxoCompletoRestSugestoesEPropostasDeTroca() throws Exception {
-        // 1. GET /api/avaliacoes/{id}/sugestoes
+        // 1. GET /api/avaliacoes/{id}/sugestoes (RN25)
         mockMvc.perform(get("/api/avaliacoes/" + avaliacao.getId() + "/sugestoes")
                         .header("X-Usuario-Id", ana.getId()))
                 .andExpect(status().isOk())

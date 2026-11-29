@@ -28,10 +28,7 @@ function mapaPadraoUi() {
     maxProp: P.maxPropostas,
     faixaMin: P.faixaMin,
     faixaMax: P.faixaMax,
-    maxVeic: P.maxVeiculos,
-    "i-oleo": P.planoIntervalos.oleo,
-    "i-ar": P.planoIntervalos.ar,
-    "i-correia": P.planoIntervalos.correia
+    maxVeic: P.maxVeiculos
   };
 }
 
@@ -175,8 +172,7 @@ el("form-par").addEventListener("submit", async (e) => {
       maxPropostas: v.maxProp,
       faixaMin: v.faixaMin,
       faixaMax: v.faixaMax,
-      maxVeiculos: v.maxVeic,
-      planoIntervalos: { oleo: v["i-oleo"], ar: v["i-ar"], correia: v["i-correia"] }
+      maxVeiculos: v.maxVeic
     });
     const ok = el("ok");
     ok.textContent = "Parâmetros globais salvos na API. Valem para as próximas avaliações, propostas e reservas (RN24).";

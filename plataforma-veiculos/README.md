@@ -1,7 +1,7 @@
 # Plataforma de Veículos com Avaliação e Troca (Back-end)
 
 Projeto acadêmico de Programação Orientada a Objetos e Engenharia de Software em Java.
-Este repositório contém o **Back-end completo (100% dos requisitos de MVP e das 14 tabelas e 31 Regras de Negócio)** da aplicação, organizado em camadas (`controller`, `service`, `repository`, `model`, `dto`, `enums`, `exception`, `config`).
+Este repositório contém o **Back-end completo (100% dos requisitos de MVP e das 12 tabelas relacionais)** da aplicação, organizado em camadas (`controller`, `service`, `repository`, `model`, `dto`, `enums`, `exception`, `config`).
 
 ## Requisitos
 
@@ -35,10 +35,9 @@ A aplicação inclui um `DataSeeder` (`CommandLineRunner`) idempotente controlad
 
 - **`app.seed.enabled=true`** (padrão na execução local em `src/main/resources/application.properties`): popula automaticamente o banco caso os registros ainda não existam:
   - **2 usuários de demonstração** (1 `GESTOR` e 1 `USUARIO`);
-  - **6 marcas e 12 modelos populares** (com pressões de pneus recomendadas em PSI e valores no `CacheFipe`);
+  - **6 marcas e 12 modelos populares** (com códigos e valores no `CacheFipe`);
   - **20 veículos variados no catálogo** com status `DISPONIVEL`;
-  - **10 tipos de problema e 30 peças** (específicas por modelo e universais);
-  - **Planos de manutenção preventiva** para todos os modelos principais.
+  - **10 tipos de problema e 30 peças** (específicas por modelo e universais).
 - **`app.seed.enabled=false`** (configurado em `src/test/resources/application.properties`): desativa o seed automático durante a execução da suíte de testes (`mvn test`).
 
 ### Credenciais de Demonstração
@@ -75,7 +74,7 @@ mvn test             # Maven instalado globalmente
   ```
 - **[`src/main/resources/application-prod.properties`](src/main/resources/application-prod.properties)**: Perfil de produção (`SPRING_PROFILES_ACTIVE=prod`) configurado para PostgreSQL via `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` e porta dinâmica `PORT`.
 - **[`.env.example`](.env.example)**: Modelo completo de variáveis de ambiente para produção sem segredos hardcoded.
-- **[`src/main/resources/schema-postgresql.sql`](src/main/resources/schema-postgresql.sql)**: DDL PostgreSQL completo das 14 tabelas relacionais, incluindo `UNIQUE`, `CHECK`, `FOREIGN KEY ... ON DELETE RESTRICT` e índice composto `idx_veiculos_catalogo_status_modelo_preco` em `veiculos_catalogo(status, modelo_id, preco)`.
+- **[`src/main/resources/schema-postgresql.sql`](src/main/resources/schema-postgresql.sql)**: DDL PostgreSQL completo das 12 tabelas relacionais, incluindo `UNIQUE`, `CHECK`, `FOREIGN KEY ... ON DELETE RESTRICT` e índice composto `idx_veiculos_catalogo_status_modelo_preco` em `veiculos_catalogo(status, modelo_id, preco)`.
 - **[`curl.example`](curl.example)**: Roteiro completo de comandos `curl` comentados para a apresentação acadêmica (login JWT de Gestor e Usuário, filtros avançados do catálogo, garagem, problemas e Top 3 peças, avaliação + ajuste do gestor, sugestões e conclusão de proposta de troca, e dashboard do gestor).
 
 ## Deploy no Render (PostgreSQL + API)
@@ -93,7 +92,7 @@ mvn test             # Maven instalado globalmente
    - `SPRING_DATASOURCE_PASSWORD` = `<PASSWORD_DO_RENDER>`
    - `JWT_SECRET` = `<chave_aleatoria_com_32_ou_mais_caracteres>`
    - `FRONTEND_URL` = `https://autovibe-veiculos.onrender.com`
-   - `APP_SEED_ENABLED` = `true` (cria automaticamente os usuários de demonstração, os 20 veículos do catálogo, peças e planos de manutenção de forma idempotente na primeira subida).
+   - `APP_SEED_ENABLED` = `true` (cria automaticamente os usuários de demonstração, os 20 veículos do catálogo e as peças de forma idempotente na primeira subida).
    - **URL de Produção**: `https://autovibe-veiculos.onrender.com` (API base: `https://autovibe-veiculos.onrender.com/api`)
 
 ## Endpoints REST Implementados
@@ -118,7 +117,7 @@ mvn test             # Maven instalado globalmente
 | `GET` | `/api/marcas` e `/api/marcas/{id}/modelos` | Público | Consulta de marcas e modelos para filtros e formulários |
 | `POST/PATCH/DELETE` | `/api/marcas` e `/api/modelos` | Gestor | CRUD de marcas e modelos (`DELETE` apenas inativa — `RF10`, `RN07`) |
 
-### Garagem do Usuário, Problemas, Peças, Revisões e Calibragem
+### Garagem do Usuário, Problemas e Peças
 | Método | Rota | Acesso | Descrição e Regras |
 | :--- | :--- | :--- | :--- |
 | `GET/POST` | `/api/garagem` | Usuário | Lista e cadastra veículos na garagem do usuário (`RF18`, `RN03`, `RN09`) |
@@ -126,10 +125,8 @@ mvn test             # Maven instalado globalmente
 | `GET/POST` | `/api/garagem/{id}/problemas` | Usuário (dono) | Lista e registra problemas no veículo (`RF19`, `RN03`, `RN10`, `RN13`) |
 | `PATCH/DELETE` | `/api/problemas/{id}` | Usuário (dono) | Resolve (`RESOLVIDO`) ou remove problema do veículo (`RF19`, `RN03`) |
 | `GET` | `/api/problemas/{id}/pecas-sugeridas` | Usuário (dono) | Top 3 peças compatíveis pelo menor custo por 1.000 km (`RF20`, `RN03`, `RN11`, `RN12`) |
-| `GET/POST` | `/api/garagem/{id}/manutencoes` | Usuário (dono) | Status das revisões (`EM_DIA`, `PROXIMA`, `ATRASADA`) e registro de revisão (`RF21`, `RN15`, `RN16`) |
-| `PATCH` | `/api/garagem/{id}/calibragem` | Usuário (dono) | Registra data da calibragem e verifica lembrete > 15 dias (`RF22`, `RN17`) |
-| `GET` | `/api/tipos-problema`, `/api/pecas`, `/api/planos-manutencao` | Logado / Público | Consulta tipos de problema, peças e planos de manutenção |
-| `POST/PATCH/DELETE` | `/api/tipos-problema`, `/api/pecas`, `/api/planos-manutencao` | Gestor | CRUD de tipos de problema, peças e planos de manutenção (`RF13`, `RF14`, `RN03`) |
+| `GET` | `/api/tipos-problema`, `/api/pecas` | Logado / Público | Consulta tipos de problema e peças |
+| `POST/PATCH/DELETE` | `/api/tipos-problema`, `/api/pecas` | Gestor | CRUD de tipos de problema e peças (`RF13`, `RN03`) |
 
 ### Avaliação de Veículos, FIPE e Parâmetros Globais
 | Método | Rota | Acesso | Descrição e Regras |

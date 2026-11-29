@@ -40,17 +40,15 @@ class MarcaModeloTest {
     }
 
     @Test
-    @DisplayName("4b. Cria um modelo válido associado à marca")
+    @DisplayName("4b. Cria um modelo válido associado à marca (RF10)")
     void criaModeloValido() {
         Marca marca = new Marca("Toyota");
 
-        Modelo modelo = new Modelo(marca, "Corolla", "Sedã", 32, 30, "26", "1234");
+        Modelo modelo = new Modelo(marca, "Corolla", "Sedã", "26", "1234");
 
         assertSame(marca, modelo.getMarca());
         assertEquals("Corolla", modelo.getNome());
         assertEquals("Sedã", modelo.getCategoria());
-        assertEquals(32, modelo.getPressaoDianteiraPsi());
-        assertEquals(30, modelo.getPressaoTraseiraPsi());
         assertEquals("26", modelo.getCodigoFipeMarca());
         assertEquals("1234", modelo.getCodigoFipeModelo());
         assertTrue(modelo.isAtivo());
@@ -62,22 +60,11 @@ class MarcaModeloTest {
         Marca marca = new Marca("Toyota");
 
         assertThrows(DadoInvalidoException.class,
-                () -> new Modelo(null, "Corolla", "Sedã", 32, 30, "26", "1234"));
+                () -> new Modelo(null, "Corolla", "Sedã", "26", "1234"));
         assertThrows(DadoInvalidoException.class,
-                () -> new Modelo(marca, " ", "Sedã", 32, 30, "26", "1234"));
+                () -> new Modelo(marca, " ", "Sedã", "26", "1234"));
         assertThrows(DadoInvalidoException.class,
-                () -> new Modelo(marca, "Corolla", "", 32, 30, "26", "1234"));
-    }
-
-    @Test
-    @DisplayName("Rejeita pressão de pneus zero ou negativa")
-    void rejeitaPressaoInvalida() {
-        Marca marca = new Marca("Toyota");
-
-        assertThrows(DadoInvalidoException.class,
-                () -> new Modelo(marca, "Corolla", "Sedã", 0, 30, "26", "1234"));
-        assertThrows(DadoInvalidoException.class,
-                () -> new Modelo(marca, "Corolla", "Sedã", 32, -1, "26", "1234"));
+                () -> new Modelo(marca, "Corolla", "", "26", "1234"));
     }
 
     @Test
@@ -86,8 +73,8 @@ class MarcaModeloTest {
         Marca marca = new Marca("Toyota");
 
         assertThrows(DadoInvalidoException.class,
-                () -> new Modelo(marca, "Corolla", "Sedã", 32, 30, null, "1234"));
+                () -> new Modelo(marca, "Corolla", "Sedã", null, "1234"));
         assertThrows(DadoInvalidoException.class,
-                () -> new Modelo(marca, "Corolla", "Sedã", 32, 30, "26", " "));
+                () -> new Modelo(marca, "Corolla", "Sedã", "26", " "));
     }
 }

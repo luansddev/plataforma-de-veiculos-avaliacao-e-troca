@@ -3,14 +3,12 @@ package br.edu.veiculos.dto;
 import br.edu.veiculos.model.Modelo;
 
 /**
- * Dados de entrada e saída para {@link Modelo}.
+ * Dados de entrada e saída para {@link Modelo} (RF10, RN07).
  */
 public record ModeloRequest(
         Long marcaId,
         String nome,
         String categoria,
-        Double pressaoDianteiraPsi,
-        Double pressaoTraseiraPsi,
         String codigoFipeMarca,
         String codigoFipeModelo,
         Boolean ativo
@@ -18,11 +16,9 @@ public record ModeloRequest(
     public ModeloRequest(Long marcaId,
                          String nome,
                          String categoria,
-                         Double pressaoDianteiraPsi,
-                         Double pressaoTraseiraPsi,
                          String codigoFipeMarca,
                          String codigoFipeModelo) {
-        this(marcaId, nome, categoria, pressaoDianteiraPsi, pressaoTraseiraPsi, codigoFipeMarca, codigoFipeModelo, null);
+        this(marcaId, nome, categoria, codigoFipeMarca, codigoFipeModelo, null);
     }
 
     public record Response(
@@ -31,8 +27,6 @@ public record ModeloRequest(
             String marcaNome,
             String nome,
             String categoria,
-            double pressaoDianteiraPsi,
-            double pressaoTraseiraPsi,
             String codigoFipeMarca,
             String codigoFipeModelo,
             boolean ativo
@@ -44,8 +38,6 @@ public record ModeloRequest(
                     modelo.getMarca().getNome(),
                     modelo.getNome(),
                     modelo.getCategoria(),
-                    modelo.getPressaoDianteiraPsi(),
-                    modelo.getPressaoTraseiraPsi(),
                     modelo.getCodigoFipeMarca(),
                     modelo.getCodigoFipeModelo(),
                     modelo.isAtivo()
