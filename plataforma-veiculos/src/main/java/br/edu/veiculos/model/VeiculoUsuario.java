@@ -87,6 +87,7 @@ public class VeiculoUsuario {
 
     /** Construtor padrão exigido pelo JPA. */
     protected VeiculoUsuario() {
+        // JPA
     }
 
     public VeiculoUsuario(Usuario proprietario,

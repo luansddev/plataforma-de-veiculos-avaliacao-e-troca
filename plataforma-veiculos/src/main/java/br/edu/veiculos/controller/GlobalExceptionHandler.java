@@ -17,7 +17,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 /**
  * Tratamento centralizado de exceções da API REST, padronizando o formato de erro
- * e os códigos HTTP conforme a seção 9 da documentação.
+ * e os códigos HTTP da aplicação.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {

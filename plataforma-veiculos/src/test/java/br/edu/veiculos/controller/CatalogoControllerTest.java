@@ -155,7 +155,7 @@ class CatalogoControllerTest {
                         .header("Authorization", bearerGestor))
                 .andExpect(status().isNoContent());
 
-        // 6. DELETE de veículo do seed mesmo quando possui propostas vinculadas (retorna 204 e não 401)
+        // 6. DELETE de veículo do catálogo mesmo com propostas vinculadas (retorna 204 e não 401)
         dataSeeder.executarSeed();
         Long idSeed = veiculoCatalogoRepository.findAll().get(0).getId();
         mockMvc.perform(delete("/api/gestor/catalogo/" + idSeed)

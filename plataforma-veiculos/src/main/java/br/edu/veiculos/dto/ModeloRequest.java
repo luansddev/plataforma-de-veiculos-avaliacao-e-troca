@@ -3,7 +3,7 @@ package br.edu.veiculos.dto;
 import br.edu.veiculos.model.Modelo;
 
 /**
- * Dados de entrada e saída para {@link Modelo} (RF10, RN07).
+ * DTO de entrada e saída para {@link Modelo} (RF10, RN07).
  */
 public record ModeloRequest(
         Long marcaId,

@@ -29,82 +29,80 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Transactional
 class ManutencaoEDashboardServiceTest {
 
-    @Autowired
-    private DashboardGestorService dashboardGestorService;
+        @Autowired
+        private DashboardGestorService dashboardGestorService;
 
-    @Autowired
-    private VeiculoCatalogoService veiculoCatalogoService;
+        @Autowired
+        private VeiculoCatalogoService veiculoCatalogoService;
 
-    @Autowired
-    private VeiculoUsuarioService veiculoUsuarioService;
+        @Autowired
+        private VeiculoUsuarioService veiculoUsuarioService;
 
-    @Autowired
-    private AvaliacaoService avaliacaoService;
+        @Autowired
+        private AvaliacaoService avaliacaoService;
 
-    @Autowired
-    private PropostaTrocaService propostaTrocaService;
+        @Autowired
+        private PropostaTrocaService propostaTrocaService;
 
-    @Autowired
-    private CadastrosBaseService cadastrosBaseService;
+        @Autowired
+        private CadastrosBaseService cadastrosBaseService;
 
-    @Autowired
-    private UsuarioService usuarioService;
+        @Autowired
+        private UsuarioService usuarioService;
 
-    private Usuario ana;
-    private Modelo modeloPadrao;
-    private VeiculoUsuario carroDaAna;
+        private Usuario ana;
+        private Modelo modeloPadrao;
+        private VeiculoUsuario carroDaAna;
 
-    @BeforeEach
-    void setUp() {
-        ana = usuarioService.cadastrar("Ana Souza", "ana@exemplo.com", "senha1234", null);
-        Marca marca = cadastrosBaseService.criarMarca("Toyota");
-        modeloPadrao = cadastrosBaseService.criarModelo(
-                new ModeloRequest(marca.getId(), "Corolla", "Sedã", "26", "1234")
-        );
-        carroDaAna = veiculoUsuarioService.cadastrar(
-                ana.getId(),
-                new VeiculoUsuarioRequest(modeloPadrao.getId(), 2022, "Prata", 30_000, "Flex", "Automático", "abc1d23")
-        );
-    }
+        @BeforeEach
+        void setUp() {
+                ana = usuarioService.cadastrar("Ana Souza", "ana@exemplo.com", "senha1234", null);
+                Marca marca = cadastrosBaseService.criarMarca("Toyota");
+                modeloPadrao = cadastrosBaseService.criarModelo(
+                                new ModeloRequest(marca.getId(), "Corolla", "Sedã", "26", "1234"));
+                carroDaAna = veiculoUsuarioService.cadastrar(
+                                ana.getId(),
+                                new VeiculoUsuarioRequest(modeloPadrao.getId(), 2022, "Prata", 30_000, "Flex",
+                                                "Automático", "abc1d23"));
+        }
 
-    @Test
-    @DisplayName("RF16: Dashboard do gestor consolida veículos por status, avaliações do mês e propostas pendentes")
-    void rf16ConsolidaContadoresDoDashboard() {
-        VeiculoCatalogo vDisp1 = veiculoCatalogoService.cadastrar(new VeiculoCatalogoRequest(
-                modeloPadrao.getId(), 2022, 2023, "Preto", 10_000, "Flex", "Automático",
-                new BigDecimal("50000.00"), null, null, "DSP1A11"
-        ));
-        VeiculoCatalogo vDisp2 = veiculoCatalogoService.cadastrar(new VeiculoCatalogoRequest(
-                modeloPadrao.getId(), 2022, 2023, "Branco", 15_000, "Flex", "Automático",
-                new BigDecimal("52000.00"), null, null, "DSP2B22"
-        ));
-        VeiculoCatalogo vRes = veiculoCatalogoService.cadastrar(new VeiculoCatalogoRequest(
-                modeloPadrao.getId(), 2021, 2022, "Prata", 20_000, "Flex", "Automático",
-                new BigDecimal("48000.00"), null, null, "RSV3C33"
-        ));
-        veiculoCatalogoService.alterarStatus(vRes.getId(), StatusVeiculoCatalogo.RESERVADO);
 
-        VeiculoCatalogo vVend = veiculoCatalogoService.cadastrar(new VeiculoCatalogoRequest(
-                modeloPadrao.getId(), 2020, 2021, "Azul", 30_000, "Flex", "Automático",
-                new BigDecimal("45000.00"), null, null, "VND4D44"
-        ));
-        veiculoCatalogoService.alterarStatus(vVend.getId(), StatusVeiculoCatalogo.VENDIDO);
+        @Test
+        @DisplayName("RF16: Dashboard do gestor consolida veículos por status, avaliações do mês e propostas pendentes")
+        void rf16ConsolidaContadoresDoDashboard() {
+                VeiculoCatalogo vDisp1 = veiculoCatalogoService.cadastrar(new VeiculoCatalogoRequest(
+                                modeloPadrao.getId(), 2022, 2023, "Preto", 10_000, "Flex", "Automático",
+                                new BigDecimal("50000.00"), null, null, "DSP1A11"));
+                VeiculoCatalogo vDisp2 = veiculoCatalogoService.cadastrar(new VeiculoCatalogoRequest(
+                                modeloPadrao.getId(), 2022, 2023, "Branco", 15_000, "Flex", "Automático",
+                                new BigDecimal("52000.00"), null, null, "DSP2B22"));
+                VeiculoCatalogo vRes = veiculoCatalogoService.cadastrar(new VeiculoCatalogoRequest(
+                                modeloPadrao.getId(), 2021, 2022, "Prata", 20_000, "Flex", "Automático",
+                                new BigDecimal("48000.00"), null, null, "RSV3C33"));
+                veiculoCatalogoService.alterarStatus(vRes.getId(), StatusVeiculoCatalogo.RESERVADO);
 
-        // Cria 1 avaliação no mês atual e 2 propostas PENDENTE
-        Avaliacao avaliacao = avaliacaoService.solicitarAvaliacao(
-                ana.getId(),
-                new AvaliacaoRequest(ana.getId(), carroDaAna.getId(), 30_000, 3, 3, 3, 3, 3, null, new BigDecimal("55000.00"), "novembro/2026", 2026)
-        );
-        propostaTrocaService.enviarProposta(avaliacao.getId(), ana.getId(), new PropostaTrocaRequest(vDisp1.getId()));
-        propostaTrocaService.enviarProposta(avaliacao.getId(), ana.getId(), new PropostaTrocaRequest(vDisp2.getId()));
+                VeiculoCatalogo vVend = veiculoCatalogoService.cadastrar(new VeiculoCatalogoRequest(
+                                modeloPadrao.getId(), 2020, 2021, "Azul", 30_000, "Flex", "Automático",
+                                new BigDecimal("45000.00"), null, null, "VND4D44"));
+                veiculoCatalogoService.alterarStatus(vVend.getId(), StatusVeiculoCatalogo.VENDIDO);
 
-        DashboardGestorResponse dashboard = dashboardGestorService.obterContadores();
+                // Cria 1 avaliação no mês atual e 2 propostas PENDENTE
+                Avaliacao avaliacao = avaliacaoService.solicitarAvaliacao(
+                                ana.getId(),
+                                new AvaliacaoRequest(ana.getId(), carroDaAna.getId(), 30_000, 3, 3, 3, 3, 3, null,
+                                                new BigDecimal("55000.00"), "novembro/2026", 2026));
+                propostaTrocaService.enviarProposta(avaliacao.getId(), ana.getId(),
+                                new PropostaTrocaRequest(vDisp1.getId()));
+                propostaTrocaService.enviarProposta(avaliacao.getId(), ana.getId(),
+                                new PropostaTrocaRequest(vDisp2.getId()));
 
-        assertEquals(2L, dashboard.veiculosDisponiveis());
-        assertEquals(1L, dashboard.veiculosReservados());
-        assertEquals(1L, dashboard.veiculosVendidos());
-        assertEquals(4L, dashboard.totalVeiculosCatalogo());
-        assertEquals(1L, dashboard.avaliacoesDoMes());
-        assertEquals(2L, dashboard.propostasPendentes());
-    }
+                DashboardGestorResponse dashboard = dashboardGestorService.obterContadores();
+
+                assertEquals(2L, dashboard.veiculosDisponiveis());
+                assertEquals(1L, dashboard.veiculosReservados());
+                assertEquals(1L, dashboard.veiculosVendidos());
+                assertEquals(4L, dashboard.totalVeiculosCatalogo());
+                assertEquals(1L, dashboard.avaliacoesDoMes());
+                assertEquals(2L, dashboard.propostasPendentes());
+        }
 }

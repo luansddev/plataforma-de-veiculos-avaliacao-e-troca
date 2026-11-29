@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Repositório de persistência para a entidade {@link PropostaTroca}.
+ * Repositório JPA para a entidade {@link PropostaTroca}.
  */
 @Repository
 public interface PropostaTrocaRepository extends JpaRepository<PropostaTroca, Long> {

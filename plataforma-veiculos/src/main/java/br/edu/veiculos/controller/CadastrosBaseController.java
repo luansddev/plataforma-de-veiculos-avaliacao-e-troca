@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST para os cadastros-base de Marcas e Modelos (RF10, RN07).
+ * Controlador REST dos cadastros-base de Marcas e Modelos (RF10, RN07).
  */
 @RestController
 public class CadastrosBaseController {

@@ -23,42 +23,43 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class ManutencaoEDashboardControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+        @Autowired
+        private MockMvc mockMvc;
 
-    @Autowired
-    private UsuarioService usuarioService;
+        @Autowired
+        private UsuarioService usuarioService;
 
-    @Autowired
-    private JwtService jwtService;
+        @Autowired
+        private JwtService jwtService;
 
-    private String bearerAna;
-    private String bearerGestor;
+        private String bearerAna;
+        private String bearerGestor;
 
-    @BeforeEach
-    void setUp() {
-        Usuario ana = usuarioService.cadastrar("Ana Souza", "ana@exemplo.com", "senha1234", null);
-        Usuario gestor = usuarioService.cadastrar("Carlos Gestor", "gestor@exemplo.com", "senha1234", null);
-        gestor = usuarioService.alterarPerfil(gestor.getId(), PerfilUsuario.GESTOR);
+        @BeforeEach
+        void setUp() {
+                Usuario ana = usuarioService.cadastrar("Ana Souza", "ana@exemplo.com", "senha1234", null);
+                Usuario gestor = usuarioService.cadastrar("Carlos Gestor", "gestor@exemplo.com", "senha1234", null);
+                gestor = usuarioService.alterarPerfil(gestor.getId(), PerfilUsuario.GESTOR);
 
-        bearerAna = "Bearer " + jwtService.gerarToken(ana);
-        bearerGestor = "Bearer " + jwtService.gerarToken(gestor);
-    }
+                bearerAna = "Bearer " + jwtService.gerarToken(ana);
+                bearerGestor = "Bearer " + jwtService.gerarToken(gestor);
+        }
 
-    @Test
-    @DisplayName("Fluxo REST: /api/gestor/dashboard retorna contadores para o Gestor e 403 para Usuário comum")
-    void fluxoCompletoRestDashboard() throws Exception {
-        // 1. GET /api/gestor/dashboard (RF16 - restrito ao Gestor)
-        mockMvc.perform(get("/api/gestor/dashboard")
-                        .header("Authorization", bearerGestor))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.veiculosDisponiveis").isNumber())
-                .andExpect(jsonPath("$.avaliacoesDoMes").isNumber())
-                .andExpect(jsonPath("$.propostasPendentes").isNumber());
 
-        // 2. Usuário comum tentando acessar /api/gestor/dashboard recebe 403 Forbidden
-        mockMvc.perform(get("/api/gestor/dashboard")
-                        .header("Authorization", bearerAna))
-                .andExpect(status().isForbidden());
-    }
+        @Test
+        @DisplayName("Fluxo REST: /api/gestor/dashboard retorna contadores para o Gestor e 403 para Usuário comum")
+        void fluxoCompletoRestDashboard() throws Exception {
+                // 1. GET /api/gestor/dashboard (RF16 - restrito ao Gestor)
+                mockMvc.perform(get("/api/gestor/dashboard")
+                                .header("Authorization", bearerGestor))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.veiculosDisponiveis").isNumber())
+                                .andExpect(jsonPath("$.avaliacoesDoMes").isNumber())
+                                .andExpect(jsonPath("$.propostasPendentes").isNumber());
+
+                // 2. Usuário comum tentando acessar /api/gestor/dashboard recebe 403 Forbidden
+                mockMvc.perform(get("/api/gestor/dashboard")
+                                .header("Authorization", bearerAna))
+                                .andExpect(status().isForbidden());
+        }
 }

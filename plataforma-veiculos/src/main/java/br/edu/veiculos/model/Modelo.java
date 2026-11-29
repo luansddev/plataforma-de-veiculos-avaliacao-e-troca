@@ -55,6 +55,7 @@ public class Modelo {
 
     /** Construtor padrão exigido pelo JPA. */
     protected Modelo() {
+        // JPA
     }
 
     public Modelo(Marca marca,

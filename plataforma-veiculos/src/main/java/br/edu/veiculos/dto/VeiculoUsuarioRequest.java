@@ -1,7 +1,7 @@
 package br.edu.veiculos.dto;
 
 /**
- * Dados de entrada para cadastro e atualização parcial (PATCH) de {@link br.edu.veiculos.model.VeiculoUsuario} (RF18).
+ * DTO de entrada para cadastro e atualização parcial (PATCH) de {@link br.edu.veiculos.model.VeiculoUsuario} (RF18).
  */
 public record VeiculoUsuarioRequest(
         Long usuarioId,

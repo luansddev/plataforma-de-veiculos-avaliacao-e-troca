@@ -183,7 +183,7 @@ public class VeiculoCatalogoService {
     }
 
     /**
-     * Remove um veículo do catálogo pelo ID, removendo propostas vinculadas para evitar violação de chave estrangeira.
+     * Remove um veículo do catálogo pelo ID e limpa propostas vinculadas.
      */
     @Transactional
     public void remover(Long id) {
