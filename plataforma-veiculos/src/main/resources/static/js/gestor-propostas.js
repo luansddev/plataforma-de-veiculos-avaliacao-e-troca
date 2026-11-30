@@ -130,7 +130,7 @@ function abrirProposta(id) {
     <div class="linha"><span>Preço no catálogo</span><b>${brl(p.precoCatalogo)}</b></div>
     <div class="linha"><span>${d > 0 ? "Usuário paga" : d < 0 ? "Usuário recebe" : "Troca direta"}</span><b>${brl(Math.abs(d))}</b></div>
     <div class="linha"><span>Situação do carro no catálogo</span><b>${statusCatInfo[1]}</b></div>
-    ${p.reservadoAte ? `<div class="linha"><span>Reservado até (72h - RN29)</span><b>${dataBR(p.reservadoAte)} (${Math.max(0, horasAte(p.reservadoAte))} h restantes)</b></div>` : ""}
+    ${p.reservadoAte ? `<div class="linha"><span>Reservado até (72h)</span><b>${dataBR(p.reservadoAte)} (${Math.max(0, horasAte(p.reservadoAte))} h restantes)</b></div>` : ""}
     ${p.decididoPor ? `<div class="linha"><span>Decidido por</span><b>${p.decididoPor}</b></div>` : ""}`;
 
   const pend = s === "PENDENTE";
@@ -168,7 +168,7 @@ el("form-dlg-prop").addEventListener("submit", async (e) => {
   try {
     await AutoVibeAPI.patch(`/propostas/${propAtual.id}/aceitar`);
     el("dlg-prop").close();
-    toast("Proposta aceita! O veículo do catálogo ficou reservado por 72 horas (RN29).");
+    toast("Proposta aceita! O veículo do catálogo ficou reservado por 72 horas.");
     await carregarTudo();
   } catch (err) {
     const a = el("alerta-dlg-prop");
@@ -180,11 +180,11 @@ el("form-dlg-prop").addEventListener("submit", async (e) => {
 if (el("concluir")) {
   el("concluir").onclick = async () => {
     if (!propAtual || propAtual.status !== "ACEITA") return;
-    if (!confirm("Concluir a troca atomicamente (RN31)? O carro do catálogo passará para VENDIDO e o do usuário para TROCADO.")) return;
+    if (!confirm("Concluir a troca? O carro do catálogo passará para VENDIDO e o do usuário para TROCADO.")) return;
     try {
       await AutoVibeAPI.patch(`/propostas/${propAtual.id}/concluir`);
       el("dlg-prop").close();
-      toast("Troca concluída com sucesso (RN31)!");
+      toast("Troca concluída com sucesso!");
       await carregarTudo();
     } catch (err) {
       const a = el("alerta-dlg-prop");
@@ -241,7 +241,7 @@ function abrirAjuste(id) {
     <div class="linha"><span>Usuário</span><b>${a.proprietarioNome || "Usuário"}</b></div>
     <div class="linha"><span>Veículo</span><b>${a.marcaNome} ${a.modeloNome} · ${a.anoModelo} (${a.placa})</b></div>
     <div class="linha"><span>Valor calculado original</span><b>${brl(calc)}</b></div>
-    <div class="linha"><span>Intervalo permitido (±10% - RN23)</span><b>${brl(calc * 0.90)} a ${brl(calc * 1.10)}</b></div>`;
+    <div class="linha"><span>Intervalo permitido (±10%)</span><b>${brl(calc * 0.90)} a ${brl(calc * 1.10)}</b></div>`;
 
   el("pct").value = pctAtual;
   el("just").value = a.ajusteJustificativa || "";
@@ -262,8 +262,8 @@ el("form-dlg-aj").addEventListener("submit", async (e) => {
   const pct = Number(el("pct").value);
   const j = el("just").value.trim();
 
-  erroEm("pct", Math.abs(pct) > 10 ? "O ajuste máximo permitido é de ±10% (RN23)." : "");
-  erroEm("just", j.length < 3 ? "A justificativa é obrigatória para registrar o ajuste (RN23)." : "");
+  erroEm("pct", Math.abs(pct) > 10 ? "O ajuste máximo permitido é de ±10%." : "");
+  erroEm("just", j.length < 3 ? "A justificativa é obrigatória para registrar o ajuste." : "");
   if (Math.abs(pct) > 10 || j.length < 3) return;
 
   const calc = Number(avAtual.valorCalculado || 0);
@@ -275,7 +275,7 @@ el("form-dlg-aj").addEventListener("submit", async (e) => {
       justificativa: j
     });
     el("dlg-aj").close();
-    toast("Ajuste de avaliação registrado com sucesso (RN23).");
+    toast("Ajuste de avaliação registrado com sucesso.");
     await carregarTudo();
   } catch (err) {
     const a = el("alerta-dlg-aj");

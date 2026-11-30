@@ -175,7 +175,7 @@ el("form-par").addEventListener("submit", async (e) => {
       maxVeiculos: v.maxVeic
     });
     const ok = el("ok");
-    ok.textContent = "Parâmetros globais salvos na API. Valem para as próximas avaliações, propostas e reservas (RN24).";
+    ok.textContent = "Parâmetros globais salvos na API. Valem para as próximas avaliações, propostas e reservas.";
     ok.hidden = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (err) {

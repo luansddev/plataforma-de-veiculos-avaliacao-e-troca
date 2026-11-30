@@ -1,7 +1,7 @@
 # Plataforma de Veículos com Avaliação e Troca (Back-end)
 
 Projeto acadêmico de Programação Orientada a Objetos e Engenharia de Software em Java.
-Este repositório contém o **Back-end completo (100% dos requisitos de MVP e das 12 tabelas relacionais)** da aplicação, organizado em camadas (`controller`, `service`, `repository`, `model`, `dto`, `enums`, `exception`, `config`).
+Este repositório contém o **Back-end completo (100% dos requisitos de MVP e das 10 tabelas relacionais)** da aplicação, organizado em camadas (`controller`, `service`, `repository`, `model`, `dto`, `enums`, `exception`, `config`).
 
 ## Requisitos
 
@@ -52,7 +52,7 @@ A aplicação inclui um `DataSeeder` (`CommandLineRunner`) idempotente controlad
 Você pode utilizar tanto o **Maven Wrapper** (`./mvnw` no Linux/macOS ou `.\mvnw.cmd` no Windows, sem precisar ter o Maven instalado globalmente) quanto o comando `mvn`:
 
 ```bash
-# Compilar e executar toda a suíte de testes (121 testes automatizados)
+# Compilar e executar toda a suíte de testes (117 testes automatizados)
 ./mvnw test          # Linux / macOS
 .\mvnw.cmd test      # Windows PowerShell
 mvn test             # Maven instalado globalmente
@@ -74,7 +74,7 @@ mvn test             # Maven instalado globalmente
   ```
 - **[`src/main/resources/application-prod.properties`](src/main/resources/application-prod.properties)**: Perfil de produção (`SPRING_PROFILES_ACTIVE=prod`) configurado para PostgreSQL via `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` e porta dinâmica `PORT`.
 - **[`.env.example`](.env.example)**: Modelo completo de variáveis de ambiente para produção sem segredos hardcoded.
-- **[`src/main/resources/schema-postgresql.sql`](src/main/resources/schema-postgresql.sql)**: DDL PostgreSQL completo das 12 tabelas relacionais, incluindo `UNIQUE`, `CHECK`, `FOREIGN KEY ... ON DELETE RESTRICT` e índice composto `idx_veiculos_catalogo_status_modelo_preco` em `veiculos_catalogo(status, modelo_id, preco)`.
+- **[`src/main/resources/schema-postgresql.sql`](src/main/resources/schema-postgresql.sql)**: DDL PostgreSQL completo das 10 tabelas relacionais, incluindo `UNIQUE`, `CHECK`, `FOREIGN KEY ... ON DELETE RESTRICT` e índice composto `idx_veiculos_catalogo_status_modelo_preco` em `veiculos_catalogo(status, modelo_id, preco)`.
 - **[`curl.example`](curl.example)**: Roteiro completo de comandos `curl` comentados para a apresentação acadêmica (login JWT de Gestor e Usuário, filtros avançados do catálogo, garagem, problemas e Top 3 peças, avaliação + ajuste do gestor, sugestões e conclusão de proposta de troca, e dashboard do gestor).
 
 ## Deploy no Render (PostgreSQL + API)

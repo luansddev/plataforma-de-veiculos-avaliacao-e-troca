@@ -78,7 +78,7 @@ function desenhar() {
         const novoAtivo = u.ativo === false;
         try {
           await AutoVibeAPI.patch(`/gestor/usuarios/${u.id}`, { ativo: novoAtivo });
-          toast(novoAtivo ? "Conta reativada." : "Conta inativada (exclusão lógica RN04).");
+          toast(novoAtivo ? "Conta reativada." : "Conta inativada (exclusão lógica).");
           await carregarUsuarios();
         } catch (err) {
           toast(err.message || "Erro ao alterar status da conta.", true);

@@ -102,10 +102,10 @@ function desenharMarcasEModelos() {
       }
     };
     li.querySelector("[data-ex]").onclick = async () => {
-      if (!confirm(`Inativar/excluir a marca ${m.nome} (RN07)?`)) return;
+      if (!confirm(`Inativar/excluir a marca ${m.nome}?`)) return;
       try {
         await AutoVibeAPI.delete(`/marcas/${m.id}`);
-        toast(`Marca ${m.nome} inativada com sucesso (RN07).`);
+        toast(`Marca ${m.nome} inativada com sucesso.`);
         await carregarMarcasEModelos();
       } catch (err) {
         toast(err.message || "Erro ao inativar marca.", true);
@@ -138,10 +138,10 @@ function desenharMarcasEModelos() {
       }
     };
     li.querySelector("[data-ex]").onclick = async () => {
-      if (!confirm(`Inativar/excluir o modelo ${mo.nome} (RN07)?`)) return;
+      if (!confirm(`Inativar/excluir o modelo ${mo.nome}?`)) return;
       try {
         await AutoVibeAPI.delete(`/modelos/${mo.id}`);
-        toast(`Modelo ${mo.nome} inativado com sucesso (RN07).`);
+        toast(`Modelo ${mo.nome} inativado com sucesso.`);
         await carregarMarcasEModelos();
       } catch (err) {
         toast(err.message || "Erro ao inativar modelo.", true);

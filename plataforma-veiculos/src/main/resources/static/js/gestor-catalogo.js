@@ -170,10 +170,10 @@ el("form-dialogo").addEventListener("submit", async (e) => {
   if (!v.cor) er["c-cor"] = "Informe a cor.";
   if (!v.anoFabricacao || v.anoFabricacao < 1950) er["c-fab"] = "Informe o ano de fabricação.";
   if (!v.anoModelo) er["c-ano"] = "Informe o ano do modelo.";
-  else if (v.anoModelo > anoMax) er["c-ano"] = `O ano do modelo não pode passar de ${anoMax} (RN06).`;
-  else if (v.anoModelo < v.anoFabricacao) er["c-ano"] = "Não pode ser anterior à fabricação (RN06).";
-  if (el("c-km").value === "" || v.quilometragem < 0) er["c-km"] = "Informe uma quilometragem >= 0 (RN06).";
-  if (!(v.preco > 0)) er["c-preco"] = "Informe um preço maior que zero (RN06).";
+  else if (v.anoModelo > anoMax) er["c-ano"] = `O ano do modelo não pode passar de ${anoMax}.`;
+  else if (v.anoModelo < v.anoFabricacao) er["c-ano"] = "Não pode ser anterior à fabricação.";
+  if (el("c-km").value === "" || v.quilometragem < 0) er["c-km"] = "Informe uma quilometragem >= 0.";
+  if (!(v.preco > 0)) er["c-preco"] = "Informe um preço maior que zero.";
 
   ["c-marca", "c-modelo", "c-placa", "c-cor", "c-fab", "c-ano", "c-km", "c-preco"].forEach((id) => erroEm(id, er[id]));
   const a = el("alerta-dialogo");
