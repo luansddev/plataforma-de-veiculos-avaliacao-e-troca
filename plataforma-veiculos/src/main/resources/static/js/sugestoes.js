@@ -104,7 +104,8 @@ function desenharGrade(valida, valorAval, min, max) {
       anoModelo: s.anoModelo,
       km: s.quilometragem,
       cambio: s.cambio,
-      preco: Number(s.precoCatalogo)
+      preco: Number(s.precoCatalogo),
+      fotoUrl: s.fotoUrl || null
     };
 
     const card = document.createElement("article");

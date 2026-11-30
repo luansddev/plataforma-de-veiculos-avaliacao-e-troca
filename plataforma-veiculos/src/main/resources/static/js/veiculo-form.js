@@ -153,7 +153,10 @@ async function iniciarFormularioVeiculo() {
         el("mig-veiculo").textContent = `${veicAtual.marca} ${veicAtual.modelo}`;
         el("mig-veiculo").href = `../usuario/veiculo.html?id=${veicAtual.id}`;
       }
-      fotosDaGaragem(veicAtual.id).then((l) => envioFotos.definir(l));
+      const fotosExistentes = await obterFotosVeiculo("gar", String(veicAtual.id), `${veicAtual.marca} ${veicAtual.modelo}`, bruto.fotoUrl);
+      if (!envioFotos.foiAlterado()) {
+        envioFotos.definir(fotosExistentes, false);
+      }
     } catch (e) {
       mostrarAlerta(e.message || "Não foi possível carregar o veículo para edição.");
     }
@@ -173,6 +176,10 @@ el("form-veiculo").addEventListener("submit", async (ev) => {
   if (btn) { btn.disabled = true; btn.textContent = "Salvando..."; }
 
   try {
+    const fotosSelecionadas = typeof envioFotos.obterAsync === "function"
+      ? await envioFotos.obterAsync()
+      : envioFotos.obter();
+
     if (editar && veicAtual) {
       const payload = {
         cor: f("cor").value.trim(),
@@ -181,8 +188,16 @@ el("form-veiculo").addEventListener("submit", async (ev) => {
         cambio: f("cambio").value
       };
       await AutoVibeAPI.patch(`/garagem/${veicAtual.id}`, payload);
-      gravarFotosEnviadas(veicAtual.id, envioFotos.obter(), CHAVE_FOTOS_GARAGEM);
-      window.location.href = `../usuario/veiculo.html?id=${veicAtual.id}`;
+      const idStr = String(veicAtual.id);
+      if (envioFotos.foiAlterado()) {
+        const salvouFoto = gravarFotosEnviadas(idStr, fotosSelecionadas, CHAVE_FOTOS_GARAGEM);
+        if (fotosSelecionadas.length > 0 && !salvouFoto) {
+          const msgQuota = "Limite de armazenamento do navegador atingido (QuotaExceededError). Remova algumas fotos ou limpe dados antigos.";
+          envioFotos.erro(msgQuota);
+          throw new Error(msgQuota);
+        }
+      }
+      window.location.href = `../usuario/veiculo.html?id=${idStr}`;
     } else {
       const payload = {
         modeloId: Number(f("modelo").value),
@@ -194,9 +209,15 @@ el("form-veiculo").addEventListener("submit", async (ev) => {
         placa: f("placa").value.trim().toUpperCase().replace("-", "")
       };
       const criado = await AutoVibeAPI.post("/garagem", payload);
-      if (criado && criado.id) {
-        gravarFotosEnviadas(criado.id, envioFotos.obter(), CHAVE_FOTOS_GARAGEM);
-        window.location.href = `../usuario/veiculo.html?id=${criado.id}`;
+      if (criado && criado.id !== undefined && criado.id !== null) {
+        const idCriado = String(criado.id);
+        if (fotosSelecionadas.length > 0) {
+          const salvouFoto = gravarFotosEnviadas(idCriado, fotosSelecionadas, CHAVE_FOTOS_GARAGEM);
+          if (!salvouFoto) {
+            alert("O veículo foi cadastrado, mas o armazenamento do navegador atingiu o limite de espaço para salvar a foto.");
+          }
+        }
+        window.location.href = `../usuario/veiculo.html?id=${idCriado}`;
       } else {
         window.location.href = "../usuario/garagem.html";
       }

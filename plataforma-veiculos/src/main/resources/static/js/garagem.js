@@ -18,6 +18,7 @@ function normalizarVeiculoUsuario(v) {
     combustivel: v.combustivel || "",
     cambio: v.cambio || "",
     placa: v.placa || "",
+    fotoUrl: v.fotoUrl || null,
     status: v.status || "ATIVO"
   };
 }

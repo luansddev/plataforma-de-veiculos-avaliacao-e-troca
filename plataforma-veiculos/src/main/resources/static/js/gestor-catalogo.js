@@ -94,7 +94,7 @@ function desenhar() {
       <td class="acao"><button class="link-acao" type="button" data-ed>Editar</button> <button class="link-acao link-perigo" type="button" data-ex>Excluir</button></td>`;
     tr.querySelector("b").textContent = `${c.marca} ${c.modelo} · ${c.placa}`;
     tr.querySelector("span").textContent = `${c.anoFabricacao}/${c.anoModelo} · ${c.combustivel} · ${c.cambio}`;
-    comMiniFoto(tr.children[0], "cat", c.id, `${c.marca} ${c.modelo}`);
+    comMiniFoto(tr.children[0], "cat", c.id, `${c.marca} ${c.modelo}`, c.fotoUrl);
     tr.querySelector("[data-ed]").onclick = () => abrir(c);
     tr.querySelector("[data-ex]").onclick = () => excluir(c);
     tb.appendChild(tr);
@@ -126,7 +126,7 @@ async function abrir(c) {
   el("c-preco").value = c ? c.preco : "";
   el("c-status").value = c ? c.status : "DISPONIVEL";
   if (el("c-desc")) el("c-desc").value = c && c.descricao ? c.descricao : "";
-  envioFotos.definir(c ? fotosEnviadas(c.id) : []);
+  envioFotos.definir(c ? fotosEnviadas(String(c.id), CHAVE_FOTOS) : [], false);
   dlg.showModal();
 }
 
@@ -134,7 +134,7 @@ async function excluir(c) {
   if (!confirm(`Excluir ${c.marca} ${c.modelo} (${c.placa}) do catálogo?`)) return;
   try {
     await AutoVibeAPI.delete(`/gestor/catalogo/${c.id}`, { redirectOn401: false });
-    gravarFotosEnviadas(c.id, []);
+    gravarFotosEnviadas(String(c.id), [], CHAVE_FOTOS);
     await carregarCatalogoGestor();
   } catch (err) {
     alert(err.message || "Não foi possível excluir o veículo do catálogo.");
@@ -185,20 +185,38 @@ el("form-dialogo").addEventListener("submit", async (e) => {
   if (btn) btn.disabled = true;
 
   try {
+    const fotosSelecionadas = typeof envioFotos.obterAsync === "function"
+      ? await envioFotos.obterAsync()
+      : envioFotos.obter();
     let salvo;
     if (editando) {
-      salvo = await AutoVibeAPI.patch(`/gestor/catalogo/${editando.id}`, v);
+      const idEditado = String(editando.id);
+      salvo = await AutoVibeAPI.patch(`/gestor/catalogo/${idEditado}`, v);
       if (v.status && v.status !== editando.status) {
-        salvo = await AutoVibeAPI.patch(`/gestor/catalogo/${editando.id}/status`, { status: v.status });
+        salvo = await AutoVibeAPI.patch(`/gestor/catalogo/${idEditado}/status`, { status: v.status });
+      }
+      if (envioFotos.foiAlterado()) {
+        const okFoto = gravarFotosEnviadas(idEditado, fotosSelecionadas, CHAVE_FOTOS);
+        if (fotosSelecionadas.length > 0 && !okFoto) {
+          const msgQuota = "Limite de armazenamento do navegador atingido (QuotaExceededError). Remova algumas fotos.";
+          envioFotos.erro(msgQuota);
+          throw new Error(msgQuota);
+        }
       }
     } else {
       salvo = await AutoVibeAPI.post("/gestor/catalogo", v);
-      if (salvo && salvo.id && v.status && v.status !== "DISPONIVEL") {
-        salvo = await AutoVibeAPI.patch(`/gestor/catalogo/${salvo.id}/status`, { status: v.status });
+      const idCriado = salvo && salvo.id !== undefined && salvo.id !== null ? String(salvo.id) : null;
+      if (idCriado && v.status && v.status !== "DISPONIVEL") {
+        salvo = await AutoVibeAPI.patch(`/gestor/catalogo/${idCriado}/status`, { status: v.status });
       }
-    }
-    if (salvo && salvo.id) {
-      gravarFotosEnviadas(salvo.id, envioFotos.obter());
+      if (idCriado && fotosSelecionadas.length > 0) {
+        const okFoto = gravarFotosEnviadas(idCriado, fotosSelecionadas, CHAVE_FOTOS);
+        if (!okFoto) {
+          const msgQuota = "O veículo foi salvo, mas o armazenamento do navegador atingiu o limite para guardar a foto.";
+          envioFotos.erro(msgQuota);
+          alert(msgQuota);
+        }
+      }
     }
     dlg.close();
     await carregarCatalogoGestor();

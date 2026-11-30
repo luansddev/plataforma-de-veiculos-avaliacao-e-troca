@@ -13,7 +13,10 @@ function montarCarrossel(viewport, miniaturas, v, buscar) {
   const rotuloVeic = `${v.marca} ${v.modelo}`;
   viewport.classList.add("carrossel");
   viewport.tabIndex = 0;
-  (buscar ? buscar() : fotosDoVeiculo(v)).then((reais) => {
+  const buscarPadrao = () => (typeof window.obterFotosVeiculo === "function"
+    ? window.obterFotosVeiculo("cat", String(v.id), rotuloVeic, v.fotoUrl)
+    : fotosDoVeiculo(v));
+  (buscar ? buscar() : buscarPadrao()).then((reais) => {
     const slides = reais.length
       ? reais.map((src, i) => ({ src, alt: `${rotuloVeic}, foto ${i + 1} de ${reais.length}` }))
       : VISTAS_ILUSTRADAS.map((x) => ({ ilustra: x, alt: `${rotuloVeic}, vista ${x.nome.toLowerCase()} (ilustração)` }));

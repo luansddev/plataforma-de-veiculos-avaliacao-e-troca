@@ -404,33 +404,79 @@ const CHAVE_FOTOS = "autovibe.fotos";
 const MAX_FOTOS = 8;
 const PASTA_FOTOS = "../../static/img/veiculos/";
 const CHAVE_FOTOS_GARAGEM = "autovibe.fotosGaragem";
-const fotosEnviadas = (id, chave = CHAVE_FOTOS) => { const t = lerArmazenado(chave, {}); return Array.isArray(t[id]) ? t[id] : []; };
+
+const fotosEnviadas = (id, chave = CHAVE_FOTOS) => {
+  if (id === undefined || id === null || id === "") return [];
+  const t = lerArmazenado(chave, {});
+  const chaveId = String(id).trim();
+  const lista = t[chaveId] !== undefined ? t[chaveId] : t[id];
+  return Array.isArray(lista) ? lista.filter(Boolean) : [];
+};
 
 function gravarFotosEnviadas(id, lista, chave = CHAVE_FOTOS) {
+  if (id === undefined || id === null || id === "") return false;
+  const chaveId = String(id).trim();
+  const fotosValidas = Array.isArray(lista) ? lista.filter(Boolean) : [];
+  const t = lerArmazenado(chave, {});
+  if (fotosValidas.length) {
+    t[chaveId] = fotosValidas;
+  } else {
+    delete t[chaveId];
+  }
   try {
-    const t = lerArmazenado(chave, {});
-    if (lista.length) t[id] = lista; else delete t[id];
     localStorage.setItem(chave, JSON.stringify(t));
     return true;
-  } catch (e) { return false; }
+  } catch (e) {
+    try {
+      if (fotosValidas.length > 1) {
+        t[chaveId] = [fotosValidas[0]];
+        localStorage.setItem(chave, JSON.stringify(t));
+        return true;
+      }
+      const apenasAtual = {};
+      if (fotosValidas.length) apenasAtual[chaveId] = [fotosValidas[0]];
+      localStorage.setItem(chave, JSON.stringify(apenasAtual));
+      return true;
+    } catch (errQuota) {
+      return false;
+    }
+  }
 }
+
 const testarImagem = (src) => new Promise((ok) => {
+  if (!src || typeof src !== "string") {
+    ok(null);
+    return;
+  }
+  if (src.startsWith("data:image/")) {
+    ok(src);
+    return;
+  }
   const i = new Image();
-  i.onload = () => ok(src); i.onerror = () => ok(null); i.src = src;
+  i.onload = () => ok(src);
+  i.onerror = () => ok(null);
+  i.src = src;
 });
 const _cacheFotos = {};
 
 function fotosDoVeiculo(v) {
   if (!v) return Promise.resolve([]);
-  const env = fotosEnviadas(v.id);
+  const env = fotosEnviadas(v.id, CHAVE_FOTOS);
   if (env.length) return Promise.resolve(env);
-  if (v.fotoUrl) {
-    return testarImagem(v.fotoUrl).then((ok) => {
+  const urlCand = v.fotoUrl || v.foto || null;
+  if (urlCand && !String(urlCand).startsWith("data:image/")) {
+    return testarImagem(urlCand).then((ok) => {
       if (ok) return [ok];
-      return fotosDaPasta(resolverPastaFoto(v));
+      return Number(v.id) <= 20 ? fotosDaPasta(resolverPastaFoto(v)) : [];
     });
   }
-  return fotosDaPasta(resolverPastaFoto(v));
+  if (urlCand && String(urlCand).startsWith("data:image/")) {
+    return Promise.resolve([urlCand]);
+  }
+  if (v.id !== undefined && v.id !== null && Number(v.id) <= 20) {
+    return fotosDaPasta(resolverPastaFoto(v));
+  }
+  return Promise.resolve([]);
 }
 
 function fotosDaPasta(nome) {
@@ -459,30 +505,67 @@ function fotosDaGaragem(id, fotoUrl = null) {
   }
   return Promise.resolve([]);
 }
+
 function anexarFotoGaragem(caixa, v) {
-  fotosDaGaragem(v.id, v.fotoUrl).then((lista) => {
-    if (!lista.length) return;
+  if (!caixa || !v) return;
+  const buscar = typeof window.obterFotosVeiculo === "function"
+    ? window.obterFotosVeiculo("gar", v.id, `${v.marca || ""} ${v.modelo || ""}`.trim(), v.fotoUrl)
+    : fotosDaGaragem(v.id, v.fotoUrl);
+  buscar.then((lista) => {
+    if (!lista || !lista.length) return;
+    const antiga = caixa.querySelector("img");
+    if (antiga) antiga.remove();
     const img = document.createElement("img");
-    img.alt = `${v.marca} ${v.modelo}`; img.loading = "lazy"; img.src = lista[0];
-    img.addEventListener("load", () => caixa.classList.add("com-foto"));
-    img.addEventListener("error", () => img.remove());
-    caixa.prepend(img);
-  });
-}
-function anexarFoto(caixa, v) {
-  caixa.classList.add("sem-foto");
-  fotosDoVeiculo(v).then((lista) => {
-    if (!lista.length) return;
-    const img = document.createElement("img");
-    img.alt = `${v.marca} ${v.modelo}`;
-    img.loading = "lazy";
-    img.addEventListener("load", () => caixa.classList.remove("sem-foto"));
-    img.addEventListener("error", () => img.remove());
+    img.alt = `${v.marca || ""} ${v.modelo || ""}`.trim() || "Veículo";
+    const ativar = () => caixa.classList.add("com-foto");
+    img.addEventListener("load", ativar);
+    img.addEventListener("error", () => {
+      img.remove();
+      caixa.classList.remove("com-foto");
+    });
     img.src = lista[0];
     caixa.prepend(img);
+    if ((img.complete && img.naturalWidth > 0) || String(lista[0]).startsWith("data:image/")) {
+      ativar();
+    }
+  });
+}
+
+function anexarFoto(caixa, v) {
+  if (!caixa || !v) return;
+  caixa.classList.add("sem-foto");
+  const buscar = typeof window.obterFotosVeiculo === "function"
+    ? window.obterFotosVeiculo("cat", v.id, `${v.marca || ""} ${v.modelo || ""}`.trim(), v.fotoUrl || v.foto)
+    : fotosDoVeiculo(v);
+  buscar.then((lista) => {
+    if (!lista || !lista.length) return;
+    const antiga = caixa.querySelector("img");
+    if (antiga) antiga.remove();
+    const qtdAntiga = caixa.querySelector(".foto-qtd");
+    if (qtdAntiga) qtdAntiga.remove();
+    const img = document.createElement("img");
+    img.alt = `${v.marca || ""} ${v.modelo || ""}`.trim() || "Veículo";
+    const ativar = () => {
+      caixa.classList.remove("sem-foto");
+      const aviso = caixa.querySelector(".foto-aviso");
+      if (aviso && String(lista[0]).startsWith("data:image/")) {
+        aviso.textContent = "Foto do veículo";
+      }
+    };
+    img.addEventListener("load", ativar);
+    img.addEventListener("error", () => {
+      img.remove();
+      caixa.classList.add("sem-foto");
+    });
+    img.src = lista[0];
+    caixa.prepend(img);
+    if ((img.complete && img.naturalWidth > 0) || String(lista[0]).startsWith("data:image/")) {
+      ativar();
+    }
     if (lista.length > 1) {
       const n = document.createElement("span");
-      n.className = "foto-qtd"; n.textContent = `${lista.length} fotos`;
+      n.className = "foto-qtd";
+      n.textContent = `${lista.length} fotos`;
       caixa.appendChild(n);
     }
   });

@@ -17,6 +17,7 @@ function normalizarVeiculo(v) {
     combustivel: v.combustivel || "",
     cambio: v.cambio || "",
     placa: v.placa || "",
+    fotoUrl: v.fotoUrl || null,
     status: v.status || "ATIVO"
   };
 }
@@ -40,7 +41,7 @@ async function iniciarDetalheGaragem() {
     el("mig-nome").textContent = `${v.marca} ${v.modelo}`;
     el("titulo").textContent = `${v.marca} ${v.modelo}`;
     el("selo").innerHTML = BADGE(trocado ? "neutro" : "ok", trocado ? "Trocado" : "Ativo");
-    montarCarrossel(el("foto"), el("miniaturas"), v, () => fotosDaGaragem(v.id));
+    montarCarrossel(el("foto"), el("miniaturas"), v, () => obterFotosVeiculo("gar", String(v.id), `${v.marca} ${v.modelo}`, v.fotoUrl));
 
     el("btn-editar").href = `../usuario/editar-veiculo.html?id=${v.id}`;
     el("btn-avaliar").href = `../usuario/nova-avaliacao.html?id=${v.id}`;
